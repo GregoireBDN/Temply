@@ -9,6 +9,7 @@ import {
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { PinoLogger } from 'nestjs-pino'
 import { AnalyticsService } from '#/analytics/analytics.service'
+import { RetryLaterException } from './retry-later.exception'
 
 /**
  * Uniform error envelope returned for every unhandled exception. A single shape
@@ -89,6 +90,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       )
     }
 
+    if (exception instanceof RetryLaterException)
+      reply.header('retry-after', exception.seconds)
     reply.status(status).send(body)
   }
 

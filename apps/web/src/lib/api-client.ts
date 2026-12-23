@@ -1,4 +1,9 @@
-import { client, installSessionRefresh } from '@temply/api-client'
+import {
+  client,
+  installConfirmation,
+  installSessionRefresh,
+} from '@temply/api-client'
+import { checkIdentity } from './identity-check'
 
 // Configure the default client used by all generated API services.
 // Import this file at the app entry point (router.tsx) before any API call.
@@ -12,3 +17,5 @@ installSessionRefresh(client, {
     return res.ok
   },
 })
+
+installConfirmation(client, checkIdentity)

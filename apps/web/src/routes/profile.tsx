@@ -3,7 +3,11 @@ import {
   profileControllerUpdate,
 } from '@temply/api-client'
 import { LogoutButton } from '#/components/app-nav'
-import { DevicesCard, PasskeysCard } from '#/components/profile'
+import {
+  DevicesCard,
+  PasskeysCard,
+  SecondFactorCard,
+} from '#/components/profile'
 import { getMe } from '#/lib/auth'
 import { useAuth } from '#/lib/auth-context'
 import { ROUTES } from '#/lib/routes'
@@ -292,6 +296,8 @@ function ProfilePage() {
         </Card>
 
         <PasskeysCard />
+
+        <SecondFactorCard />
 
         <DevicesCard />
 

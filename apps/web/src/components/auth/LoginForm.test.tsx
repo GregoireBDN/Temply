@@ -17,8 +17,11 @@ vi.mock('#/lib/auth-context', () => ({ useAuth: () => ({ refresh }) }))
 
 function setup() {
   const onSwitchToForgot = vi.fn()
-  render(<LoginForm onSwitchToForgot={onSwitchToForgot} />)
-  return { user: userEvent.setup(), onSwitchToForgot }
+  const onChallenge = vi.fn()
+  render(
+    <LoginForm onSwitchToForgot={onSwitchToForgot} onChallenge={onChallenge} />,
+  )
+  return { user: userEvent.setup(), onSwitchToForgot, onChallenge }
 }
 
 describe('LoginForm', () => {
@@ -56,6 +59,18 @@ describe('LoginForm', () => {
     )
     expect(refresh).toHaveBeenCalled()
     expect(navigate).toHaveBeenCalledWith({ to: '/' })
+  })
+
+  it('hands over to the second step without signing in', async () => {
+    authControllerLogin.mockResolvedValue({ data: { challenge: 'abc' } })
+    const { user, onChallenge } = setup()
+
+    await user.type(screen.getByLabelText('Email'), 'user@test.com')
+    await user.type(screen.getByLabelText('Mot de passe'), 'password123')
+    await user.click(screen.getByRole('button', { name: 'Se connecter' }))
+
+    await waitFor(() => expect(onChallenge).toHaveBeenCalledWith('abc'))
+    expect(navigate).not.toHaveBeenCalled()
   })
 
   it('surfaces an error alert and stays on the page when credentials are wrong', async () => {

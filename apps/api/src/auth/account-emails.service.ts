@@ -8,6 +8,7 @@ import * as bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { usersTable } from '#/database/schema'
 import { AccountEvents } from '#/auth/account-events'
+import { AttemptsService } from '#/auth/attempts.service'
 import { EmailTokensService } from '#/auth/email-tokens.service'
 import { SessionsService } from '#/auth/sessions.service'
 import { env } from '#/config/env'
@@ -27,6 +28,7 @@ export class AccountEmailsService {
     private readonly sessions: SessionsService,
     private readonly email: EmailService,
     private readonly events: AccountEvents,
+    private readonly attempts: AttemptsService,
   ) {}
 
   /** An email that cannot leave is logged: it must not undo what was asked. */
@@ -125,13 +127,16 @@ export class AccountEmailsService {
     password: string,
   ): Promise<void> {
     const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS)
-    await this.db.db.transaction(async (tx) => {
-      await tx
+    const user = await this.db.db.transaction(async (tx) => {
+      const [changed] = await tx
         .update(usersTable)
         .set({ passwordHash })
         .where(eq(usersTable.id, userId))
+        .returning({ email: usersTable.email })
       await this.sessions.endAll(userId, tx)
+      return changed
     })
+    await this.attempts.clear('password', user.email)
     await this.events.emit(userId, { type: 'password_changed' })
   }
 }

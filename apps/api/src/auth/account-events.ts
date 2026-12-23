@@ -6,6 +6,8 @@ export type AccountEvent =
   | { type: 'password_changed' }
   | { type: 'passkey_added' }
   | { type: 'passkey_removed' }
+  | { type: 'second_step_on' }
+  | { type: 'second_step_off' }
 
 type Listener = (userId: string, event: AccountEvent) => Promise<void>
 

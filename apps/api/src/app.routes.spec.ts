@@ -1,4 +1,3 @@
-import { JwtService } from '@nestjs/jwt'
 import {
   FastifyAdapter,
   type NestFastifyApplication,
@@ -8,6 +7,7 @@ import { inArray } from 'drizzle-orm'
 import type { RouteOptions } from 'fastify'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AppModule } from './app.module'
+import { SessionsService } from '#/auth/sessions.service'
 import { configureApp } from './config/configure-app'
 import { DatabaseService } from './database/database.service'
 import { usersTable } from './user/user.schema'
@@ -35,10 +35,12 @@ const PUBLIC_ROUTES = [
   'POST /api/auth/passkey-sign-in/options',
   'POST /api/auth/register',
   'POST /api/auth/login',
+  'POST /api/auth/second-step',
   'POST /api/auth/refresh',
   'POST /api/auth/logout',
   'POST /api/auth/native/register',
   'POST /api/auth/native/login',
+  'POST /api/auth/native/second-step',
   'POST /api/auth/native/refresh',
   'POST /api/auth/native/logout',
   'POST /api/auth/native/identity',
@@ -90,7 +92,8 @@ describe('API routes', () => {
       .returning({ id: usersTable.id })
     userId = users[0].id
     otherId = users[1].id
-    cookie = `token=${module.get(JwtService, { strict: false }).sign({ sub: userId })}`
+    const sessions = module.get(SessionsService, { strict: false })
+    cookie = `token=${(await sessions.start(userId, null)).accessToken}`
   })
 
   afterAll(async () => {

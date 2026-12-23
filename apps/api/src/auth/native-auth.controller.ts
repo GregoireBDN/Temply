@@ -9,9 +9,11 @@ import {
 import { Throttle } from '@nestjs/throttler'
 import { AuthService } from '#/auth/auth.service'
 import { Device } from '#/auth/decorators/device.decorator'
+import { SecondStepDto } from '#/auth/second-factor/second-factor.dto'
 import { SessionsService } from '#/auth/sessions.service'
 import {
   LoginDto,
+  NativeLoginResultDto,
   RefreshTokenDto,
   RegisterDto,
   SessionTokensDto,
@@ -47,13 +49,25 @@ export class NativeAuthController {
   @Post('login')
   @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.login } })
   @HttpCode(200)
-  @ApiOkResponse({ type: SessionTokensDto })
+  @ApiOkResponse({ type: NativeLoginResultDto })
   @ApiBody({ type: LoginDto })
   login(
     @Body() dto: LoginDto,
     @Device() device: string | null,
-  ): Promise<SessionTokensDto> {
+  ): Promise<NativeLoginResultDto> {
     return this.authService.login(dto, device)
+  }
+
+  @Post('second-step')
+  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.login } })
+  @HttpCode(200)
+  @ApiOkResponse({ type: SessionTokensDto })
+  @ApiBody({ type: SecondStepDto })
+  secondStep(
+    @Body() dto: SecondStepDto,
+    @Device() device: string | null,
+  ): Promise<SessionTokensDto> {
+    return this.authService.secondStep(dto, device)
   }
 
   @Post('refresh')

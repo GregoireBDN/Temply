@@ -71,6 +71,20 @@
       "when": 1798045423692,
       "tag": "0009_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798045557434,
+      "tag": "0010_second_factor",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798048538355,
+      "tag": "0011_notifications",
+      "breakpoints": true
     }
   ]
 }

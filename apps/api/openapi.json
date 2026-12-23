@@ -139,6 +139,37 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "$ref": "#/components/schemas/LoginResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/second-step": {
+      "post": {
+        "operationId": "AuthController_secondStep",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
                   "example": {
                     "success": true
                   }
@@ -396,6 +427,286 @@
         ]
       }
     },
+    "/api/auth/confirm": {
+      "get": {
+        "operationId": "ConfirmController_ways",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmWaysDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Confirm"
+        ]
+      }
+    },
+    "/api/auth/confirm/password": {
+      "post": {
+        "operationId": "ConfirmController_withPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Confirm"
+        ]
+      }
+    },
+    "/api/auth/confirm/email": {
+      "post": {
+        "operationId": "ConfirmController_sendCode",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Confirm"
+        ]
+      }
+    },
+    "/api/auth/confirm/code": {
+      "post": {
+        "operationId": "ConfirmController_withCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Confirm"
+        ]
+      }
+    },
+    "/api/auth/second-factor": {
+      "get": {
+        "operationId": "SecondFactorController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecondFactorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "Confirm it is you first."
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Second factor"
+        ]
+      },
+      "post": {
+        "operationId": "SecondFactorController_turnOn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnOnSecondFactorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "Confirm it is you first."
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Second factor"
+        ]
+      },
+      "delete": {
+        "operationId": "SecondFactorController_turnOff",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "Confirm it is you first."
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Second factor"
+        ]
+      }
+    },
+    "/api/auth/second-factor/setup": {
+      "post": {
+        "operationId": "SecondFactorController_setUp",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TotpSetupDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "Confirm it is you first."
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Second factor"
+        ]
+      }
+    },
+    "/api/auth/second-factor/recovery-codes": {
+      "post": {
+        "operationId": "SecondFactorController_renewRecoveryCodes",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "403": {
+            "description": "Confirm it is you first."
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Second factor"
+        ]
+      }
+    },
     "/api/auth/native/register": {
       "post": {
         "operationId": "NativeAuthController_register",
@@ -437,6 +748,37 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeLoginResultDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Native auth"
+        ]
+      }
+    },
+    "/api/auth/native/second-step": {
+      "post": {
+        "operationId": "NativeAuthController_secondStep",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondStepDto"
               }
             }
           }
@@ -1533,6 +1875,35 @@
           "password"
         ]
       },
+      "LoginResultDto": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "nullable": true,
+            "description": "To send with the code to `second-step`."
+          }
+        },
+        "required": [
+          "challenge"
+        ]
+      },
+      "SecondStepDto": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "challenge",
+          "code"
+        ]
+      },
       "ForgotPasswordDto": {
         "type": "object",
         "properties": {
@@ -1600,6 +1971,94 @@
           "code"
         ]
       },
+      "ConfirmWaysDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "ConfirmPasswordDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "ConfirmCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "SecondFactorDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "recoveryCodesLeft": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "recoveryCodesLeft"
+        ]
+      },
+      "TotpSetupDto": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "secret",
+          "uri"
+        ]
+      },
+      "TurnOnSecondFactorDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "RecoveryCodesDto": {
+        "type": "object",
+        "properties": {
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "codes"
+        ]
+      },
       "SessionTokensDto": {
         "type": "object",
         "properties": {
@@ -1614,6 +2073,18 @@
           "accessToken",
           "refreshToken"
         ]
+      },
+      "NativeLoginResultDto": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/SessionTokensDto"
+          },
+          "challenge": {
+            "type": "string",
+            "description": "To send with the code to `second-step`."
+          }
+        }
       },
       "RefreshTokenDto": {
         "type": "object",

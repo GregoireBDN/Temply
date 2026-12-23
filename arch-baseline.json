@@ -2,7 +2,7 @@
   "version": 2,
   "measuredOn": "2026-12-23",
   "commit": "6d20657",
-  "sources": { "files": 257, "lines": 21127 },
+  "sources": { "files": 280, "lines": 22962 },
   "api": {
     "domains": 10,
     "mutualPairs": ["auth ↔ user"],
@@ -10,8 +10,8 @@
     "tablePairs": [],
     "fan": {
       "analytics": { "in": 2, "out": 1 },
-      "auth": { "in": 3, "out": 5 },
-      "common": { "in": 1, "out": 1 },
+      "auth": { "in": 3, "out": 6 },
+      "common": { "in": 2, "out": 1 },
       "config": { "in": 5, "out": 1 },
       "database": { "in": 5, "out": 1 },
       "email": { "in": 3, "out": 1 },
@@ -31,9 +31,7 @@
       "apps/api/src/auth/auth.service.ts → apps/api/src/user/user.schema.ts",
       "apps/api/src/common/filters/all-exceptions.filter.ts → apps/api/src/analytics/analytics.service.ts",
       "apps/api/src/health/smtp.health.ts → apps/api/src/email/email.service.ts",
-      "apps/api/src/user/profile.controller.ts → apps/api/src/auth/decorators/current-user.decorator.ts",
-      "apps/api/src/user/profile.controller.ts → apps/api/src/auth/guards/jwt.guard.ts",
-      "apps/api/src/user/user.module.ts → apps/api/src/auth/auth.module.ts"
+      "apps/api/src/user/profile.controller.ts → apps/api/src/auth/decorators/current-user.decorator.ts"
     ]
   },
   "web": {
@@ -43,9 +41,9 @@
     "tablePairs": [],
     "fan": {
       "app-nav": { "in": 0, "out": 0 },
-      "auth": { "in": 0, "out": 0 },
+      "auth": { "in": 1, "out": 0 },
       "notifications": { "in": 0, "out": 0 },
-      "profile": { "in": 0, "out": 0 }
+      "profile": { "in": 0, "out": 1 }
     },
     "fileCycles": [],
     "facadeBypasses": []
@@ -74,7 +72,7 @@
   "duplication": {
     "clones": 6,
     "duplicatedLines": 61,
-    "percentage": 0.29,
+    "percentage": 0.31,
     "list": [
       "apps/web/src/components/auth/RegisterForm.tsx:117-131 = apps/web/src/routes/reset-password.tsx:158-172 (15)",
       "apps/web/src/components/auth/LoginForm.tsx:74-83 = apps/web/src/components/auth/RegisterForm.tsx:76-85 (10)",
@@ -147,5 +145,5 @@
     }
   },
   "updatedOn": "2026-12-23",
-  "updatedAt": "7921201"
+  "updatedAt": "6c5fb6d"
 }

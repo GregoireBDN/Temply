@@ -1,5 +1,8 @@
+export { CODE_LENGTH, CodeInput } from './CodeInput'
 export { ForgotForm } from './ForgotForm'
+export { IdentityDialog } from './IdentityDialog'
 export { LoginForm } from './LoginForm'
 export { OtherWays } from './OtherWays'
 export { RegisterForm } from './RegisterForm'
+export { SecondStepForm } from './SecondStepForm'
 export { VerifyCodeForm } from './VerifyCodeForm'

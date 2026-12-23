@@ -1,4 +1,3 @@
-import { JwtService } from '@nestjs/jwt'
 import {
   FastifyAdapter,
   type NestFastifyApplication,
@@ -8,6 +7,7 @@ import { eq, inArray } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AppModule } from '../app.module'
 import { emailVerificationTokensTable } from '../auth/auth.schema'
+import { SessionsService } from '#/auth/sessions.service'
 import { configureApp } from '../config/configure-app'
 import { DatabaseService } from '../database/database.service'
 import { usersTable } from '../user/user.schema'
@@ -66,8 +66,9 @@ describe('Notes', () => {
       )
       .returning({ id: usersTable.id })
     ;[alice, bob] = users.map(({ id }) => id)
-    const jwt = module.get(JwtService, { strict: false })
-    for (const id of [alice, bob]) tokens.set(id, jwt.sign({ sub: id }))
+    const sessions = module.get(SessionsService, { strict: false })
+    for (const id of [alice, bob])
+      tokens.set(id, (await sessions.start(id, null)).accessToken)
 
     note = (await as(alice, 'POST', 'notes', { text: 'Privée' })).json()
   })

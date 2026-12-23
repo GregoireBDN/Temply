@@ -35,6 +35,8 @@ describe('AuthService', () => {
       mockSessions as never,
       mockEmails as never,
       { capture: vi.fn(), captureException: vi.fn() } as never,
+      { count: vi.fn(), clear: vi.fn() } as never,
+      { challenge: vi.fn(() => Promise.resolve(null)) } as never,
     )
   })
 

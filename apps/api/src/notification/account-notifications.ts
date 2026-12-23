@@ -27,6 +27,20 @@ function describe(
         body: `${NOT_YOU} Choisissez-en un nouveau tout de suite.`,
         url: '/auth',
       }
+    case 'second_step_on':
+      return {
+        kind: 'account_security',
+        title: 'Double vérification activée',
+        body: `${NOT_YOU} Changez votre mot de passe.`,
+        url: '/profile',
+      }
+    case 'second_step_off':
+      return {
+        kind: 'account_security',
+        title: 'Double vérification désactivée',
+        body: `${NOT_YOU} Réactivez-la et changez votre mot de passe.`,
+        url: '/profile',
+      }
     case 'passkey_added':
       return {
         kind: 'account_security',
