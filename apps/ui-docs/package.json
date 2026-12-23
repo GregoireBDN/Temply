@@ -7,6 +7,7 @@
     "dev": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test-storybook": "vitest --project=storybook --run",
+    "look": "node scripts/look.mjs",
     "check-types": "tsc --noEmit",
     "test": "vitest --project=storybook --run"
   },

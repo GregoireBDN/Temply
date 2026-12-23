@@ -149,7 +149,7 @@ function DialogContent({
               iconOnly
             >
               <XIcon className="size-4" />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">Fermer</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -214,7 +214,7 @@ function DialogFooter({
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
           <Button variant="secondary" outline>
-            Close
+            Fermer
           </Button>
         </DialogPrimitive.Close>
       )}

@@ -28,7 +28,8 @@ pnpm test
 pnpm lint
 pnpm check-types
 pnpm mobile          # Expo dev server of the mobile app
-pnpm tokens          # rewrite the web's CSS after a change of the palette
+pnpm tokens          # rewrite what follows from the palette: web CSS, emails, splash
+pnpm look <name>     # pictures of the look, light and dark, in .look/<name>/
 pnpm generate        # regenerate OpenAPI spec + typed web client (see "Typed API client")
 
 # Scoped to a single app
@@ -52,7 +53,7 @@ cd apps/api && pnpm vitest run src/auth/auth.service.spec.ts
 
 **Design**: read [`DESIGN.md`](DESIGN.md) before any screen, web or mobile. Its values are generated from `packages/tokens` (`pnpm tokens`), its prose is written by hand.
 
-**Skills** in `.claude/skills/`: `design` before any visual change, `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
+**Skills** in `.claude/skills/`: `design` before any visual change, `redesign` to change the look of the whole app ([`docs/redesign.md`](docs/redesign.md)), `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
 
 **A new app** comes from `pnpm create-app`: every file that names Temply is renamed, and `scripts/create-app/rules.test.mjs` fails when a trace would be left.
 
@@ -112,6 +113,8 @@ File-based routing via TanStack Router — routes live in `apps/web/src/routes/`
 
 **UI components**: live in the shared `@temply/ui` package (`packages/ui/src/components/`), Radix UI primitives styled with Tailwind CSS v4. Import them from `@temply/ui`. Use the `cn()` helper (`@temply/ui/lib/utils`, clsx + tailwind-merge) for class merging. App-specific composite components stay under `apps/web/src/components/`.
 
+**States**: `defaultPendingComponent` (`PagePending`) and `defaultErrorComponent` (`RouteError`) cover every route; a card that loads or fails by itself uses `SkeletonList` and `ErrorState`.
+
 **Auth state**: client auth context in `apps/web/src/lib/auth-context.tsx`; theme via `apps/web/src/lib/use-theme.ts`.
 
 **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`. Global styles in `apps/web/src/globals.css`; shared design tokens come from `@temply/ui/globals.css`. Theme (light/dark/auto) is initialized via an inline script in `__root.tsx` before hydration to avoid flash.
@@ -132,11 +135,11 @@ Screens live in `apps/mobile/src/app/` (Expo Router): `(auth)` when signed out, 
 
 ## Design tokens (`@temply/tokens`)
 
-`packages/tokens/src/palette.ts` is the file to edit to give an app its look; `scale.ts` holds the mobile spacing and text styles. The mobile app reads them directly; `pnpm tokens` writes `packages/ui/src/tokens.css` for the web and the values at the top of `DESIGN.md`, and `pnpm lint` fails when either is out of date. A test checks the contrast of every text and surface pair.
+`packages/tokens/src/palette.ts` is the file to edit to give an app its look (colours, corner, web font); `scale.ts` holds the mobile spacing and text styles. The mobile app reads them directly; `pnpm tokens` writes the web's CSS (`tokens.css` and `font.css` of `packages/ui/src`), the emails' colours (`apps/api/src/email/tokens.ts`), the mobile splash colour and the values at the top of `DESIGN.md`, and `pnpm lint` fails when one is out of date. `pnpm look <name>` takes pictures of the main components with the current look, in `.look/<name>/`. A test checks the contrast of every text and surface pair.
 
 ## Component Library (`@temply/ui` + `apps/ui-docs`)
 
-`packages/ui` is the single source of truth for primitives. It exports components individually (`@temply/ui/components/*`), the barrel (`@temply/ui`), `./globals.css`, and `./lib/utils`. `apps/ui-docs` is a Storybook v9 (react-vite) instance documenting these components, with `@storybook/addon-vitest` for component tests (`pnpm --filter @temply/ui-docs test-storybook`). When adding or changing a primitive, update it in `packages/ui` (not `apps/web`) and add/adjust its story in `apps/ui-docs`.
+`packages/ui` is the single source of truth for primitives. It exports components individually (`@temply/ui/components/*`), the barrel (`@temply/ui`), `./globals.css`, and `./lib/utils`. `apps/ui-docs` is a Storybook v9 (react-vite) instance documenting these components, with `@storybook/addon-vitest` for component tests (`pnpm --filter @temply/ui-docs test-storybook`). The story tests also check that every story fits a 320px screen (`.storybook/vitest.setup.ts`). When adding or changing a primitive, update it in `packages/ui` (not `apps/web`) and add/adjust its story in `apps/ui-docs`.
 
 ## Containerisation
 

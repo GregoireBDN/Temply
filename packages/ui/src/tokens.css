@@ -42,6 +42,9 @@
   --header-bg: oklch(0.975 0.007 260 / 80%);
   --line: oklch(0.89 0.007 260);
   --radius: 0.75rem;
+  --font-text: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-title: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-features: 'ss01', 'ss03';
 }
 
 .dark {

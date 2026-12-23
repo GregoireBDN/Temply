@@ -6,7 +6,7 @@ const config: StorybookConfig = {
     options: {},
   },
   stories: [
-    '../src/**/*.mdx',
+    '../src/**/*.stories.tsx',
     '../../../packages/ui/src/**/*.stories.@(ts|tsx)',
   ],
   addons: [

@@ -75,7 +75,7 @@ function Calendar({
 
           // CSS variables for cell sizing
           "[--cell-radius:var(--radius-md)]",
-          "[--cell-size:--spacing(7)]",
+          "[--cell-size:--spacing(7)] pointer-coarse:[--cell-size:38px]",
 
           // Transparent background in specific slots
           "in-data-[slot=card-content]:bg-transparent",
@@ -289,6 +289,9 @@ function CalendarDayButton({
           // Base layout
           "relative isolate z-10 flex aspect-square size-auto w-full",
           "min-w-(--cell-size) flex-col gap-1",
+
+          // Cells touch each other: no hit area over the next day
+          "pointer-coarse:after:hidden",
           "border-0 leading-none font-normal",
 
           // Focused state

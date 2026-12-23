@@ -96,6 +96,9 @@ spacing:
   xxl: 40
   touch-target: 44
 typography:
+  web:
+    text: Instrument Sans
+    title: Instrument Sans
   title:
     fontSize: 28
     lineHeight: 34
@@ -122,9 +125,9 @@ typography:
 
 Ce fichier dit à quoi ressemble l'app et comment ses écrans se comportent, sur le web et sur mobile. Claude le lit avant de toucher un écran.
 
-Les valeurs du haut viennent de `packages/tokens/src` : `palette.ts` pour les couleurs et l'arrondi, `scale.ts` pour les espaces et les textes du mobile. Modifiez ces fichiers, puis lancez `pnpm tokens`. `pnpm lint` échoue si ce fichier ne dit plus la même chose.
+Les valeurs du haut viennent de `packages/tokens/src` : `palette.ts` pour les couleurs, l'arrondi et la police du web, `scale.ts` pour les espaces et les textes du mobile. Modifiez ces fichiers, puis lancez `pnpm tokens`. `pnpm lint` échoue si ce fichier ne dit plus la même chose.
 
-Le texte s'écrit à la main. **Dans une nouvelle app, commencez par réécrire « L'allure »** : le reste vaut pour presque toutes.
+Le texte s'écrit à la main. **Dans une nouvelle app, « L'allure » se réécrit** avec [`docs/redesign.md`](docs/redesign.md) ; le reste vaut pour presque toutes.
 
 ## L'allure
 
@@ -154,19 +157,21 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 
 - Le téléphone d'abord, sans défilement horizontal à partir de 320 px.
 - Une action principale par écran.
-- Une cible tactile fait au moins 44 points.
+- Une cible tactile fait au moins 44 points. Sur le web, un petit bouton garde sa taille et agrandit sa zone de contact (`packages/ui/src/lib/touch.ts`) ; seuls les jours du calendrier font 38 px, pour tenir à 320 px.
+- Sur téléphone, un panneau web vient du bas (`side="bottom"`) et se ferme en le glissant ; sa poignée remplace la croix. Sur ordinateur, il vient du côté.
+- La navigation du téléphone est une barre d'onglets en bas, de deux à cinq onglets, avec un mot sous chaque icône.
 - Les écarts viennent de l'échelle du haut : `lg` autour d'un écran, `md` dans un groupe, `xl` entre deux groupes.
 
 ## Les états
 
 Chaque écran qui lit des données en a quatre :
 
-| État       | Mobile                                | Web             |
-| ---------- | ------------------------------------- | --------------- |
-| Chargement | `SkeletonList`, `Skeleton`            | `Skeleton`      |
-| Vide       | `EmptyState`, avec l'action à faire   | `Empty`         |
-| Erreur     | `Notice tone="error"` ou `EmptyState` | `Alert`         |
-| Rempli     | `List`, `Card`                        | `Card`, `Table` |
+| État       | Mobile                                | Web                                         |
+| ---------- | ------------------------------------- | ------------------------------------------- |
+| Chargement | `SkeletonList`, `Skeleton`            | `SkeletonList`, `Skeleton`                  |
+| Vide       | `EmptyState`, avec l'action à faire   | `EmptyState`, avec l'action à faire         |
+| Erreur     | `Notice tone="error"` ou `EmptyState` | `ErrorState`, ou `Alert` dans un formulaire |
+| Rempli     | `List`, `Card`                        | `Card`, `Table`                             |
 
 Le chargement a la taille du contenu qu'il remplace, pour que rien ne bouge ensuite. Un bouton qui travaille garde sa taille.
 
@@ -187,5 +192,6 @@ Une vibration confirme un geste, jamais un défilement ni un affichage. Elles vi
 | Composants partagés        | `packages/ui`                                  | `packages/ui-native`                                |
 | Les voir tous              | Storybook, `pnpm --filter @temply/ui-docs dev` | L'onglet « Composants » de l'app                    |
 | Composants propres à l'app | `apps/web/src/components`                      | `apps/mobile/src/components`                        |
-| Panneau                    | `Sheet`                                        | Une route dans `sheets` de `TabStack`, avec `Sheet` |
+| Barre d'onglets            | `TabBar`                                       | Les onglets natifs, dans `(app)/_layout`            |
+| Panneau                    | `Sheet`, avec `SheetBody` pour ce qui défile   | Une route dans `sheets` de `TabStack`, avec `Sheet` |
 | Confirmation               | `ConfirmDialog`                                | `Alert` du système                                  |

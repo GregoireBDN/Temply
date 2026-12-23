@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { contrast, toHex } from './color.ts'
 import { withDesignTokens } from './design-md.ts'
 import { colors } from './index.ts'
+import { emailTokens, withSplashColor } from './outside.ts'
 import { palettes } from './palette.ts'
 import type { ColorName } from './palette.ts'
 
@@ -64,4 +65,19 @@ describe('withDesignTokens', () => {
     expect(withDesignTokens(old)).toBe(document)
     expect(withDesignTokens(document)).toBe(document)
   })
+})
+
+it('gives the emails the colours of the light theme', () => {
+  const { primary, background } = palettes.light
+  expect(emailTokens()).toContain(`primary: '${toHex(primary)}'`)
+  expect(emailTokens()).toContain(`background: '${toHex(background)}'`)
+})
+
+it('changes only the splash screen of app.json', () => {
+  const appJson = (color: string) =>
+    `{ "adaptiveIcon": { "backgroundColor": "#111111" },
+      "plugins": [["expo-splash-screen", { "backgroundColor": "${color}" }]] }`
+  expect(withSplashColor(appJson('#000000'))).toBe(
+    appJson(toHex(palettes.light.primary)),
+  )
 })

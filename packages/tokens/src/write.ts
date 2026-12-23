@@ -1,17 +1,25 @@
-// Writes what follows from the tokens: the web's theme and the values of
-// DESIGN.md. `--check` only compares (lint).
-import { readFileSync, writeFileSync } from 'node:fs'
+// Writes what follows from the tokens: the web's theme and fonts, the values
+// of DESIGN.md, the colours of the emails and of the splash screen. `--check`
+// only compares (lint).
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { themeCss } from './css.ts'
+import { fontCss, themeCss } from './css.ts'
 import { withDesignTokens } from './design-md.ts'
+import { emailTokens, withSplashColor } from './outside.ts'
 
 const root = new URL('../../../', import.meta.url)
 const files = {
   'packages/ui/src/tokens.css': themeCss,
+  'packages/ui/src/font.css': fontCss,
   'DESIGN.md': withDesignTokens,
+  'apps/api/src/email/tokens.ts': emailTokens,
 }
+const mobile = 'apps/mobile/app.json' // absent from an app without mobile
 
-for (const [name, update] of Object.entries(files)) {
+const targets: [string, (current: string) => string][] = Object.entries(files)
+if (existsSync(new URL(mobile, root))) targets.push([mobile, withSplashColor])
+
+for (const [name, update] of targets) {
   const path = fileURLToPath(new URL(name, root))
   const current = readFileSync(path, 'utf8')
   const expected = update(current)

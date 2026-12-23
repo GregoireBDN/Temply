@@ -53,7 +53,7 @@ function NativeSelect({
         className={cn(
           [
             // Layout & Sizing
-            "h-8 w-full min-w-0",
+            "h-8 w-full min-w-0 pointer-coarse:min-h-[44px]",
 
             // Spacing
             "py-1 pr-8 pl-2.5",

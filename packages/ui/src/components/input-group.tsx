@@ -155,7 +155,7 @@ function InputGroup({ className, ...props }: InputGroupProps) {
         [
           // Grouping & Layout
           "group/input-group relative flex items-center",
-          "h-8 w-full min-w-0",
+          "h-8 w-full min-w-0 pointer-coarse:min-h-[44px]",
 
           // Styling
           "rounded-lg border border-input",

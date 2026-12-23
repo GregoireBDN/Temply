@@ -16,7 +16,8 @@
     "db:studio": "pnpm --filter @temply/api db:studio",
     "arch:report": "node scripts/arch-report.mjs",
     "arch:check": "node --test 'scripts/arch/*.test.mjs' && node scripts/arch-check.mjs",
-    "tokens": "pnpm --filter @temply/tokens tokens"
+    "tokens": "pnpm --filter @temply/tokens tokens",
+    "look": "pnpm --filter @temply/ui-docs look"
   },
   "devDependencies": {
     "dependency-cruiser": "18.9.0",

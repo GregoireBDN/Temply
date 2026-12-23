@@ -10,7 +10,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  Skeleton,
+  ErrorState,
+  SkeletonList,
 } from '@temply/ui'
 import { MonitorSmartphoneIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
@@ -53,11 +54,18 @@ export function DevicesCard() {
       </CardHeader>
       <CardContent className="space-y-4">
         {failed ? (
-          <Button variant="secondary" onClick={load}>
-            Réessayer
-          </Button>
+          <ErrorState
+            size="sm"
+            heading="h3"
+            title="Appareils indisponibles"
+            action={
+              <Button variant="secondary" onClick={load}>
+                Réessayer
+              </Button>
+            }
+          />
         ) : null}
-        {!devices && !failed ? <Skeleton className="h-12 w-full" /> : null}
+        {!devices && !failed ? <SkeletonList rows={2} /> : null}
         <ul className="divide-border divide-y">
           {devices?.map((device) => (
             <li

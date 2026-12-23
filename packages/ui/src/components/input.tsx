@@ -25,7 +25,7 @@ function Input({ className, type, ...props }: InputProps) {
       className={cn(
         [
           // Layout & Sizing
-          "h-9 w-full min-w-0",
+          "h-9 w-full min-w-0 pointer-coarse:min-h-[44px]",
 
           // Spacing
           "px-3 py-1",
