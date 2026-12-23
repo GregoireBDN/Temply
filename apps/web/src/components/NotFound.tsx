@@ -1,8 +1,17 @@
+import { Link } from '@tanstack/react-router'
+import { Button, ErrorState } from '@temply/ui'
+import { ROUTES } from '#/lib/routes'
+
 export default function NotFound() {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
-      <span className="text-4xl font-semibold text-foreground">404</span>
-      <p>Page introuvable</p>
-    </div>
+    <ErrorState
+      kind="not-found"
+      heading="h1"
+      action={
+        <Button asChild size="lg">
+          <Link to={ROUTES.home}>Retour à l'accueil</Link>
+        </Button>
+      }
+    />
   )
 }

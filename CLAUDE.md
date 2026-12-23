@@ -103,6 +103,8 @@ File-based routing via TanStack Router — routes live in `apps/web/src/routes/`
 
 **UI components**: live in the shared `@temply/ui` package (`packages/ui/src/components/`), Radix UI primitives styled with Tailwind CSS v4. Import them from `@temply/ui`. Use the `cn()` helper (`@temply/ui/lib/utils`, clsx + tailwind-merge) for class merging. App-specific composite components stay under `apps/web/src/components/`.
 
+**States**: `defaultPendingComponent` (`PagePending`) and `defaultErrorComponent` (`RouteError`) cover every route; a card that loads or fails by itself uses `SkeletonList` and `ErrorState`.
+
 **Auth state**: client auth context in `apps/web/src/lib/auth-context.tsx`; theme via `apps/web/src/lib/use-theme.ts`.
 
 **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`. Global styles in `apps/web/src/globals.css`; shared design tokens come from `@temply/ui/globals.css`. Theme (light/dark/auto) is initialized via an inline script in `__root.tsx` before hydration to avoid flash.
@@ -127,7 +129,7 @@ Screens live in `apps/mobile/src/app/` (Expo Router): `(auth)` when signed out, 
 
 ## Component Library (`@temply/ui` + `apps/ui-docs`)
 
-`packages/ui` is the single source of truth for primitives. It exports components individually (`@temply/ui/components/*`), the barrel (`@temply/ui`), `./globals.css`, and `./lib/utils`. `apps/ui-docs` is a Storybook v9 (react-vite) instance documenting these components, with `@storybook/addon-vitest` for component tests (`pnpm --filter @temply/ui-docs test-storybook`). When adding or changing a primitive, update it in `packages/ui` (not `apps/web`) and add/adjust its story in `apps/ui-docs`.
+`packages/ui` is the single source of truth for primitives. It exports components individually (`@temply/ui/components/*`), the barrel (`@temply/ui`), `./globals.css`, and `./lib/utils`. `apps/ui-docs` is a Storybook v9 (react-vite) instance documenting these components, with `@storybook/addon-vitest` for component tests (`pnpm --filter @temply/ui-docs test-storybook`). The story tests also check that every story fits a 320px screen (`.storybook/vitest.setup.ts`). When adding or changing a primitive, update it in `packages/ui` (not `apps/web`) and add/adjust its story in `apps/ui-docs`.
 
 ## Containerisation
 

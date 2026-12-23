@@ -112,7 +112,7 @@ function PaginationPrevious({
 }: PaginationPreviousProps) {
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      aria-label="Page précédente"
       size="default"
       className={cn("pl-1.5!", className)}
       {...props}
@@ -135,7 +135,7 @@ function PaginationNext({
 }: PaginationNextProps) {
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      aria-label="Page suivante"
       size="default"
       className={cn("pr-1.5!", className)}
       {...props}
@@ -149,7 +149,7 @@ function PaginationNext({
 /**
  * Pagination Ellipsis
  * Visual indicator for omitted page numbers
- * Shows three dots with screen reader text "More pages"
+ * Shows three dots with screen reader text "Autres pages"
  */
 function PaginationEllipsis({ className, ...props }: PaginationEllipsisProps) {
   return (
@@ -169,7 +169,7 @@ function PaginationEllipsis({ className, ...props }: PaginationEllipsisProps) {
       {...props}
     >
       <MoreHorizontalIcon />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">Autres pages</span>
     </span>
   );
 }

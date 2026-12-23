@@ -22,7 +22,7 @@ function Spinner({ className, ...props }: SpinnerProps) {
   return (
     <Loader2Icon
       role="status"
-      aria-label="Loading"
+      aria-label="Chargement"
       className={cn(
         [
           // Size

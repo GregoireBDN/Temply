@@ -29,7 +29,7 @@ const meta = {
   },
   args: { value: 50 },
   render: (args) => (
-    <div className="w-80">
+    <div className="w-80 max-w-[calc(100vw-2rem)]">
       <Progress {...args} />
     </div>
   ),
@@ -43,7 +43,7 @@ export const Playground: Story = {}
 export const Levels: Story = {
   parameters: { docs: { description: { story: 'A few representative progress levels.' } } },
   render: () => (
-    <div className="w-80 space-y-4">
+    <div className="w-80 max-w-[calc(100vw-2rem)] space-y-4">
       <div className="space-y-1">
         <p className="text-sm text-muted-foreground">25%</p>
         <Progress value={25} />

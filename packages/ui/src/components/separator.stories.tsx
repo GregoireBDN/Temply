@@ -36,7 +36,7 @@ type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {
   render: (args) => (
-    <div className="w-80">
+    <div className="w-80 max-w-[calc(100vw-2rem)]">
       <p className="text-sm text-muted-foreground">Above</p>
       <Separator {...args} className="my-2" />
       <p className="text-sm text-muted-foreground">Below</p>
@@ -46,7 +46,7 @@ export const Playground: Story = {
 
 export const Horizontal: Story = {
   render: () => (
-    <div className="w-80">
+    <div className="w-80 max-w-[calc(100vw-2rem)]">
       <p className="text-sm text-muted-foreground">Above</p>
       <Separator className="my-2" />
       <p className="text-sm text-muted-foreground">Below</p>

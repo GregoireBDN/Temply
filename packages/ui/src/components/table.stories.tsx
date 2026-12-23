@@ -16,6 +16,14 @@ const meta = {
   title: 'Display/Table',
   component: Table,
   tags: ['autodocs'],
+  // As in a page: too wide for the phone, the table scrolls in its box.
+  decorators: [
+    (Story) => (
+      <div className="max-w-[calc(100vw-2rem)]">
+        <Story />
+      </div>
+    ),
+  ],
   parameters: {
     layout: 'centered',
     docs: {
@@ -45,19 +53,25 @@ export const Invoices: Story = {
       <TableBody>
         <TableRow>
           <TableCell>INV001</TableCell>
-          <TableCell><Badge variant="success">Paid</Badge></TableCell>
+          <TableCell>
+            <Badge variant="success">Paid</Badge>
+          </TableCell>
           <TableCell>Credit Card</TableCell>
           <TableCell className="text-right">$250.00</TableCell>
         </TableRow>
         <TableRow>
           <TableCell>INV002</TableCell>
-          <TableCell><Badge variant="warning">Pending</Badge></TableCell>
+          <TableCell>
+            <Badge variant="warning">Pending</Badge>
+          </TableCell>
           <TableCell>PayPal</TableCell>
           <TableCell className="text-right">$150.00</TableCell>
         </TableRow>
         <TableRow>
           <TableCell>INV003</TableCell>
-          <TableCell><Badge variant="danger">Overdue</Badge></TableCell>
+          <TableCell>
+            <Badge variant="danger">Overdue</Badge>
+          </TableCell>
           <TableCell>Bank Transfer</TableCell>
           <TableCell className="text-right">$350.00</TableCell>
         </TableRow>

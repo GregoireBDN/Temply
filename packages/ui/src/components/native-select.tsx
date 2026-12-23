@@ -53,7 +53,7 @@ function NativeSelect({
         className={cn(
           [
             // Layout & Sizing
-            "h-8 w-full min-w-0",
+            "h-8 w-full min-w-0 pointer-coarse:h-11",
 
             // Spacing
             "py-1 pr-8 pl-2.5",
@@ -90,7 +90,7 @@ function NativeSelect({
             "aria-invalid:ring-destructive/20",
 
             // Small Size Variant
-            "data-[size=sm]:h-7",
+            "data-[size=sm]:h-7 pointer-coarse:data-[size=sm]:h-11",
             "data-[size=sm]:rounded-[min(var(--radius-md),10px)]",
             "data-[size=sm]:py-0.5",
 

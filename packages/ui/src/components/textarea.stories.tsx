@@ -24,7 +24,7 @@ const meta = {
   },
   args: { placeholder: 'Write your message here…', onChange: fn() },
   render: (args) => (
-    <div className="w-80">
+    <div className="w-80 max-w-[calc(100vw-2rem)]">
       <Textarea {...args} />
     </div>
   ),

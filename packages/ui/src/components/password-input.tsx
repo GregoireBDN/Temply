@@ -1,5 +1,6 @@
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import * as React from 'react'
+import { touchTarget } from '../lib/touch'
 import { cn } from '../lib/utils'
 
 type PasswordInputProps = Omit<React.ComponentProps<'input'>, 'type'>
@@ -16,7 +17,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           data-slot="input"
           className={cn(
             [
-              'h-9 w-full min-w-0',
+              'h-9 w-full min-w-0 pointer-coarse:h-11',
               'px-3 py-1 pr-9',
               'rounded-lg border border-input bg-transparent',
               'text-base md:text-sm',
@@ -35,7 +36,10 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-          className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+          className={cn(
+            touchTarget,
+            'absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground',
+          )}
           tabIndex={-1}
         >
           {visible ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
