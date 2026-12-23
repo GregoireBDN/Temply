@@ -1,0 +1,4 @@
+{
+  "$comment": "High/critical advisories accepted by scripts/audit-prod.mjs. Each entry needs a reason and the fix issue tracking it; remove it once the dependency is updated. See SECURITY.md.",
+  "advisories": []
+}
