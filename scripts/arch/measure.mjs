@@ -42,8 +42,8 @@ const SOURCE_FILE = /^(apps|packages)\/[^/]+\/src\/.*\.tsx?$/
 const TEST_HELPER = /\/testing\/|\.fixtures\.tsx?$/
 /**
  * API folders left out of the domain pairs: `database` holds every domain's
- * schema and the demo seed, so it imports and is imported by nearly all of
- * them. Its own pairs are listed apart (`kernelPairs`).
+ * schema, which does not count, and is imported by nearly all of them. A
+ * domain whose code it imports is listed apart (`kernelPairs`).
  */
 const API_KERNEL = ['database']
 /**
@@ -139,6 +139,8 @@ export function domainGraph(edges, prefix, kernel = []) {
     if (a) domains.add(a)
     if (b) domains.add(b)
     if (!a || !b || a === b) continue
+    // The kernel gathers the domains' tables: not a dependency on their code.
+    if (kernel.includes(a) && to.endsWith('.schema.ts')) continue
     add(out, a, b)
     if (!isTableEdge(from, to)) add(codeOut, a, b)
   }

@@ -59,6 +59,7 @@ export function rename(text, app) {
       /(5432\/|POSTGRES_DB(?:: |:-)|-d |password\/|`)temply(?![a-z-])/g,
       `$1${app.database}`,
     )
+    .replaceAll('temply_app', `${app.database}_app`)
     .replaceAll('Temply', app.name)
     .replaceAll('temply', app.slug)
 }
