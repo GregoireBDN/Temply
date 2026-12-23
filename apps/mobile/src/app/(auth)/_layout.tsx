@@ -9,6 +9,10 @@ export default function AuthLayout() {
         name="forgot-password"
         options={{ title: 'Mot de passe oublié' }}
       />
+      <Stack.Screen
+        name="new-password"
+        options={{ title: 'Nouveau mot de passe' }}
+      />
     </Stack>
   )
 }

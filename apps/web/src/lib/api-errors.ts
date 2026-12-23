@@ -12,7 +12,10 @@ export function isRateLimited(response?: Response): boolean {
   return response?.status === 429
 }
 
-function readHeaderInt(response: Response | undefined, name: string): number | null {
+function readHeaderInt(
+  response: Response | undefined,
+  name: string,
+): number | null {
   const raw = response?.headers.get(name)
   if (raw == null) return null
   const value = Number(raw)
@@ -62,4 +65,12 @@ export function rateLimitMessage(response?: Response): string {
     return `Trop de tentatives. Réessayez dans ${retryAfter} ${unit}.`
   }
   return 'Trop de tentatives. Réessayez dans quelques instants.'
+}
+
+/** User-facing French message for a refused code (email check, new password). */
+export function codeErrorMessage(response?: Response): string {
+  if (isRateLimited(response)) return rateLimitMessage(response)
+  return response?.status === 400
+    ? "Ce code n'est pas le bon, ou il n'est plus valable."
+    : 'Une erreur est survenue. Réessayez.'
 }

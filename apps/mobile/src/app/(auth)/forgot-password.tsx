@@ -1,33 +1,29 @@
-import { authControllerForgotPassword } from '@temply/api-client'
 import { Button, Notice, Screen, Text, TextField } from '@temply/ui-native'
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
+import { sendPasswordCode } from '@/lib/account'
 
 export default function ForgotPasswordScreen() {
+  const router = useRouter()
   const [email, setEmail] = useState('')
-  const [result, setResult] = useState<'sent' | 'failed'>()
+  const [error, setError] = useState<string>()
 
   async function submit() {
-    const { data } = await authControllerForgotPassword({
-      body: { email: email.trim() },
-    })
-    setResult(data ? 'sent' : 'failed')
-    return Boolean(data)
+    const address = email.trim()
+    const result = await sendPasswordCode(address)
+    setError(result.ok ? undefined : result.message)
+    if (result.ok)
+      router.push({ pathname: '/new-password', params: { email: address } })
+    return result.ok
   }
 
   return (
     <Screen>
       <Text tone="muted">
-        Indiquez votre email. Si un compte existe, vous recevrez un lien pour
-        choisir un nouveau mot de passe.
+        Indiquez votre email. Vous recevrez un code pour choisir un nouveau mot
+        de passe.
       </Text>
-      {result === 'sent' ? (
-        <Notice tone="success">
-          Si un compte existe avec cet email, le lien est parti.
-        </Notice>
-      ) : null}
-      {result === 'failed' ? (
-        <Notice tone="error">L’envoi a échoué. Réessayez.</Notice>
-      ) : null}
+      {error ? <Notice tone="error">{error}</Notice> : null}
       <TextField
         label="Email"
         value={email}
@@ -38,8 +34,8 @@ export default function ForgotPasswordScreen() {
         autoComplete="email"
         textContentType="username"
       />
-      <Button disabled={!email} onPress={submit}>
-        Envoyer le lien
+      <Button disabled={!email.trim()} onPress={submit}>
+        Recevoir un code
       </Button>
     </Screen>
   )

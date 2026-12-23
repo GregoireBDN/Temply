@@ -4,12 +4,13 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { authControllerForgotPassword } from '@temply/api-client'
 import { isRateLimited, rateLimitMessage } from '#/lib/api-errors'
+import { ResetCodeForm } from './ResetCodeForm'
 import { forgotSchema } from './auth.schemas'
 import type { ForgotValues } from './auth.schemas'
 import { Button, Field, FieldError, FieldLabel, Input } from '@temply/ui'
 
 export function ForgotForm() {
-  const [sent, setSent] = useState(false)
+  const [sentTo, setSentTo] = useState<string>()
 
   const form = useForm<ForgotValues>({
     resolver: zodResolver(forgotSchema),
@@ -25,15 +26,18 @@ export function ForgotForm() {
       toast.error(rateLimitMessage(res.response))
       return
     }
-    setSent(true)
+    setSentTo(values.email)
   }
 
-  if (sent) {
+  if (sentTo) {
     return (
-      <p className="text-muted-foreground text-center text-sm py-4">
-        Si cet email est associé à un compte, un lien de réinitialisation vous a
-        été envoyé.
-      </p>
+      <div className="space-y-4 py-4">
+        <p className="text-muted-foreground text-center text-sm">
+          Si cet email est associé à un compte, un lien de réinitialisation vous
+          a été envoyé. Ouvrez-le, ou entrez le code de l&apos;email ici.
+        </p>
+        <ResetCodeForm email={sentTo} />
+      </div>
     )
   }
 
