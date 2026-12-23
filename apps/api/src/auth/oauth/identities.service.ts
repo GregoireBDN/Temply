@@ -4,7 +4,7 @@ import { AnalyticsService } from '#/analytics'
 import { SessionsService } from '#/auth/sessions.service'
 import type { SessionTokens } from '#/auth/sessions.service'
 import { DatabaseService } from '#/database/database.service'
-import { oauthAccountsTable, usersTable } from '#/database/schema'
+import { oauthAccountsTable, passkeysTable, usersTable } from '#/database/schema'
 import type { Identity } from './id-token'
 import { OAuthError } from './oauth.service'
 
@@ -65,7 +65,8 @@ export class IdentitiesService {
 
   /**
    * Same mailbox, same person. But an account never verified may have been
-   * opened by someone else on this address: its password and its sessions go.
+   * opened by someone else on this address: its password, its passkeys and its
+   * sessions go.
    */
   private async link(userId: string, identity: Identity, verified: boolean) {
     await this.db.db.transaction(async (tx) => {
@@ -75,6 +76,7 @@ export class IdentitiesService {
         providerId: identity.subject,
       })
       if (verified) return
+      await tx.delete(passkeysTable).where(eq(passkeysTable.userId, userId))
       await this.sessions.endAll(userId, tx)
       await tx
         .update(usersTable)

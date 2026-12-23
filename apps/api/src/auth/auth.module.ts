@@ -16,6 +16,11 @@ import {
   OAUTH_PROVIDERS,
   oauthProvidersFromEnv,
 } from '#/auth/oauth/providers'
+import {
+  PasskeySignInController,
+  PasskeysController,
+} from '#/auth/passkeys/passkeys.controller'
+import { PasskeysService } from '#/auth/passkeys/passkeys.service'
 import { JwtGuard } from '#/auth/guards/jwt.guard'
 import { env } from '#/config/env'
 
@@ -30,11 +35,14 @@ import { env } from '#/config/env'
     NativeAuthController,
     NativeOAuthController,
     OAuthController,
+    PasskeysController,
+    PasskeySignInController,
     SessionsController,
   ],
   providers: [
     AuthService,
     SessionsService,
+    PasskeysService,
     AccountEmailsService,
     EmailTokensService,
     OAuthService,
