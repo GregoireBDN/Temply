@@ -18,6 +18,10 @@ on:
         description: D'où viennent le script et les fichiers compose
         required: true
         type: string
+    # Ceux de l'environnement GitHub du job, qui passent avant ceux du repo.
+    secrets:
+      TS_OAUTH_CLIENT_ID: { required: false }
+      TS_OAUTH_SECRET: { required: false }
 
 permissions:
   contents: read
