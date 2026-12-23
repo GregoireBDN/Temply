@@ -28,4 +28,22 @@ describe('EmailService', () => {
       expect(body).toContain(LINK)
     }
   })
+
+  it('sends a notification, with the way to choose them', async () => {
+    const title = 'Nouvelle connexion'
+    await service.sendNotification('ada@temply.test', {
+      title,
+      body: 'Safari · Mac',
+      url: LINK,
+    })
+    const { subject, html } = sendMail.mock.lastCall?.[0] as Record<
+      string,
+      string
+    >
+    expect(subject).toBe(title)
+    expect(html).toContain('Safari · Mac')
+    expect(html).toContain(`href="${LINK}"`)
+    expect(html).toContain('/notifications"')
+    expect(html).not.toContain('entrez ce code')
+  })
 })

@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { env } from '../config/env'
 import { DatabaseService } from '../database/database.service'
 import { usersTable } from '../user/user.schema'
+import { AccountEvents } from './account-events'
 import { REFRESH_GRACE_MS } from './auth.constants'
 import { refreshTokensTable } from './auth.schema'
 import { SessionsService } from './sessions.service'
@@ -15,6 +16,7 @@ const database = new DatabaseService()
 const sessions = new SessionsService(
   database,
   new JwtService({ secret: env.JWT_SECRET }),
+  new AccountEvents(),
 )
 
 describe('SessionsService', () => {

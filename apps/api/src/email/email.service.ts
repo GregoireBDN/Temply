@@ -3,6 +3,10 @@ import * as nodemailer from 'nodemailer'
 import { render, toPlainText } from '@react-email/render'
 import type { ReactElement } from 'react'
 import { env } from '#/config/env'
+import {
+  NotificationEmail,
+  type NotificationEmailProps,
+} from './templates/notification'
 import { ResetPasswordEmail } from './templates/reset-password'
 import { VerifyEmail } from './templates/verify-email'
 
@@ -39,6 +43,10 @@ export class EmailService {
       'Nouveau mot de passe',
       ResetPasswordEmail({ resetUrl, code }),
     )
+  }
+
+  sendNotification(to: string, notification: NotificationEmailProps) {
+    return this.send(to, notification.title, NotificationEmail(notification))
   }
 
   /** The text version is for mail apps without HTML, and for spam filters. */

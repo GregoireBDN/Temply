@@ -10,7 +10,12 @@ import { ROUTES } from '#/lib/routes'
 import { useTheme } from '#/lib/use-theme'
 import type { ThemeMode as Theme } from '#/lib/use-theme'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  Link,
+  redirect,
+  useNavigate,
+} from '@tanstack/react-router'
 import {
   Badge,
   Button,
@@ -28,7 +33,9 @@ import {
 import {
   ArrowLeftIcon,
   BadgeCheckIcon,
+  BellIcon,
   CalendarDaysIcon,
+  ChevronRightIcon,
   MailIcon,
   MonitorIcon,
   MoonIcon,
@@ -285,6 +292,21 @@ function ProfilePage() {
         </Card>
 
         <DevicesCard />
+
+        <Button
+          asChild
+          variant="secondary"
+          outline
+          size="lg"
+          fullWidth
+          className="justify-start"
+        >
+          <Link to={ROUTES.notifications}>
+            <BellIcon className="size-4" />
+            Notifications
+            <ChevronRightIcon className="ml-auto size-4" />
+          </Link>
+        </Button>
 
         <LogoutButton
           variant="secondary"

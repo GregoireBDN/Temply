@@ -7,6 +7,7 @@ import {
 import * as bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { usersTable } from '#/database/schema'
+import { AccountEvents } from '#/auth/account-events'
 import { EmailTokensService } from '#/auth/email-tokens.service'
 import { SessionsService } from '#/auth/sessions.service'
 import { env } from '#/config/env'
@@ -25,6 +26,7 @@ export class AccountEmailsService {
     private readonly tokens: EmailTokensService,
     private readonly sessions: SessionsService,
     private readonly email: EmailService,
+    private readonly events: AccountEvents,
   ) {}
 
   /** An email that cannot leave is logged: it must not undo what was asked. */
@@ -130,5 +132,6 @@ export class AccountEmailsService {
         .where(eq(usersTable.id, userId))
       await this.sessions.endAll(userId, tx)
     })
+    await this.events.emit(userId, { type: 'password_changed' })
   }
 }

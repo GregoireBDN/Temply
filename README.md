@@ -22,6 +22,7 @@ L'auth, l'envoi d'emails, l'analytics/error-tracking, la CI et le build Docker d
 
 - **Auth complète** — password (register / login / logout, hash bcrypt), vérification d'email, forgot/reset password, refresh tokens, et OAuth Google (PKCE) + Apple. JWT cookie httpOnly.
 - **Emails transactionnels** — templates React Email rendus en HTML, envoyés via nodemailer/SMTP. En dev, tout arrive dans Mailpit.
+- **Notifications** — push dans le navigateur et email, avec un choix par type et des heures calmes ([`docs/notifications.md`](docs/notifications.md)).
 - **Analytics & error tracking** — wrapper PostHog côté API (product events + exceptions 5xx) et côté web (autocapture, pageviews). No-op tant que les clés ne sont pas renseignées.
 - **Client API typé** — la spec OpenAPI est générée depuis l'API et le client fetch web est généré à partir de cette spec (voir [Client API typé](#client-api-typé)).
 - **App mobile** — Expo, avec la même API, les mêmes comptes et des vibrations ([guide](docs/mobile.md)).
@@ -58,13 +59,13 @@ pnpm db:migrate
 pnpm dev
 ```
 
-| Service         | URL                     |
-| --------------- | ----------------------- |
-| Web (front)     | http://localhost:3000   |
+| Service         | URL                       |
+| --------------- | ------------------------- |
+| Web (front)     | http://localhost:3000     |
 | API             | http://localhost:4000/api |
-| Storybook (UI)  | http://localhost:6006   |
-| Mailpit (mails) | http://localhost:8025   |
-| PostgreSQL      | localhost:5432          |
+| Storybook (UI)  | http://localhost:6006     |
+| Mailpit (mails) | http://localhost:8025     |
+| PostgreSQL      | localhost:5432            |
 
 ## Structure du monorepo
 
@@ -137,6 +138,7 @@ Copier `apps/api/.env.example` vers `apps/api/.env`. Principales clés :
 
 L'adresse de retour à déclarer chez eux est `APP_URL` suivi de `/api/auth/google/callback` ou `/api/auth/apple/callback`.
 Un bouton Google ou Apple n'apparaît que si ses clés sont remplies
+
 - SMTP : `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` (défauts → Mailpit)
 
 Les valeurs par défaut de `.env.example` correspondent aux conteneurs de `docker-compose.yml` — l'app tourne en local sans configuration supplémentaire.

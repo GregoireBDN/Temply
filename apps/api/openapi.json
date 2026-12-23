@@ -1019,6 +1019,207 @@
           "Notes"
         ]
       }
+    },
+    "/api/notifications/settings": {
+      "get": {
+        "operationId": "NotificationController_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/notifications/settings/kinds/{kind}": {
+      "put": {
+        "operationId": "NotificationController_chooseKind",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "new_sign_in",
+                "account_security"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KindChoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/notifications/settings/quiet-hours": {
+      "put": {
+        "operationId": "NotificationController_chooseQuietHours",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuietHoursDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/notifications/device/browser": {
+      "put": {
+        "operationId": "NotificationController_saveBrowser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrowserDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/notifications/device": {
+      "delete": {
+        "operationId": "NotificationController_removeDevice",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/notifications/device/test": {
+      "post": {
+        "operationId": "NotificationController_test",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestPushDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
     }
   },
   "info": {
@@ -1356,6 +1557,138 @@
         },
         "required": [
           "text"
+        ]
+      },
+      "KindSettingDto": {
+        "type": "object",
+        "properties": {
+          "push": {
+            "type": "boolean",
+            "description": "On the devices that accept it."
+          },
+          "email": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "new_sign_in",
+              "account_security"
+            ]
+          },
+          "emailLocked": {
+            "type": "boolean",
+            "description": "This email always goes."
+          }
+        },
+        "required": [
+          "push",
+          "email",
+          "kind",
+          "emailLocked"
+        ]
+      },
+      "QuietHoursDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "startMinute": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1439,
+            "description": "Minutes after midnight, in `timeZone`."
+          },
+          "endMinute": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1439
+          },
+          "timeZone": {
+            "type": "string",
+            "example": "Europe/Paris"
+          }
+        },
+        "required": [
+          "enabled",
+          "startMinute",
+          "endMinute",
+          "timeZone"
+        ]
+      },
+      "NotificationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KindSettingDto"
+            }
+          },
+          "quietHours": {
+            "$ref": "#/components/schemas/QuietHoursDto"
+          },
+          "thisDevice": {
+            "type": "boolean",
+            "description": "Whether the device of this session gets push notifications."
+          },
+          "pushKey": {
+            "type": "string",
+            "description": "What a browser needs to subscribe (`applicationServerKey`)."
+          }
+        },
+        "required": [
+          "kinds",
+          "quietHours",
+          "thisDevice",
+          "pushKey"
+        ]
+      },
+      "KindChoiceDto": {
+        "type": "object",
+        "properties": {
+          "push": {
+            "type": "boolean",
+            "description": "On the devices that accept it."
+          },
+          "email": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "push",
+          "email"
+        ]
+      },
+      "BrowserDeviceDto": {
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "p256dh": {
+            "type": "string"
+          },
+          "auth": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "p256dh",
+          "auth"
+        ]
+      },
+      "TestPushDto": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent"
         ]
       }
     }

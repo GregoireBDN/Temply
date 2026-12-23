@@ -19,4 +19,6 @@ export const THROTTLE_LIMITS = {
   singleUseLink: 5,
   /** Token renewal — generous enough for legitimate access-token expiry. */
   refresh: 30,
+  /** Each one calls a push service. */
+  testPush: 5,
 } as const
