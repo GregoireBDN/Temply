@@ -6,8 +6,6 @@ import { oAuthControllerProviders } from '@temply/api-client'
 import type { OAuthProvidersDto } from '@temply/api-client'
 import { Button, Separator } from '@temply/ui'
 
-const API_URL = import.meta.env['VITE_API_URL'] ?? 'http://localhost:4000'
-
 type Provider = OAuthProvidersDto['web'][number]
 
 const PROVIDERS: Record<Provider, { label: string; icon: IconType }> = {
@@ -38,7 +36,7 @@ export function ProviderButtons() {
         return (
           <Button key={id} asChild fullWidth variant="secondary" outline>
             <a
-              href={`${API_URL}/api/auth/${id}`}
+              href={`/api/auth/${id}`}
               className="inline-flex items-center gap-2"
             >
               <Icon aria-hidden />

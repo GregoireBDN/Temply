@@ -46,6 +46,12 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   APP_URL: z.url().default('http://localhost:3000'),
 
+  /**
+   * Whose `X-Forwarded-For` is believed: the web server, and a reverse proxy in
+   * front of it. Addresses, ranges, or the names of the private networks.
+   */
+  TRUSTED_PROXIES: z.string().default('loopback,linklocal,uniquelocal'),
+
   DATABASE_URL: requiredInProduction('DATABASE_URL', DEV_DATABASE_URL),
 
   /**
@@ -68,18 +74,12 @@ const envSchema = z.object({
    */
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),
-  GOOGLE_REDIRECT_URI: z
-    .string()
-    .default('http://localhost:4000/api/auth/google/callback'),
   /** Client ids of the mobile apps, separated by commas. */
   GOOGLE_NATIVE_CLIENT_IDS: idList,
   APPLE_CLIENT_ID: z.string().default(''),
   APPLE_TEAM_ID: z.string().default(''),
   APPLE_KEY_ID: z.string().default(''),
   APPLE_PRIVATE_KEY: z.string().default(''),
-  APPLE_REDIRECT_URI: z
-    .string()
-    .default('http://localhost:4000/api/auth/apple/callback'),
   /** Bundle identifiers of the iOS apps, separated by commas. */
   APPLE_NATIVE_CLIENT_IDS: idList,
 

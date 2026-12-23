@@ -7,7 +7,8 @@ import LandingPage from '#/components/LandingPage'
 import { getMe } from '#/lib/auth'
 
 export const Route = createFileRoute('/')({
-  loader: async () => ({ user: await getMe() }),
+  // The landing page stays up when the API is down.
+  loader: async () => ({ user: await getMe().catch(() => null) }),
   component: HomePage,
 })
 
