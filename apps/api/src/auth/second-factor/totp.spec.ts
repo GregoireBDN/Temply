@@ -52,8 +52,11 @@ describe('TOTP (RFC 6238)', () => {
   })
 
   it('writes the otpauth link apps read', () => {
-    expect(otpauthUri('ABC', 'a@b.test')).toBe(
-      'otpauth://totp/Temply%3Aa%40b.test?secret=ABC&issuer=Temply&algorithm=SHA1&digits=6&period=30',
+    // The name of an app may hold a space: compared once decoded.
+    const link = otpauthUri('ABC', 'a@b.test')
+    expect(link).not.toMatch(/[+ ]/)
+    expect(decodeURIComponent(link)).toBe(
+      'otpauth://totp/Temply:a@b.test?secret=ABC&issuer=Temply&algorithm=SHA1&digits=6&period=30',
     )
   })
 })

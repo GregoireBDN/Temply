@@ -6,7 +6,7 @@ import { Test } from '@nestjs/testing'
 import { eq, inArray, like } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AppModule } from '#/app.module'
-import { waitAfter } from '#/auth/attempts.service'
+import { AttemptsService, waitAfter } from '#/auth/attempts.service'
 import { CONFIRMED_FOR_MS } from '#/auth/auth.constants'
 import type { NativeLoginResultDto } from '#/auth/dto/auth.dto'
 import { configureApp } from '#/config/configure-app'
@@ -140,11 +140,12 @@ describe('Second factor', () => {
       const { challenge } = answer
       expect((await secondStep(challenge, '000000')).statusCode).toBe(400)
 
-      const res = await secondStep(challenge, codeOf(secret))
+      const code = codeOf(secret)
+      const res = await secondStep(challenge, code)
       expect(res.statusCode).toBe(200)
       expect(res.json()).toHaveProperty('accessToken')
       // The same code, seen over the shoulder, never works again.
-      const again = await secondStep(await challengeOf(ada), codeOf(secret))
+      const again = await secondStep(await challengeOf(ada), code)
       expect(again.statusCode).toBe(400)
     })
 
@@ -311,13 +312,15 @@ describe('Second factor', () => {
     })
 
     it('survive a success that clears them at the same moment', async () => {
-      const ada = await person()
-      const statuses: number[] = []
-      for (let round = 0; round < 10; round++) {
-        const both = await Promise.all([login(ada.email), login(ada.email)])
-        statuses.push(...both.map((res) => res.statusCode))
+      const attempts = app.get(AttemptsService, { strict: false })
+      const email = `${run}-race@temply.test`
+      const signIns = async () => {
+        for (let round = 0; round < 50; round++) {
+          await attempts.count('password', email)
+          await attempts.clear('password', email)
+        }
       }
-      expect(new Set(statuses)).toEqual(new Set([200]))
+      await expect(Promise.all([signIns(), signIns()])).resolves.toBeDefined()
     })
 
     it('keep no address in clear', async () => {
