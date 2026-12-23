@@ -4,45 +4,55 @@ import {
   OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common'
-import { JwtService } from '@nestjs/jwt'
 import * as bcrypt from 'bcryptjs'
-import * as crypto from 'node:crypto'
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { AnalyticsService } from '#/analytics/analytics.service'
 import { DatabaseService } from '#/database/database.service'
-import {
-  oauthAccountsTable,
-  refreshTokensTable,
-} from '#/auth/auth.schema'
+import { oauthAccountsTable } from '#/auth/auth.schema'
 import { AccountEmailsService } from '#/auth/account-emails.service'
+import { SessionsService } from '#/auth/sessions.service'
+import type { SessionTokens } from '#/auth/sessions.service'
 import { env } from '#/config/env'
 import { publicUserColumns, usersTable } from '#/user/user.schema'
-import {
-  ACCESS_TOKEN_TTL_SECONDS,
-  AUTH_ERRORS,
-  BCRYPT_SALT_ROUNDS,
-  REFRESH_TOKEN_TTL_MS,
-} from './auth.constants'
+import { AUTH_ERRORS, BCRYPT_SALT_ROUNDS } from './auth.constants'
 import type { LoginDto, RegisterDto } from './dto/auth.dto'
-
-/** A freshly minted access token + refresh token pair for one session. */
-export interface SessionTokens {
-  accessToken: string
-  refreshToken: string
-}
 
 interface OAuthTokens {
   idToken(): string
 }
 
+interface ProviderIdentity {
+  provider: 'google' | 'apple'
+  providerId: string
+  email: string
+  name: string
+}
+
 interface OAuthProvider {
-  createAuthorizationURL(state: string, codeVerifierOrScopes: string | string[], scopes?: string[]): URL
-  validateAuthorizationCode(code: string, codeVerifier?: string): Promise<OAuthTokens>
+  createAuthorizationURL(
+    state: string,
+    codeVerifierOrScopes: string | string[],
+    scopes?: string[],
+  ): URL
+  validateAuthorizationCode(
+    code: string,
+    codeVerifier?: string,
+  ): Promise<OAuthTokens>
 }
 
 interface ArcticModule {
-  Google: new (clientId: string, clientSecret: string, redirectURI: string) => OAuthProvider
-  Apple: new (clientId: string, teamId: string, keyId: string, key: Uint8Array, redirectURI: string) => OAuthProvider
+  Google: new (
+    clientId: string,
+    clientSecret: string,
+    redirectURI: string,
+  ) => OAuthProvider
+  Apple: new (
+    clientId: string,
+    teamId: string,
+    keyId: string,
+    key: Uint8Array,
+    redirectURI: string,
+  ) => OAuthProvider
   generateState(): string
   generateCodeVerifier(): string
   decodeIdToken(token: string): unknown
@@ -54,7 +64,7 @@ export class AuthService implements OnModuleInit {
 
   constructor(
     private readonly db: DatabaseService,
-    private readonly jwt: JwtService,
+    private readonly sessions: SessionsService,
     private readonly accountEmails: AccountEmailsService,
     private readonly analytics: AnalyticsService,
   ) {}
@@ -92,14 +102,25 @@ export class AuthService implements OnModuleInit {
     return { url: url.toString(), state, codeVerifier }
   }
 
-  async handleGoogleCallback(code: string, codeVerifier: string) {
-    const tokens = await this.google.validateAuthorizationCode(code, codeVerifier)
+  async handleGoogleCallback(
+    code: string,
+    codeVerifier: string,
+    device: string | null,
+  ) {
+    const tokens = await this.google.validateAuthorizationCode(
+      code,
+      codeVerifier,
+    )
     const claims = this.arctic.decodeIdToken(tokens.idToken()) as {
       sub: string
       email: string
       name: string
     }
-    return this.findOrCreateUser('google', claims.sub, claims.email, claims.name)
+    const { sub, email, name } = claims
+    return this.signInWith(
+      { provider: 'google', providerId: sub, email, name },
+      device,
+    )
   }
 
   createAppleAuthUrl() {
@@ -108,22 +129,33 @@ export class AuthService implements OnModuleInit {
     return { url: url.toString(), state }
   }
 
-  async handleAppleCallback(code: string, firstName?: string, lastName?: string) {
+  /** Apple gives the name once, on the very first sign-in. */
+  async handleAppleCallback(
+    code: string,
+    name: string | undefined,
+    device: string | null,
+  ) {
     const tokens = await this.apple.validateAuthorizationCode(code)
     const claims = this.arctic.decodeIdToken(tokens.idToken()) as {
       sub: string
       email?: string
     }
-    const name = [firstName, lastName].filter(Boolean).join(' ') || 'Apple User'
-    return this.findOrCreateUser('apple', claims.sub, claims.email ?? '', name)
+    return this.signInWith(
+      {
+        provider: 'apple',
+        providerId: claims.sub,
+        email: claims.email ?? '',
+        name: name || 'Apple User',
+      },
+      device,
+    )
   }
 
-  private async findOrCreateUser(
-    provider: string,
-    providerId: string,
-    email: string,
-    name: string,
-  ) {
+  /** Opens a session for the account behind this identity, created if needed. */
+  private async signInWith(
+    { provider, providerId, email, name }: ProviderIdentity,
+    device: string | null,
+  ): Promise<SessionTokens> {
     const [existing] = await this.db.db
       .select()
       .from(oauthAccountsTable)
@@ -138,7 +170,7 @@ export class AuthService implements OnModuleInit {
       this.analytics.capture(existing.userId, 'user_logged_in', {
         method: provider,
       })
-      return this.createSession(existing.userId)
+      return this.sessions.start(existing.userId, device)
     }
 
     const [user] = await this.db.db
@@ -150,10 +182,13 @@ export class AuthService implements OnModuleInit {
       .values({ userId: user.id, provider, providerId })
 
     this.analytics.capture(user.id, 'user_signed_up', { method: provider })
-    return this.createSession(user.id)
+    return this.sessions.start(user.id, device)
   }
 
-  async register(dto: RegisterDto): Promise<SessionTokens> {
+  async register(
+    dto: RegisterDto,
+    device: string | null,
+  ): Promise<SessionTokens> {
     const [existing] = await this.db.db
       .select({ id: usersTable.id })
       .from(usersTable)
@@ -168,104 +203,23 @@ export class AuthService implements OnModuleInit {
 
     await this.accountEmails.sendVerification(user)
     this.analytics.capture(user.id, 'user_signed_up', { method: 'password' })
-    return this.createSession(user.id)
+    return this.sessions.start(user.id, device)
   }
 
-  async login(dto: LoginDto): Promise<SessionTokens> {
+  async login(dto: LoginDto, device: string | null): Promise<SessionTokens> {
     const [user] = await this.db.db
       .select()
       .from(usersTable)
       .where(eq(usersTable.email, dto.email))
     if (!user) throw new UnauthorizedException('Invalid credentials')
-    if (!user.passwordHash) throw new UnauthorizedException('Please sign in with Google')
+    if (!user.passwordHash)
+      throw new UnauthorizedException('Please sign in with Google')
 
     const valid = await bcrypt.compare(dto.password, user.passwordHash)
     if (!valid) throw new UnauthorizedException('Invalid credentials')
 
     this.analytics.capture(user.id, 'user_logged_in', { method: 'password' })
-    return this.createSession(user.id)
-  }
-
-  private hashToken(token: string): string {
-    return crypto.createHash('sha256').update(token).digest('hex')
-  }
-
-  private signAccessToken(userId: string): string {
-    return this.jwt.sign({ sub: userId }, { expiresIn: ACCESS_TOKEN_TTL_SECONDS })
-  }
-
-  /**
-   * Persists a new refresh token in the given family and returns the token pair.
-   * The token itself is random and returned to the caller; only its hash is
-   * stored, so a database leak cannot be replayed.
-   */
-  private async issueRefreshToken(userId: string, familyId: string): Promise<SessionTokens> {
-    const refreshToken = crypto.randomBytes(32).toString('hex')
-    await this.db.db.insert(refreshTokensTable).values({
-      userId,
-      familyId,
-      tokenHash: this.hashToken(refreshToken),
-      expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
-    })
-    return { accessToken: this.signAccessToken(userId), refreshToken }
-  }
-
-  /** Starts a brand-new session (fresh family) after a successful auth. */
-  createSession(userId: string): Promise<SessionTokens> {
-    return this.issueRefreshToken(userId, crypto.randomUUID())
-  }
-
-  /**
-   * Rotates a refresh token: validates it, revokes it, and issues a new token in
-   * the same family. Presenting an already-revoked (or unknown/expired) token is
-   * treated as reuse — the entire family is revoked so a stolen token cannot be
-   * traded for a fresh session.
-   */
-  async rotateRefreshToken(token: string): Promise<SessionTokens> {
-    const tokenHash = this.hashToken(token)
-    const [record] = await this.db.db
-      .select()
-      .from(refreshTokensTable)
-      .where(eq(refreshTokensTable.tokenHash, tokenHash))
-
-    if (!record || record.expiresAt < new Date()) {
-      throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN)
-    }
-
-    // Reuse of an already-rotated/revoked token ⇒ likely theft: burn the family.
-    if (record.revokedAt) {
-      await this.revokeFamily(record.familyId)
-      throw new UnauthorizedException(AUTH_ERRORS.INVALID_REFRESH_TOKEN)
-    }
-
-    await this.db.db
-      .update(refreshTokensTable)
-      .set({ revokedAt: new Date() })
-      .where(eq(refreshTokensTable.id, record.id))
-
-    return this.issueRefreshToken(record.userId, record.familyId)
-  }
-
-  private async revokeFamily(familyId: string): Promise<void> {
-    await this.db.db
-      .update(refreshTokensTable)
-      .set({ revokedAt: new Date() })
-      .where(
-        and(
-          eq(refreshTokensTable.familyId, familyId),
-          isNull(refreshTokensTable.revokedAt),
-        ),
-      )
-  }
-
-  /** Logout: revoke the session behind the presented refresh token, if any. */
-  async revokeSession(token: string | undefined): Promise<void> {
-    if (!token) return
-    const [record] = await this.db.db
-      .select({ familyId: refreshTokensTable.familyId })
-      .from(refreshTokensTable)
-      .where(eq(refreshTokensTable.tokenHash, this.hashToken(token)))
-    if (record) await this.revokeFamily(record.familyId)
+    return this.sessions.start(user.id, device)
   }
 
   async getUser(userId: string) {

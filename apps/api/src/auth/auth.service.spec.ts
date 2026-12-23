@@ -1,5 +1,4 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common'
-import { JwtService } from '@nestjs/jwt'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthService } from './auth.service'
 
@@ -11,10 +10,8 @@ const mockDb = {
 
 const mockEmails = { sendVerification: vi.fn() }
 
-const mockJwt = {
-  sign: vi.fn(() => 'mock-token'),
-  verify: vi.fn(() => ({ sub: 'user-id' })),
-}
+const TOKENS = { accessToken: 'access', refreshToken: 'refresh' }
+const mockSessions = { start: vi.fn(() => Promise.resolve(TOKENS)) }
 
 function buildChain(result: unknown[]) {
   const chain: Record<string, unknown> = {}
@@ -35,7 +32,7 @@ describe('AuthService', () => {
     vi.clearAllMocks()
     service = new AuthService(
       { db: mockDb } as never,
-      mockJwt as unknown as JwtService,
+      mockSessions as never,
       mockEmails as never,
       { capture: vi.fn(), captureException: vi.fn() } as never,
     )
@@ -46,11 +43,14 @@ describe('AuthService', () => {
       mockDb.select.mockReturnValue(buildChain([{ id: 'existing-id' }]))
 
       await expect(
-        service.register({
-          email: 'test@test.com',
-          name: 'Test',
-          password: 'password123',
-        }),
+        service.register(
+          {
+            email: 'test@test.com',
+            name: 'Test',
+            password: 'password123',
+          },
+          'Safari · Mac',
+        ),
       ).rejects.toThrow(ConflictException)
     })
 
@@ -58,18 +58,17 @@ describe('AuthService', () => {
       mockDb.select.mockReturnValue(buildChain([]))
       mockDb.insert.mockReturnValue(buildChain([{ id: 'new-id' }]))
 
-      const tokens = await service.register({
-        email: 'new@test.com',
-        name: 'New User',
-        password: 'password123',
-      })
-
-      expect(tokens.accessToken).toBe('mock-token')
-      expect(tokens.refreshToken).toMatch(/^[a-f0-9]{64}$/) // 32 random bytes, hex
-      expect(mockJwt.sign).toHaveBeenCalledWith(
-        { sub: 'new-id' },
-        expect.any(Object),
+      const tokens = await service.register(
+        {
+          email: 'new@test.com',
+          name: 'New User',
+          password: 'password123',
+        },
+        'Safari · Mac',
       )
+
+      expect(tokens).toBe(TOKENS)
+      expect(mockSessions.start).toHaveBeenCalledWith('new-id', 'Safari · Mac')
     })
   })
 
@@ -78,7 +77,10 @@ describe('AuthService', () => {
       mockDb.select.mockReturnValue(buildChain([]))
 
       await expect(
-        service.login({ email: 'nobody@test.com', password: 'password123' }),
+        service.login(
+          { email: 'nobody@test.com', password: 'password123' },
+          'Safari · Mac',
+        ),
       ).rejects.toThrow(UnauthorizedException)
     })
 
@@ -88,7 +90,10 @@ describe('AuthService', () => {
       )
 
       await expect(
-        service.login({ email: 'google@test.com', password: 'password123' }),
+        service.login(
+          { email: 'google@test.com', password: 'password123' },
+          'Safari · Mac',
+        ),
       ).rejects.toThrow(UnauthorizedException)
     })
   })

@@ -14,6 +14,7 @@ import type {
   UserDto,
 } from '@temply/api-client'
 import Constants from 'expo-constants'
+import { Platform } from 'react-native'
 import * as tokens from './session-tokens'
 
 const API_PORT = 4000
@@ -60,8 +61,18 @@ async function renew(): Promise<boolean> {
   return false
 }
 
+/** Names this phone in the list of devices. */
+function platform(): string {
+  if (Platform.OS === 'ios') return Platform.isPad ? 'ipados' : 'ios'
+  return Platform.OS
+}
+
 // No cookie: the session is the token of the keychain.
-client.setConfig({ baseUrl, credentials: 'omit' })
+client.setConfig({
+  baseUrl,
+  credentials: 'omit',
+  headers: { 'x-app-platform': platform() },
+})
 client.interceptors.request.use(authorize)
 installSessionRefresh(client, { renew, prepareReplay: authorize })
 

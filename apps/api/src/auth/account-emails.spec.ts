@@ -24,7 +24,7 @@ import {
   emailVerificationTokensTable as verificationTable,
   passwordResetTokensTable as resetTable,
 } from './auth.schema'
-import type { SessionTokens } from './auth.service'
+import type { SessionTokens } from './sessions.service'
 
 /** Links and codes sent by email, on the real test database. */
 

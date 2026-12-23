@@ -1,4 +1,3 @@
-import { JwtService } from '@nestjs/jwt'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthService } from './auth.service'
 
@@ -13,7 +12,9 @@ const createAuthorizationURL = vi.fn(
   (state: string, _verifierOrScopes: string | string[], _scopes?: string[]) =>
     new URL(`https://provider.test/authorize?state=${state}`),
 )
-const validateAuthorizationCode = vi.fn(async () => ({ idToken: () => 'id-token' }))
+const validateAuthorizationCode = vi.fn(async () => ({
+  idToken: () => 'id-token',
+}))
 
 const provider = { createAuthorizationURL, validateAuthorizationCode }
 
@@ -39,12 +40,15 @@ function buildChain(result: unknown[]) {
   chain.returning = vi.fn(() => Promise.resolve(result))
   chain.values = vi.fn(() => chain)
   chain.set = vi.fn(() => chain)
-  chain.then = (resolve: (v: unknown) => unknown) => Promise.resolve(result).then(resolve)
+  chain.then = (resolve: (v: unknown) => unknown) =>
+    Promise.resolve(result).then(resolve)
   return chain
 }
 
 const mockDb = { select: vi.fn(), insert: vi.fn(), update: vi.fn() }
-const mockJwt = { sign: vi.fn(() => 'mock-token') }
+const TOKENS = { accessToken: 'access', refreshToken: 'refresh' }
+const mockSessions = { start: vi.fn(() => Promise.resolve(TOKENS)) }
+const DEVICE = 'Safari · iPhone'
 
 describe('AuthService OAuth', () => {
   let service: AuthService
@@ -53,7 +57,7 @@ describe('AuthService OAuth', () => {
     vi.clearAllMocks()
     service = new AuthService(
       { db: mockDb } as never,
-      mockJwt as unknown as JwtService,
+      mockSessions as never,
       {} as never,
       { capture: vi.fn(), captureException: vi.fn() } as never,
     )
@@ -68,11 +72,11 @@ describe('AuthService OAuth', () => {
       expect(state).toBe('state-abc')
       expect(codeVerifier).toBe('verifier-xyz')
       expect(url).toBe('https://provider.test/authorize?state=state-abc')
-      expect(createAuthorizationURL).toHaveBeenCalledWith('state-abc', 'verifier-xyz', [
-        'openid',
-        'email',
-        'profile',
-      ])
+      expect(createAuthorizationURL).toHaveBeenCalledWith(
+        'state-abc',
+        'verifier-xyz',
+        ['openid', 'email', 'profile'],
+      )
     })
   })
 
@@ -83,38 +87,57 @@ describe('AuthService OAuth', () => {
       expect(result.state).toBe('state-abc')
       expect(result).not.toHaveProperty('codeVerifier')
       expect(fakeArctic.generateCodeVerifier).not.toHaveBeenCalled()
-      expect(createAuthorizationURL).toHaveBeenCalledWith('state-abc', ['email', 'name'])
+      expect(createAuthorizationURL).toHaveBeenCalledWith('state-abc', [
+        'email',
+        'name',
+      ])
     })
   })
 
   describe('handleGoogleCallback', () => {
     it('exchanges the code with the PKCE verifier and issues a token for an existing account', async () => {
-      decodeIdToken.mockReturnValue({ sub: 'g-1', email: 'g@test.com', name: 'Gina' })
+      decodeIdToken.mockReturnValue({
+        sub: 'g-1',
+        email: 'g@test.com',
+        name: 'Gina',
+      })
       mockDb.select.mockReturnValue(buildChain([{ userId: 'user-1' }]))
-      mockDb.insert.mockReturnValue(buildChain([{}])) // session refresh token
 
-      const tokens = await service.handleGoogleCallback('auth-code', 'verifier-xyz')
+      const tokens = await service.handleGoogleCallback(
+        'auth-code',
+        'verifier-xyz',
+        DEVICE,
+      )
 
-      expect(validateAuthorizationCode).toHaveBeenCalledWith('auth-code', 'verifier-xyz')
-      // No user/oauth-account row is created — only the session refresh token.
-      expect(mockDb.insert).toHaveBeenCalledTimes(1)
-      expect(mockJwt.sign).toHaveBeenCalledWith({ sub: 'user-1' }, expect.any(Object))
-      expect(tokens.accessToken).toBe('mock-token')
+      expect(validateAuthorizationCode).toHaveBeenCalledWith(
+        'auth-code',
+        'verifier-xyz',
+      )
+      expect(mockDb.insert).not.toHaveBeenCalled()
+      expect(mockSessions.start).toHaveBeenCalledWith('user-1', DEVICE)
+      expect(tokens).toBe(TOKENS)
     })
 
     it('creates a user + oauth account on first login', async () => {
-      decodeIdToken.mockReturnValue({ sub: 'g-2', email: 'new@test.com', name: 'Newbie' })
+      decodeIdToken.mockReturnValue({
+        sub: 'g-2',
+        email: 'new@test.com',
+        name: 'Newbie',
+      })
       mockDb.select.mockReturnValue(buildChain([])) // no existing oauth account
       mockDb.insert
         .mockReturnValueOnce(buildChain([{ id: 'user-2' }])) // insert user
         .mockReturnValueOnce(buildChain([{}])) // insert oauth account
-        .mockReturnValueOnce(buildChain([{}])) // insert session refresh token
 
-      const tokens = await service.handleGoogleCallback('auth-code', 'verifier-xyz')
+      const tokens = await service.handleGoogleCallback(
+        'auth-code',
+        'verifier-xyz',
+        DEVICE,
+      )
 
-      expect(mockDb.insert).toHaveBeenCalledTimes(3)
-      expect(mockJwt.sign).toHaveBeenCalledWith({ sub: 'user-2' }, expect.any(Object))
-      expect(tokens.accessToken).toBe('mock-token')
+      expect(mockDb.insert).toHaveBeenCalledTimes(2)
+      expect(mockSessions.start).toHaveBeenCalledWith('user-2', DEVICE)
+      expect(tokens).toBe(TOKENS)
     })
   })
 
@@ -125,13 +148,17 @@ describe('AuthService OAuth', () => {
       mockDb.insert
         .mockReturnValueOnce(buildChain([{ id: 'user-a' }]))
         .mockReturnValueOnce(buildChain([{}]))
-        .mockReturnValueOnce(buildChain([{}])) // session refresh token
 
-      await service.handleAppleCallback('apple-code', 'Ada', 'Lovelace')
+      await service.handleAppleCallback('apple-code', 'Ada Lovelace', DEVICE)
 
       expect(validateAuthorizationCode).toHaveBeenCalledWith('apple-code')
-      const userInsert = mockDb.insert.mock.results[0].value as { values: ReturnType<typeof vi.fn> }
-      expect(userInsert.values).toHaveBeenCalledWith({ email: 'a@test.com', name: 'Ada Lovelace' })
+      const userInsert = mockDb.insert.mock.results[0].value as {
+        values: ReturnType<typeof vi.fn>
+      }
+      expect(userInsert.values).toHaveBeenCalledWith({
+        email: 'a@test.com',
+        name: 'Ada Lovelace',
+      })
     })
 
     it('falls back to "Apple User" and empty email when claims/fields are absent', async () => {
@@ -140,12 +167,16 @@ describe('AuthService OAuth', () => {
       mockDb.insert
         .mockReturnValueOnce(buildChain([{ id: 'user-a2' }]))
         .mockReturnValueOnce(buildChain([{}]))
-        .mockReturnValueOnce(buildChain([{}])) // session refresh token
 
-      await service.handleAppleCallback('apple-code')
+      await service.handleAppleCallback('apple-code', undefined, DEVICE)
 
-      const userInsert = mockDb.insert.mock.results[0].value as { values: ReturnType<typeof vi.fn> }
-      expect(userInsert.values).toHaveBeenCalledWith({ email: '', name: 'Apple User' })
+      const userInsert = mockDb.insert.mock.results[0].value as {
+        values: ReturnType<typeof vi.fn>
+      }
+      expect(userInsert.values).toHaveBeenCalledWith({
+        email: '',
+        name: 'Apple User',
+      })
     })
   })
 })

@@ -53,7 +53,10 @@ export class EmailTokensService {
   }
 
   /** Uses up a link; gives its account, or nothing when it is not valid. */
-  async useLink(purpose: EmailTokenPurpose, token: string): Promise<string | undefined> {
+  async useLink(
+    purpose: EmailTokenPurpose,
+    token: string,
+  ): Promise<string | undefined> {
     const { table } = PURPOSES[purpose]
     const [used] = await this.db.db
       .update(table)
@@ -71,7 +74,11 @@ export class EmailTokensService {
   }
 
   /** Uses up the last code sent to this account; false when it is not the right one. */
-  async useCode(purpose: EmailTokenPurpose, userId: string, code: string): Promise<boolean> {
+  async useCode(
+    purpose: EmailTokenPurpose,
+    userId: string,
+    code: string,
+  ): Promise<boolean> {
     const { table } = PURPOSES[purpose]
     const attempt = await this.countAttempt(purpose, userId)
     if (!attempt?.codeHash) return false
@@ -130,7 +137,10 @@ export class EmailTokensService {
   }
 
   /** The action is done: the other emails sent for it stop working. */
-  private async useUp(purpose: EmailTokenPurpose, userId: string): Promise<void> {
+  private async useUp(
+    purpose: EmailTokenPurpose,
+    userId: string,
+  ): Promise<void> {
     const { table } = PURPOSES[purpose]
     await this.db.db
       .update(table)
@@ -143,7 +153,11 @@ export class EmailTokensService {
   }
 
   /** Keyed: with a plain hash, a leaked database would give every code away. */
-  private hashCode(purpose: EmailTokenPurpose, userId: string, code: string): string {
+  private hashCode(
+    purpose: EmailTokenPurpose,
+    userId: string,
+    code: string,
+  ): string {
     return crypto
       .createHmac('sha256', env.JWT_SECRET)
       .update(`${purpose}:${userId}:${code}`)

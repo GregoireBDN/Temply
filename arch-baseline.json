@@ -2,7 +2,7 @@
   "version": 2,
   "measuredOn": "2026-12-23",
   "commit": "6d20657",
-  "sources": { "files": 169, "lines": 15748 },
+  "sources": { "files": 177, "lines": 16405 },
   "api": {
     "domains": 8,
     "mutualPairs": ["auth ↔ user"],
@@ -36,11 +36,11 @@
     ]
   },
   "web": {
-    "domains": 1,
+    "domains": 2,
     "mutualPairs": [],
     "kernelPairs": [],
     "tablePairs": [],
-    "fan": { "auth": { "in": 0, "out": 0 } },
+    "fan": { "auth": { "in": 0, "out": 0 }, "profile": { "in": 0, "out": 0 } },
     "fileCycles": [],
     "facadeBypasses": []
   },
@@ -58,10 +58,9 @@
   "functions": {
     "long": { "count": 1, "items": { "apps/api/src/main.ts bootstrap": [96] } },
     "manyParams": {
-      "count": 4,
+      "count": 3,
       "items": {
         "apps/api/src/auth/auth.controller.ts AuthController.cookie": [4],
-        "apps/api/src/auth/auth.service.ts AuthService.findOrCreateUser": [4],
         "apps/api/src/main.ts bootstrap › addHook callback": [4],
         "packages/ui/src/components/button.tsx getIconPaddingClasses": [4]
       }
@@ -71,7 +70,7 @@
   "duplication": {
     "clones": 8,
     "duplicatedLines": 188,
-    "percentage": 1.19,
+    "percentage": 1.15,
     "list": [
       "apps/api/src/email/templates/reset-password.tsx:70-179 = apps/api/src/email/templates/verify-email.tsx:69-178 (110)",
       "apps/api/src/email/templates/reset-password.tsx:30-46 = apps/api/src/email/templates/verify-email.tsx:29-45 (17)",
@@ -147,5 +146,5 @@
     }
   },
   "updatedOn": "2026-12-23",
-  "updatedAt": "a0866ed"
+  "updatedAt": "a7bb44c"
 }

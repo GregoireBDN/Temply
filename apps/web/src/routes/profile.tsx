@@ -1,4 +1,8 @@
-import { profileControllerRemove, profileControllerUpdate } from '@temply/api-client'
+import {
+  profileControllerRemove,
+  profileControllerUpdate,
+} from '@temply/api-client'
+import { DevicesCard } from '#/components/profile'
 import { getMe } from '#/lib/auth'
 import { useAuth } from '#/lib/auth-context'
 import { ROUTES } from '#/lib/routes'
@@ -55,17 +59,10 @@ type NameValues = z.infer<typeof nameSchema>
 const themes: Theme[] = ['light', 'dark', 'auto']
 
 const themeOptions = {
-  light: { label: 'Clair', description: 'Toujours clair', icon: SunIcon },
-  dark: { label: 'Sombre', description: 'Toujours sombre', icon: MoonIcon },
-  auto: {
-    label: 'Système',
-    description: 'Selon l’appareil',
-    icon: MonitorIcon,
-  },
-} satisfies Record<
-  Theme,
-  { label: string; description: string; icon: LucideIcon }
->
+  light: { label: 'Clair', icon: SunIcon },
+  dark: { label: 'Sombre', icon: MoonIcon },
+  auto: { label: 'Système', icon: MonitorIcon },
+} satisfies Record<Theme, { label: string; icon: LucideIcon }>
 
 function ProfilePage() {
   const loaderUser = Route.useLoaderData()
@@ -203,9 +200,6 @@ function ProfilePage() {
               <UserIcon className="size-4 text-muted-foreground" />
               Informations personnelles
             </CardTitle>
-            <CardDescription>
-              Mettez à jour le nom associé à votre compte.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <form
@@ -236,9 +230,6 @@ function ProfilePage() {
                   readOnly
                   disabled
                 />
-                <p className="text-muted-foreground text-xs">
-                  L’adresse email ne peut pas être modifiée pour le moment.
-                </p>
               </Field>
 
               <div className="flex justify-end">
@@ -247,7 +238,7 @@ function ProfilePage() {
                   loading={form.formState.isSubmitting}
                   disabled={!isDirty}
                 >
-                  Enregistrer les modifications
+                  Enregistrer
                 </Button>
               </div>
             </form>
@@ -261,15 +252,11 @@ function ProfilePage() {
               <SunIcon className="size-4 text-muted-foreground" />
               Apparence
             </CardTitle>
-            <CardDescription>
-              Choisissez le thème de l’interface. Sauvegardé et appliqué sur
-              tous vos appareils.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-3 gap-3">
               {themes.map((value) => {
-                const { label, description, icon: Icon } = themeOptions[value]
+                const { label, icon: Icon } = themeOptions[value]
                 const selected = mode === value
                 return (
                   <button
@@ -287,13 +274,14 @@ function ProfilePage() {
                   >
                     <Icon className="size-5" />
                     <span className="text-sm font-medium">{label}</span>
-                    <span className="text-xs opacity-70">{description}</span>
                   </button>
                 )
               })}
             </div>
           </CardContent>
         </Card>
+
+        <DevicesCard />
 
         {/* Danger zone */}
         <Card className="ring-destructive/30">
@@ -303,8 +291,7 @@ function ProfilePage() {
               Zone dangereuse
             </CardTitle>
             <CardDescription>
-              La suppression de votre compte est définitive. Toutes vos données
-              seront effacées et ne pourront pas être récupérées.
+              Toutes vos données seront effacées, sans retour possible.
             </CardDescription>
           </CardHeader>
           <CardContent>

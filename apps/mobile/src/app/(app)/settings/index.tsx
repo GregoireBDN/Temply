@@ -73,6 +73,10 @@ export default function SettingsScreen() {
           onPress={() => router.push('/settings/name')}
         />
         <ListRow label="Email" value={user.email} />
+        <ListRow
+          label="Appareils"
+          onPress={() => router.push('/settings/devices')}
+        />
       </List>
       <View style={{ gap: space.sm }}>
         <Text
