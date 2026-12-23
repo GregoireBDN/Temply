@@ -41,9 +41,15 @@ cd apps/web && pnpm vitest run src/path/to/test.ts
 cd apps/api && pnpm vitest run src/auth/auth.service.spec.ts
 ```
 
+`pnpm lint` also runs `scripts/check-specifiers.mjs` (no `latest` or nightly tag), `scripts/check-licenses.mjs` and `pnpm arch:check`, the clean code ratchet (rules in the `code-propre` skill).
+
+**Skills** in `.claude/skills/`: `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
+
+**Supply chain**: `pnpm-workspace.yaml` refuses a version younger than 7 days or published with weaker trust; never lower these settings, add an exact `name@version` exception with its reason. `node scripts/audit-prod.mjs` refuses a known high or critical vulnerability.
+
 Pre-commit hook runs `lint-staged`: ESLint + Prettier on `.ts`/`.tsx`, Prettier on JSON/MD/YAML.
 
-**Testing note**: Both apps use **Vitest**. The web app's `test` script runs `vitest run`. The API also has a `vitest.config.ts` (Node environment, picks up `src/**/*.spec.ts`) and its `test` script runs `vitest run` — use `pnpm --filter @temply/api test` (or the `pnpm vitest run <file>` form above for a single spec).
+**Testing note**: Both apps use **Vitest**. The web app's `test` script runs `vitest run`. The API also has a `vitest.config.ts` (Node environment, picks up `src/**/*.spec.ts`) and its `test` script runs `vitest run` — use `pnpm --filter @temply/api test` (or the `pnpm vitest run <file>` form above for a single spec). API specs run on a dedicated `<database>_test` database, created and migrated by `apps/api/vitest.test-database.ts`: Postgres must be running.
 
 ## Typed API client (codegen pipeline)
 
@@ -61,10 +67,12 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 
 **Database**: `DatabaseService` exposes `db` (a Drizzle `PostgresJsDatabase`). All tables extend `coreColumns` from `apps/api/src/database/schema/core.schema.ts` which adds `id` (UUID PK), `createdAt`, `updatedAt`. Import schemas via `apps/api/src/database/schema/index.ts`.
 
-**Auth**: Cookie-based JWT (`httpOnly`, `sameSite: lax`). The `token` cookie holds a 7-day JWT. Use `@UseGuards(JwtGuard)` on protected routes — `JwtGuard` verifies the cookie and attaches `{ sub: userId }` to `request.user`; read it via the `@CurrentUser()` decorator (`apps/api/src/auth/decorators/`). Two auth paths coexist:
+**Auth**: Cookie-based JWT (`httpOnly`, `sameSite: lax`). The `token` cookie holds a 15-minute JWT, renewed by a rotating 30-day `refresh_token` cookie. Use `@UseGuards(JwtGuard)` on protected routes — `JwtGuard` verifies the cookie and attaches `{ sub: userId }` to `request.user`; read it via the `@CurrentUser()` decorator (`apps/api/src/auth/decorators/`). Two auth paths coexist:
 
 - **Password auth**: `register` / `login` / `logout` (passwords hashed with `bcryptjs`), plus `forgot-password` / `reset-password` and email verification (`verify-email`, `resend-verification`). Verification and reset tokens are handled in `apps/api/src/email/tokens.ts`.
 - **OAuth** (Google PKCE, Apple) via the `arctic` library (loaded dynamically on module init). OAuth state is stored in short-lived httpOnly cookies (`oauth_state`, `code_verifier`) during the flow; callbacks redirect to `${APP_URL}/auth/success` with the `token` cookie set.
+
+**Every request** goes through `configureApp` (`apps/api/src/config/configure-app.ts`): the same-origin check on writes (`same-origin.ts`), cookies, body validation, the `/api` prefix. Swagger is served outside production only.
 
 **Route audit**: `apps/api/src/app.routes.spec.ts` fails when a route answers without a session and is not in its `PUBLIC_ROUTES` list. Account routes (`/api/profile`) act on the session's user only and never take a user id; responses select `publicUserColumns`, so the password hash never leaves the server.
 
@@ -109,6 +117,7 @@ Les Dockerfiles (`apps/api/Dockerfile`, `apps/web/Dockerfile`) utilisent un buil
 ## Environment Setup (API)
 
 Copy `apps/api/.env.example` to `apps/api/.env` and fill in:
+
 - `DATABASE_URL` — PostgreSQL connection string
 - Google OAuth credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`)
 - Apple OAuth credentials (`APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_REDIRECT_URI`)

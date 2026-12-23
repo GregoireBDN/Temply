@@ -28,8 +28,8 @@ L'auth, l'envoi d'emails, l'analytics/error-tracking, la CI et le build Docker d
 
 ## Prérequis
 
-- **Node.js** ≥ 20 (LTS)
-- **pnpm** 10.11.0 (défini via `packageManager` — active-le avec `corepack enable`)
+- **Node.js** ≥ 22 (LTS)
+- **pnpm** 10.34.9 (défini via `packageManager` — active-le avec `corepack enable`)
 - **Docker** (pour PostgreSQL + Mailpit en local)
 
 ## Démarrage rapide
