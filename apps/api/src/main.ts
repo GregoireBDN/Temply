@@ -12,7 +12,20 @@ import { AppModule } from './app.module'
 import { configureApp } from './config/configure-app'
 import { env } from './config/env'
 import { openApiDocument } from './config/openapi'
+import { NotificationSender } from './notification'
 import { genReqId, REQUEST_ID_HEADER } from './config/logger'
+
+// The Swagger UI (/api/docs) is the only HTML page and relies on inline
+// scripts/styles, so it gets a relaxed CSP — scoped to that route only,
+// instead of weakening the policy for the whole API.
+const SWAGGER_CSP = [
+  `default-src 'self'`,
+  `base-uri 'self'`,
+  `object-src 'none'`,
+  `script-src 'self' 'unsafe-inline'`,
+  `style-src 'self' 'unsafe-inline'`,
+  `img-src 'self' data: validator.swagger.io`,
+].join('; ')
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -55,18 +68,6 @@ async function bootstrap() {
     },
   })
 
-  // The Swagger UI (/api/docs) is the only HTML page and relies on inline
-  // scripts/styles, so it gets a relaxed CSP — scoped to that route only,
-  // instead of weakening the policy for the whole API.
-  const SWAGGER_CSP = [
-    `default-src 'self'`,
-    `base-uri 'self'`,
-    `object-src 'none'`,
-    `script-src 'self' 'unsafe-inline'`,
-    `style-src 'self' 'unsafe-inline'`,
-    `img-src 'self' data: validator.swagger.io`,
-  ].join('; ')
-
   app
     .getHttpAdapter()
     .getInstance()
@@ -90,6 +91,7 @@ async function bootstrap() {
 
   const port = env.PORT
   await app.listen(port, env.HOST)
+  app.get(NotificationSender).start()
 
   const logger = app.get(Logger)
   logger.log(`API running on http://localhost:${port}/api`)

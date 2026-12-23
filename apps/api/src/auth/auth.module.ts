@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 import { JwtModule } from '@nestjs/jwt'
+import { AccountEvents } from '#/auth/account-events'
 import { AuthController } from '#/auth/auth.controller'
 import { NativeAuthController } from '#/auth/native-auth.controller'
 import { AccountEmailsService } from '#/auth/account-emails.service'
@@ -49,6 +50,7 @@ import { env } from '#/config/env'
     SessionsController,
   ],
   providers: [
+    AccountEvents,
     AuthService,
     AttemptsService,
     ConfirmService,
@@ -65,6 +67,13 @@ import { env } from '#/config/env'
     { provide: OAUTH_FETCH, useValue: fetch },
     JwtGuard,
   ],
-  exports: [AuthService, ConfirmedGuard, JwtGuard, JwtModule, SessionsService],
+  exports: [
+    AccountEvents,
+    AuthService,
+    ConfirmedGuard,
+    JwtGuard,
+    JwtModule,
+    SessionsService,
+  ],
 })
 export class AuthModule {}

@@ -7,6 +7,7 @@ import { JwtService } from '@nestjs/jwt'
 import * as crypto from 'node:crypto'
 import { and, eq, gt, isNull, ne, sql } from 'drizzle-orm'
 import type { SQL } from 'drizzle-orm'
+import { AccountEvents } from '#/auth/account-events'
 import { refreshTokensTable as tokens } from '#/auth/auth.schema'
 import type { RefreshToken, RevokedReason } from '#/auth/auth.schema'
 import { DatabaseService } from '#/database/database.service'
@@ -44,12 +45,36 @@ export class SessionsService {
   constructor(
     private readonly db: DatabaseService,
     private readonly jwt: JwtService,
+    private readonly events: AccountEvents,
   ) {}
 
-  start(userId: string, device: string | null): Promise<SessionTokens> {
+  async start(userId: string, device: string | null): Promise<SessionTokens> {
+    const isNew = await this.isNewDevice(userId, device)
     const familyId = crypto.randomUUID()
-    const confirmedAt = new Date()
-    return this.issue({ userId, familyId, device, parentId: null, confirmedAt })
+    const issued = await this.issue({
+      userId,
+      familyId,
+      device,
+      parentId: null,
+      confirmedAt: new Date(),
+    })
+    if (isNew) await this.events.emit(userId, { type: 'new_sign_in', device })
+    return issued
+  }
+
+  /** Never seen on this account, which has been used elsewhere before. */
+  private async isNewDevice(
+    userId: string,
+    device: string | null,
+  ): Promise<boolean> {
+    const [seen] = await this.db.db
+      .select({
+        any: sql<boolean>`count(*) > 0`,
+        here: sql<boolean>`coalesce(bool_or(${tokens.device} is not distinct from ${device}), false)`,
+      })
+      .from(tokens)
+      .where(eq(tokens.userId, userId))
+    return seen.any && !seen.here
   }
 
   /** The person of this session just proved who they are again. */

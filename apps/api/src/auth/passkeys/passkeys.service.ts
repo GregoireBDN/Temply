@@ -16,6 +16,7 @@ import type {
   RegistrationResponseJSON,
 } from '@simplewebauthn/server'
 import { and, asc, count, eq, gt, isNull, lt } from 'drizzle-orm'
+import { AccountEvents } from '#/auth/account-events'
 import { AUTH_ERRORS } from '#/auth/auth.constants'
 import { env } from '#/config/env'
 import { DatabaseService } from '#/database/database.service'
@@ -68,7 +69,10 @@ function challengeOf(response: { response?: { clientDataJSON?: unknown } }) {
  */
 @Injectable()
 export class PasskeysService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly events: AccountEvents,
+  ) {}
 
   list(userId: string): Promise<PasskeyDto[]> {
     return this.db.db
@@ -138,6 +142,7 @@ export class PasskeysService {
       .onConflictDoNothing({ target: passkeys.credentialId })
       .returning(LISTED)
     if (!created) throw new BadRequestException(AUTH_ERRORS.INVALID_PASSKEY)
+    await this.events.emit(userId, { type: 'passkey_added' })
     return created
   }
 
@@ -167,6 +172,7 @@ export class PasskeysService {
       if (!user?.passwordHash && left.total + linked.total === 0)
         throw new ConflictException(AUTH_ERRORS.LAST_SIGN_IN_METHOD)
     })
+    await this.events.emit(userId, { type: 'passkey_removed' })
   }
 
   async signInOptions(): Promise<object> {

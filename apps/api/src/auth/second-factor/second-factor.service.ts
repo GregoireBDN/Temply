@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import { and, eq, isNotNull, isNull, lt } from 'drizzle-orm'
+import { AccountEvents } from '#/auth/account-events'
 import { AttemptsService } from '#/auth/attempts.service'
 import { AUTH_ERRORS, SECOND_STEP_TTL_SECONDS } from '#/auth/auth.constants'
 import { env } from '#/config/env'
@@ -36,6 +37,7 @@ export class SecondFactorService {
     private readonly db: DatabaseService,
     private readonly jwt: JwtService,
     private readonly attempts: AttemptsService,
+    private readonly events: AccountEvents,
   ) {}
 
   /** After the right password: what to give back with the code, or nothing. */
@@ -89,7 +91,7 @@ export class SecondFactorService {
   /** The first code of the new app turns it on, with a new set of recovery codes. */
   async turnOn(userId: string, code: string): Promise<string[]> {
     const now = new Date()
-    return this.db.db.transaction(async (tx) => {
+    const codes = await this.db.db.transaction(async (tx) => {
       const [pending] = await tx
         .select()
         .from(factors)
@@ -110,13 +112,17 @@ export class SecondFactorService {
         .where(eq(factors.id, pending.id))
       return this.replaceRecoveryCodes(tx, userId)
     })
+    await this.events.emit(userId, { type: 'second_step_on' })
+    return codes
   }
 
   async turnOff(userId: string): Promise<void> {
+    const wasOn = (await this.confirmedApp(userId)) !== undefined
     await this.db.db.transaction(async (tx) => {
       await tx.delete(factors).where(eq(factors.userId, userId))
       await tx.delete(recovery).where(eq(recovery.userId, userId))
     })
+    if (wasOn) await this.events.emit(userId, { type: 'second_step_off' })
   }
 
   /** A new set; the old codes stop working. */

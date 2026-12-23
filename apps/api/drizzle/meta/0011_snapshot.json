@@ -1,5 +1,5 @@
 {
-  "id": "90740526-61d4-4c58-96b9-c676df63304f",
+  "id": "a7d93081-3a54-4ee8-80ce-712207d285c8",
   "prevId": "6a9fac73-649f-4360-875e-88203b1113f3",
   "version": "7",
   "dialect": "postgresql",
@@ -1265,8 +1265,8 @@
       },
       "isRLSEnabled": false
     },
-    "public.handoffs": {
-      "name": "handoffs",
+    "public.notification_queue": {
+      "name": "notification_queue",
       "schema": "",
       "columns": {
         "id": {
@@ -1294,32 +1294,170 @@
           "name": "user_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "app_user_id()"
         },
-        "code_hash": {
-          "name": "code_hash",
-          "type": "varchar(64)",
+        "kind": {
+          "name": "kind",
+          "type": "varchar(40)",
           "primaryKey": false,
           "notNull": true
         },
-        "challenge": {
-          "name": "challenge",
-          "type": "varchar(43)",
+        "title": {
+          "name": "title",
+          "type": "varchar(80)",
           "primaryKey": false,
           "notNull": true
         },
-        "expires_at": {
-          "name": "expires_at",
+        "body": {
+          "name": "body",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deliver_after": {
+          "name": "deliver_after",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "notification_queue_user_idx": {
+          "name": "notification_queue_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "notification_queue_due_idx": {
+          "name": "notification_queue_due_idx",
+          "columns": [
+            {
+              "expression": "deliver_after",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "notification_queue_user_id_users_id_fk": {
+          "name": "notification_queue_user_id_users_id_fk",
+          "tableFrom": "notification_queue",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "notification_queue_owner": {
+          "name": "notification_queue_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "user_id = (select app_user_id())",
+          "withCheck": "user_id = (select app_user_id())"
+        }
+      },
+      "checkConstraints": {
+        "notification_queue_title_not_empty": {
+          "name": "notification_queue_title_not_empty",
+          "value": "\"notification_queue\".\"title\" <> ''"
+        },
+        "notification_queue_url_path": {
+          "name": "notification_queue_url_path",
+          "value": "\"notification_queue\".\"url\" ~ '^/([^/\\\\]|$)'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.notification_settings": {
+      "name": "notification_settings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
           "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "app_user_id()"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "push": {
+          "name": "push",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "boolean",
           "primaryKey": false,
           "notNull": true
         }
       },
       "indexes": {},
       "foreignKeys": {
-        "handoffs_user_id_users_id_fk": {
-          "name": "handoffs_user_id_users_id_fk",
-          "tableFrom": "handoffs",
+        "notification_settings_user_id_users_id_fk": {
+          "name": "notification_settings_user_id_users_id_fk",
+          "tableFrom": "notification_settings",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -1333,16 +1471,266 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "handoffs_code_hash_unique": {
-          "name": "handoffs_code_hash_unique",
+        "notification_settings_kind_unique": {
+          "name": "notification_settings_kind_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "code_hash"
+            "user_id",
+            "kind"
           ]
         }
       },
-      "policies": {},
-      "checkConstraints": {},
+      "policies": {
+        "notification_settings_owner": {
+          "name": "notification_settings_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "user_id = (select app_user_id())",
+          "withCheck": "user_id = (select app_user_id())"
+        }
+      },
+      "checkConstraints": {
+        "notification_settings_security_email": {
+          "name": "notification_settings_security_email",
+          "value": "\"notification_settings\".\"kind\" <> 'account_security' or \"notification_settings\".\"email\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.push_devices": {
+      "name": "push_devices",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "app_user_id()"
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "p256dh": {
+          "name": "p256dh",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "auth": {
+          "name": "auth",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "push_devices_user_idx": {
+          "name": "push_devices_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "push_devices_user_id_users_id_fk": {
+          "name": "push_devices_user_id_users_id_fk",
+          "tableFrom": "push_devices",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "push_devices_session_id_unique": {
+          "name": "push_devices_session_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "session_id"
+          ]
+        },
+        "push_devices_address_unique": {
+          "name": "push_devices_address_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "address"
+          ]
+        }
+      },
+      "policies": {
+        "push_devices_owner": {
+          "name": "push_devices_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "user_id = (select app_user_id())",
+          "withCheck": "user_id = (select app_user_id())"
+        }
+      },
+      "checkConstraints": {
+        "push_devices_address": {
+          "name": "push_devices_address",
+          "value": "char_length(\"push_devices\".\"address\") <= 2048 and case when \"push_devices\".\"p256dh\" is null then \"push_devices\".\"address\" like 'ExponentPushToken[%]' else \"push_devices\".\"address\" like 'https://%' end"
+        },
+        "push_devices_keys": {
+          "name": "push_devices_keys",
+          "value": "(\"push_devices\".\"p256dh\" is null) = (\"push_devices\".\"auth\" is null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.quiet_hours": {
+      "name": "quiet_hours",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "app_user_id()"
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_minute": {
+          "name": "start_minute",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "end_minute": {
+          "name": "end_minute",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_zone": {
+          "name": "time_zone",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "quiet_hours_user_id_users_id_fk": {
+          "name": "quiet_hours_user_id_users_id_fk",
+          "tableFrom": "quiet_hours",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "quiet_hours_user_unique": {
+          "name": "quiet_hours_user_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id"
+          ]
+        }
+      },
+      "policies": {
+        "quiet_hours_owner": {
+          "name": "quiet_hours_owner",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "user_id = (select app_user_id())",
+          "withCheck": "user_id = (select app_user_id())"
+        }
+      },
+      "checkConstraints": {
+        "quiet_hours_minutes": {
+          "name": "quiet_hours_minutes",
+          "value": "\"quiet_hours\".\"start_minute\" between 0 and 1439 and \"quiet_hours\".\"end_minute\" between 0 and 1439 and \"quiet_hours\".\"start_minute\" <> \"quiet_hours\".\"end_minute\""
+        }
+      },
       "isRLSEnabled": false
     }
   },
