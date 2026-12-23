@@ -37,5 +37,6 @@ L'app web est gardée avec l'app mobile. Les emails contiennent un code à taper
 
 1. Suivre « Démarrer » dans le `README.md` de la nouvelle app.
 2. Donner son allure à l'app : [`docs/redesign.md`](redesign.md).
+3. La mettre en ligne : [`docs/deploy.md`](deploy.md).
 
 Les ports sont ceux de Temply : 3000, 4000, 5432, 1025 et 8025. Une seule app du template peut tourner à la fois sur l'ordinateur, sauf à les changer.

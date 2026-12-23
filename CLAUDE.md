@@ -153,9 +153,15 @@ deploy/smoke.sh
 
 **Migrations** : le service `migrate` lance `node dist/database/migrate.js` avec l'image de l'API, et l'API ne démarre qu'après. L'image ne contient ni `drizzle-kit` ni les autres `devDependencies` : une librairie importée par `src` va dans `dependencies`.
 
+**Conteneurs durcis** : sans root, disque en lecture seule (seul `/tmp` s'écrit, 16 Mo), sans droits, mémoire limitée ; la base est sur un réseau sans internet. Du code qui écrit un fichier ailleurs échoue en production.
+
 **Santé** : `/api/health` répond 503 quand la base est injoignable. Une panne des emails est signalée (`smtp.reachable: false`) sans faire échouer la réponse.
 
 Les Dockerfiles (`apps/api/Dockerfile`, `apps/web/Dockerfile`) utilisent un build multi-stage depuis la racine du monorepo. L'API passe par `pnpm deploy --prod --legacy`, qui copie les `files` de son `package.json` (`dist` et `drizzle`). Le web copie uniquement `.output/`.
+
+**Mise en ligne** ([`docs/deploy.md`](docs/deploy.md)) : aperçu par pull request, staging à chaque arrivée sur `main`, production sur un tag `vX.Y.Z` après l'accord du propriétaire. Ne jamais donner cet accord à sa place, ni affaiblir le contrôle « Production waits for an approval » de `release.yml`. `docker-compose.server.yml` s'ajoute à `docker-compose.prod.yml` sur le serveur (images de GHCR, aucun port) ; `deploy/deploy.sh` sert aux trois et `deploy/preview.sh` suit les pull requests. Après un changement dans `deploy/` ou un fichier compose : `deploy/smoke.sh && deploy/test-deploy.sh`.
+
+**Migrations sans coupure** : l'ancienne version tourne pendant la migration et peut revenir après. Ajouter d'abord, supprimer dans une version suivante.
 
 ## Environment Setup (API)
 

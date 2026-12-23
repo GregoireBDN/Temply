@@ -44,6 +44,10 @@ Pour l'app mobile, lancez `pnpm mobile` dans un autre terminal et visez le QR co
 
 Suivez [`docs/redesign.md`](docs/redesign.md), ou demandez à Claude de redesigner l’app.
 
+## Mettre en ligne
+
+Le guide est dans [`docs/deploy.md`](docs/deploy.md) : aperçus, staging et production. Tout est éteint tant qu'il n'est pas suivi.
+
 ## Vérifier
 
 ```bash
