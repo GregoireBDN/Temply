@@ -1,6 +1,7 @@
 export { Button } from './components/button'
 export type { ButtonProps } from './components/button'
 export { Card } from './components/card'
+export { CODE_LENGTH, CodeField } from './components/code-field'
 export { List, ListRow } from './components/list'
 export type { ListRowProps } from './components/list'
 export { EmptyState, Notice } from './components/notice'

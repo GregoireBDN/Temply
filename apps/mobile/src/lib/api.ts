@@ -67,11 +67,16 @@ installSessionRefresh(client, { renew, prepareReplay: authorize })
 
 export type SignInResult = { ok: true } | { ok: false; message: string }
 
-function failure(status: number | undefined): SignInResult {
+/** What to tell the person; `own` words a refusal that means something else here. */
+export function failure(
+  status: number | undefined,
+  own: Record<number, string> = {},
+): SignInResult {
   const messages: Record<number, string> = {
     [HTTP_UNAUTHORIZED]: 'Email ou mot de passe incorrect.',
     [HTTP_CONFLICT]: 'Un compte existe déjà avec cet email.',
     [HTTP_TOO_MANY]: 'Trop d’essais. Réessayez dans une minute.',
+    ...own,
   }
   const fallback = status
     ? 'Une erreur est survenue. Réessayez.'

@@ -12,7 +12,7 @@ Il faut l'ordinateur et l'iPhone sur le même Wi-Fi. Aucun compte Apple Develope
 4. Dans un autre terminal : `pnpm mobile`.
 5. Ouvre l'appareil photo de l'iPhone et vise le QR code.
 
-L'app trouve l'API toute seule : elle appelle l'ordinateur qui la sert, sur le port 4000. Les emails de vérification arrivent dans Mailpit, sur <http://localhost:8025>.
+L'app trouve l'API toute seule : elle appelle l'ordinateur qui la sert, sur le port 4000. Les emails arrivent dans Mailpit, sur <http://localhost:8025> : l'app demande le code à 6 chiffres qu'ils contiennent.
 
 ### Si ça bloque
 

@@ -31,7 +31,7 @@ La connexion Google, Apple et les statistiques PostHog restent éteintes tant qu
 
 ## Pourquoi pas le mobile seul
 
-Les liens des emails, pour confirmer son adresse ou changer de mot de passe, ouvrent des pages web. L'app web est donc gardée avec l'app mobile.
+L'app web est gardée avec l'app mobile. Les emails contiennent un code à taper dans l'app, mais aussi un lien qui ouvre une page web, et les stores demandent des pages web (confidentialité, suppression du compte).
 
 ## Ensuite
 

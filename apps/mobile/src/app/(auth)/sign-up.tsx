@@ -1,9 +1,7 @@
 import { Button, Notice, Screen, TextField } from '@temply/ui-native'
 import { useState } from 'react'
+import { PASSWORD_MIN } from '@/lib/account'
 import { useSession } from '@/lib/session'
-
-/** The API's own minimum (`PasswordField`). */
-const PASSWORD_MIN = 8
 
 export default function SignUpScreen() {
   const { signUp } = useSession()
