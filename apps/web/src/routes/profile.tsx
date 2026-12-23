@@ -1,4 +1,4 @@
-import { userControllerRemove, userControllerUpdate } from '#/api'
+import { profileControllerRemove, profileControllerUpdate } from '#/api'
 import { getMe } from '#/lib/auth'
 import { useAuth } from '#/lib/auth-context'
 import { ROUTES } from '#/lib/routes'
@@ -89,8 +89,7 @@ function ProfilePage() {
   }, [currentUser.name, form])
 
   async function onSubmitName(values: NameValues) {
-    const res = await userControllerUpdate({
-      path: { id: currentUser.id },
+    const res = await profileControllerUpdate({
       body: { name: values.name },
       throwOnError: false,
     })
@@ -104,8 +103,7 @@ function ProfilePage() {
 
   async function onChangeTheme(value: Theme) {
     setThemeMode(value)
-    const res = await userControllerUpdate({
-      path: { id: currentUser.id },
+    const res = await profileControllerUpdate({
       body: { theme: value },
       throwOnError: false,
     })
@@ -118,8 +116,7 @@ function ProfilePage() {
 
   async function onDeleteAccount() {
     setDeleting(true)
-    const res = await userControllerRemove({
-      path: { id: currentUser.id },
+    const res = await profileControllerRemove({
       throwOnError: false,
     })
     if (res.error) {

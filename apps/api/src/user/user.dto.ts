@@ -1,4 +1,5 @@
-import { ApiProperty, PartialType } from '@nestjs/swagger'
+import { ApiProperty } from '@nestjs/swagger'
+import { IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator'
 
 export class UserDto {
   @ApiProperty({ type: String, format: 'uuid' })
@@ -23,15 +24,17 @@ export class UserDto {
   updatedAt!: string
 }
 
-export class CreateUserDto {
-  @ApiProperty({ type: String })
-  email!: string
-
-  @ApiProperty({ type: String })
-  name!: string
+/** What the signed-in user may change about their account. */
+export class UpdateProfileDto {
+  @ApiProperty({ type: String, required: false, minLength: 1, maxLength: 255 })
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(255)
+  name?: string
 
   @ApiProperty({ enum: ['light', 'dark', 'auto'], required: false })
+  @IsOptional()
+  @IsIn(['light', 'dark', 'auto'])
   theme?: 'light' | 'dark' | 'auto'
 }
-
-export class UpdateUserDto extends PartialType(CreateUserDto) {}

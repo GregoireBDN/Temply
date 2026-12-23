@@ -1,3 +1,4 @@
+import { getTableColumns } from 'drizzle-orm'
 import { pgEnum, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core'
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod'
 import { coreColumns } from '#/database/schema/core.schema'
@@ -24,5 +25,11 @@ export const selectUserSchema = createSelectSchema(usersTable).omit({
   passwordHash: true,
 })
 
+const { passwordHash: _passwordHash, ...publicColumns } = getTableColumns(usersTable)
+
+/** Every column an API response may carry: the password hash never leaves the server. */
+export const publicUserColumns = publicColumns
+
 export type InsertUser = typeof usersTable.$inferInsert
 export type SelectUser = typeof usersTable.$inferSelect
+export type PublicUser = Omit<SelectUser, 'passwordHash'>
