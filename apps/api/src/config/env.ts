@@ -28,7 +28,9 @@ const requiredInProduction = (name: string, devDefault: string) =>
     : z.string().min(1).default(devDefault)
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   APP_URL: z.url().default('http://localhost:3000'),
 

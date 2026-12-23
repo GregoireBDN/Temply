@@ -85,7 +85,9 @@ describe('env', () => {
     })
     expect(env.PORT).toBe(4000)
     expect(env.APP_URL).toBe('http://localhost:3000')
-    expect(env.DATABASE_URL).toBe('postgres://user:password@localhost:5432/temply')
+    expect(env.DATABASE_URL).toBe(
+      'postgres://user:password@localhost:5432/temply',
+    )
     expect(env.SMTP_HOST).toBe('localhost')
     expect(env.SMTP_PORT).toBe(1025)
     expect(env.SMTP_SECURE).toBe(false)

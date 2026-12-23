@@ -1,9 +1,13 @@
 import { defineConfig } from 'vitest/config'
+import { resolveTestDatabaseUrl } from './vitest.test-database'
 
 export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    // A dedicated `_test` database, never the app's (vitest.test-database.ts).
+    globalSetup: ['./vitest.test-database.ts'],
+    env: { DATABASE_URL: resolveTestDatabaseUrl() },
     include: ['src/**/*.spec.ts'],
     coverage: {
       provider: 'v8',

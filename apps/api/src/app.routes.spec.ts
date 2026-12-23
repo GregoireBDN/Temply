@@ -1,12 +1,14 @@
-import fastifyCookie from '@fastify/cookie'
-import { ValidationPipe } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
-import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify'
+import {
+  FastifyAdapter,
+  type NestFastifyApplication,
+} from '@nestjs/platform-fastify'
 import { Test } from '@nestjs/testing'
 import { inArray } from 'drizzle-orm'
 import type { RouteOptions } from 'fastify'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AppModule } from './app.module'
+import { configureApp } from './config/configure-app'
 import { DatabaseService } from './database/database.service'
 import { usersTable } from './user/user.schema'
 
@@ -46,21 +48,22 @@ describe('API routes', () => {
   const routes: string[] = []
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [AppModule] }).compile()
-    app = module.createNestApplication<NestFastifyApplication>(new FastifyAdapter())
+    const module = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile()
+    app = module.createNestApplication<NestFastifyApplication>(
+      new FastifyAdapter(),
+    )
     app
       .getHttpAdapter()
       .getInstance()
       .addHook('onRoute', (route: RouteOptions) => {
         for (const method of [route.method].flat()) {
-          if (method !== 'HEAD' && method !== 'OPTIONS') routes.push(`${method} ${route.url}`)
+          if (method !== 'HEAD' && method !== 'OPTIONS')
+            routes.push(`${method} ${route.url}`)
         }
       })
-    await app.register(fastifyCookie)
-    app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
-    )
-    app.setGlobalPrefix('api')
+    await configureApp(app)
     await app.init()
     await app.getHttpAdapter().getInstance().ready()
 
@@ -107,7 +110,11 @@ describe('API routes', () => {
   })
 
   it('never returns the password hash', async () => {
-    const me = await app.inject({ method: 'GET', url: '/api/auth/me', headers: { cookie } })
+    const me = await app.inject({
+      method: 'GET',
+      url: '/api/auth/me',
+      headers: { cookie },
+    })
     const updated = await app.inject({
       method: 'PATCH',
       url: '/api/profile',
@@ -130,8 +137,26 @@ describe('API routes', () => {
     expect(res.statusCode).toBe(400)
   })
 
+  it('refuses a write sent by a page on another origin', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/api/profile',
+      headers: {
+        cookie,
+        origin: 'https://portal.example.test',
+        'sec-fetch-site': 'same-site',
+      },
+      payload: { name: 'Forged' },
+    })
+    expect(res.statusCode).toBe(403)
+  })
+
   it('deletes the signed-in account only', async () => {
-    const res = await app.inject({ method: 'DELETE', url: '/api/profile', headers: { cookie } })
+    const res = await app.inject({
+      method: 'DELETE',
+      url: '/api/profile',
+      headers: { cookie },
+    })
     expect(res.statusCode).toBe(204)
     const left = await db
       .select({ id: usersTable.id })
