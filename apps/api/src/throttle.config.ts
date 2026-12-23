@@ -15,7 +15,7 @@ export const THROTTLE_LIMITS = {
   register: 5,
   forgotPassword: 3,
   resendVerification: 3,
-  /** Single-use links (reset, email check): no guessing of tokens. */
+  /** Single-use links and codes (reset, email check): no guessing. */
   singleUseLink: 5,
   /** Token renewal — generous enough for legitimate access-token expiry. */
   refresh: 30,

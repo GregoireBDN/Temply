@@ -40,6 +40,7 @@ const PUBLIC_ROUTES = [
   'POST /api/auth/native/logout',
   'POST /api/auth/forgot-password',
   'POST /api/auth/reset-password',
+  'POST /api/auth/reset-password/code',
   'POST /api/auth/verify-email',
 ]
 

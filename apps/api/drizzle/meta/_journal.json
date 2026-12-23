@@ -43,6 +43,13 @@
       "when": 1783760134316,
       "tag": "0005_cold_quasar",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798040874986,
+      "tag": "0006_email_codes",
+      "breakpoints": true
     }
   ]
 }

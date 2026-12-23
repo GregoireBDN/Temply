@@ -82,7 +82,7 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 
 **Auth**: Cookie-based JWT (`httpOnly`, `sameSite: lax`). The `token` cookie holds a 15-minute JWT, renewed by a rotating 30-day `refresh_token` cookie. Use `@UseGuards(JwtGuard)` on protected routes — `JwtGuard` verifies the cookie, or the mobile app's `Authorization: Bearer`, and attaches `{ sub: userId }` to `request.user`; read it via the `@CurrentUser()` decorator (`apps/api/src/auth/decorators/`). Three auth paths coexist:
 
-- **Password auth**: `register` / `login` / `logout` (passwords hashed with `bcryptjs`), plus `forgot-password` / `reset-password` and email verification (`verify-email`, `resend-verification`). Verification and reset tokens are handled in `apps/api/src/email/tokens.ts`.
+- **Password auth**: `register` / `login` / `logout` (passwords hashed with `bcryptjs`), plus `forgot-password` / `reset-password` and email verification (`verify-email`, `resend-verification`). Each of these emails carries a link and a 6-digit code for the same action (`EmailTokensService`): only hashes are stored, a code lives 15 minutes, 5 tries, 20 a day per account. A new password ends every session.
 - **OAuth** (Google PKCE, Apple) via the `arctic` library (loaded dynamically on module init). OAuth state is stored in short-lived httpOnly cookies (`oauth_state`, `code_verifier`) during the flow; callbacks redirect to `${APP_URL}/auth/success` with the `token` cookie set.
 
 - **Mobile app** (`native-auth.controller.ts`, `/api/auth/native/*`): the same accounts and sessions, with the tokens in the response instead of cookies. `NativeClientGuard` refuses any browser, so a web page can never read a token.

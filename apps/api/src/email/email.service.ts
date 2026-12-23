@@ -24,8 +24,8 @@ export class EmailService {
     await this.transporter.verify()
   }
 
-  async sendEmailVerification(to: string, verifyUrl: string): Promise<void> {
-    const html = await render(VerifyEmail({ verifyUrl }))
+  async sendEmailVerification(to: string, verifyUrl: string, code: string): Promise<void> {
+    const html = await render(VerifyEmail({ verifyUrl, code }))
     await this.transporter.sendMail({
       from: env.EMAIL_FROM,
       to,
@@ -34,8 +34,8 @@ export class EmailService {
     })
   }
 
-  async sendPasswordReset(to: string, resetUrl: string): Promise<void> {
-    const html = await render(ResetPasswordEmail({ resetUrl }))
+  async sendPasswordReset(to: string, resetUrl: string, code: string): Promise<void> {
+    const html = await render(ResetPasswordEmail({ resetUrl, code }))
     await this.transporter.sendMail({
       from: env.EMAIL_FROM,
       to,
