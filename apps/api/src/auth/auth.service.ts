@@ -42,7 +42,7 @@ export class AuthService {
       .values({ email: dto.email, name: dto.name, passwordHash })
       .returning()
 
-    await this.accountEmails.sendVerification(user)
+    await this.accountEmails.welcome(user)
     this.analytics.capture(user.id, 'user_signed_up', { method: 'password' })
     return this.sessions.start(user.id, device)
   }
