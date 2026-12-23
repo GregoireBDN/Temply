@@ -1,3 +1,4 @@
+@import '@temply/ui/font.css';
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
@@ -11,6 +12,6 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    font-feature-settings: 'ss01', 'ss03';
+    font-feature-settings: var(--font-features);
   }
 }

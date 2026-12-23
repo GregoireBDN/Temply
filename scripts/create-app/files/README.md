@@ -42,7 +42,7 @@ Pour l'app mobile, lancez `pnpm mobile` dans un autre terminal et visez le QR co
 
 ## Changer l'allure
 
-Lisez [`DESIGN.md`](DESIGN.md). Les couleurs sont dans `packages/tokens/src/palette.ts` ; `pnpm tokens` les applique partout.
+Suivez [`docs/redesign.md`](docs/redesign.md), ou demandez à Claude de redesigner l’app.
 
 ## Vérifier
 

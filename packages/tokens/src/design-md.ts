@@ -1,5 +1,5 @@
 import { toHex } from './color.ts'
-import { palettes, radius } from './palette.ts'
+import { font, palettes, radius } from './palette.ts'
 import type { Palette } from './palette.ts'
 import { TOUCH_TARGET, corner, space, typeScale } from './scale.ts'
 
@@ -34,6 +34,9 @@ spacing:
 ${map(space, '  ')}
   touch-target: ${TOUCH_TARGET}
 typography:
+  web:
+    text: ${font.text}
+    title: ${font.title}
 ${text}
 ---
 `

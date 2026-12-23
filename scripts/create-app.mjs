@@ -155,7 +155,7 @@ ${app.name} est prête dans ${folder}.
   pnpm db:migrate
   pnpm dev${app.mobile ? '\n  pnpm mobile        # dans un autre terminal, pour l’iPhone' : ''}
 
-Ensuite, le design : lisez DESIGN.md.`)
+Ensuite, le design : lisez docs/redesign.md.`)
 }
 
 main().catch((error) => {

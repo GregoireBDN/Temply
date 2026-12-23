@@ -28,7 +28,10 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/DESIGN.md",
-        "$TURBO_ROOT$/packages/ui/src/tokens.css"
+        "$TURBO_ROOT$/packages/ui/src/tokens.css",
+        "$TURBO_ROOT$/packages/ui/src/font.css",
+        "$TURBO_ROOT$/apps/api/src/email/tokens.ts",
+        "$TURBO_ROOT$/apps/mobile/app.json"
       ]
     },
     "check-types": {
