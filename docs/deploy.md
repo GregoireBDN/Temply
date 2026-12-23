@@ -77,6 +77,11 @@ Lancez ensuite **Actions › Staging › Run workflow**, et ouvrez l'adresse du 
 
 ## 5. Allumer les aperçus (facultatif)
 
+Deux façons, jamais les deux sur un même serveur :
+
+- **Avec l'app [Aperçus](https://github.com/GregoireBDN/apercus)**, quand le serveur l'a déjà (un seul lanceur et un seul panneau pour plusieurs apps) : rien à installer ici. Aperçus lit [`docker-compose.preview.yml`](../docker-compose.preview.yml) sur `main` et lance les images que `preview.yml` pousse ; il suffit que l'app y ait son fichier `projects/<nom>.conf` et que la variable `PREVIEW_DOMAIN` soit remplie.
+- **Avec le lanceur de ce repo**, sur un serveur sans Aperçus :
+
 ```bash
 sudo install -d -o deploy -g deploy -m 750 /srv/temply-previews
 docker network create previews    # s'il n'existe pas ; Caddy doit le rejoindre aussi

@@ -1,0 +1,31 @@
+# L'aperçu d'une pull request, ajouté à docker-compose.prod.yml par l'app
+# Aperçus (https://github.com/GregoireBDN/apercus, projects/temply.conf), qui
+# écrit le `.env` : le numéro de la PR, la version des images, des secrets
+# tirés au hasard.
+#
+# Images de la PR prises sur GHCR, aucun port ouvert, base vide au départ et
+# effacée à la fermeture de la PR. Le web répond sous le nom
+# `temply-pr-<numéro>-web` sur le réseau `previews`, isolé de la production,
+# où Caddy vient le chercher. Les emails ne partent pas.
+name: temply-pr-${PREVIEW_NUMBER:?écrit par Aperçus}
+
+services:
+  api: &api-image
+    image: ghcr.io/gregoirebdn/temply-api:${APP_VERSION:?écrit par Aperçus}
+    build: !reset null
+
+  migrate: *api-image
+
+  web:
+    image: ghcr.io/gregoirebdn/temply-web:${APP_VERSION}
+    build: !reset null
+    ports: !reset []
+    networks:
+      default: {}
+      previews:
+        aliases: ['temply-pr-${PREVIEW_NUMBER}-web']
+
+networks:
+  previews:
+    external: true
+    name: ${PREVIEW_NETWORK:-previews}
