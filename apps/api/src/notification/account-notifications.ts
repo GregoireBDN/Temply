@@ -27,6 +27,20 @@ function describe(
         body: `${NOT_YOU} Choisissez-en un nouveau tout de suite.`,
         url: '/auth',
       }
+    case 'passkey_added':
+      return {
+        kind: 'account_security',
+        title: 'Passkey ajoutée',
+        body: `${NOT_YOU} Supprimez-la et changez votre mot de passe.`,
+        url: '/profile',
+      }
+    case 'passkey_removed':
+      return {
+        kind: 'account_security',
+        title: 'Passkey supprimée',
+        body: `${NOT_YOU} Changez votre mot de passe.`,
+        url: '/profile',
+      }
   }
 }
 

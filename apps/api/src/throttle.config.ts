@@ -12,6 +12,8 @@ export const THROTTLE_LIMITS = {
   global: 60,
   /** Sensitive auth routes (bruteforce / credential stuffing / email spam). */
   login: 5,
+  /** Two requests for each sign-in, and nothing to guess. */
+  passkey: 20,
   register: 5,
   forgotPassword: 3,
   resendVerification: 3,

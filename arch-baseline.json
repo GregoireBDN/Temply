@@ -2,7 +2,7 @@
   "version": 2,
   "measuredOn": "2026-12-23",
   "commit": "6d20657",
-  "sources": { "files": 250, "lines": 20224 },
+  "sources": { "files": 257, "lines": 21127 },
   "api": {
     "domains": 10,
     "mutualPairs": ["auth ↔ user"],
@@ -74,7 +74,7 @@
   "duplication": {
     "clones": 6,
     "duplicatedLines": 61,
-    "percentage": 0.3,
+    "percentage": 0.29,
     "list": [
       "apps/web/src/components/auth/RegisterForm.tsx:117-131 = apps/web/src/routes/reset-password.tsx:158-172 (15)",
       "apps/web/src/components/auth/LoginForm.tsx:74-83 = apps/web/src/components/auth/RegisterForm.tsx:76-85 (10)",
@@ -147,5 +147,5 @@
     }
   },
   "updatedOn": "2026-12-23",
-  "updatedAt": "6d3cc79"
+  "updatedAt": "7921201"
 }

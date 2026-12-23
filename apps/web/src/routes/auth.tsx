@@ -4,7 +4,7 @@ import { z } from 'zod'
 import {
   ForgotForm,
   LoginForm,
-  ProviderButtons,
+  OtherWays,
   RegisterForm,
 } from '#/components/auth'
 import {
@@ -80,7 +80,7 @@ function AuthPage() {
           )}
           {mode === 'register' && <RegisterForm />}
           {mode === 'forgot' && <ForgotForm />}
-          {mode !== 'forgot' && <ProviderButtons />}
+          {mode !== 'forgot' && <OtherWays withPasskey={mode === 'login'} />}
         </CardContent>
 
         <CardFooter className="justify-center">

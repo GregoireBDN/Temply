@@ -2,7 +2,10 @@ import { Injectable, Logger } from '@nestjs/common'
 
 /** What the owner of an account should hear about. */
 export type AccountEvent =
-  { type: 'new_sign_in'; device: string | null } | { type: 'password_changed' }
+  | { type: 'new_sign_in'; device: string | null }
+  | { type: 'password_changed' }
+  | { type: 'passkey_added' }
+  | { type: 'passkey_removed' }
 
 type Listener = (userId: string, event: AccountEvent) => Promise<void>
 
