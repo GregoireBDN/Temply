@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { NotificationSettings } from './NotificationSettings'
@@ -77,7 +77,7 @@ it('shows what is really saved after a failure', async () => {
   const box = await screen.findByLabelText('Nouvelle connexion : Appareils')
   await userEvent.click(box)
   expect(toast.error).toHaveBeenCalled()
-  expect(box).toBeChecked()
+  await waitFor(() => expect(box).toBeChecked())
 })
 
 it('saves a quiet hour once chosen, and refuses twice the same', async () => {
@@ -119,7 +119,9 @@ it('shows this device off once the server has dropped it', async () => {
     await screen.findByRole('button', { name: 'Envoyer un essai' }),
   )
   expect(toast.error).toHaveBeenCalled()
-  expect(screen.getByLabelText('Sur cet appareil')).not.toBeChecked()
+  await waitFor(() =>
+    expect(screen.getByLabelText('Sur cet appareil')).not.toBeChecked(),
+  )
 })
 
 it('says how to allow them on an iPhone', async () => {
