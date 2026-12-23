@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
+import { AppState } from 'react-native'
 import * as api from './api'
 
 type State =
@@ -45,6 +46,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     api.setSessionEndHandler(() => setState(signedOut))
     void api.loadUser().then(show)
   }, [show])
+
+  // Back in the app, e.g. after the email's link was opened in the browser.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void reload()
+    })
+    return () => subscription.remove()
+  }, [reload])
 
   const session = useMemo<Session>(() => {
     const enter = async (attempt: Promise<api.SignInResult>) => {
