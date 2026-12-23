@@ -83,9 +83,9 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 **Auth**: Cookie-based JWT (`httpOnly`, `sameSite: lax`). The `token` cookie holds a 15-minute JWT, renewed by a rotating 30-day `refresh_token` cookie. Use `@UseGuards(JwtGuard)` on protected routes — `JwtGuard` verifies the cookie, or the mobile app's `Authorization: Bearer`, and attaches `{ sub: userId }` to `request.user`; read it via the `@CurrentUser()` decorator (`apps/api/src/auth/decorators/`). Each sign-in is one session (`SessionsService`): the user lists and ends them on `/api/auth/sessions`, a refresh token presented twice ends its session, except within a minute when the answer was lost. Three auth paths coexist:
 
 - **Password auth**: `register` / `login` / `logout` (passwords hashed with `bcryptjs`), plus `forgot-password` / `reset-password` and email verification (`verify-email`, `resend-verification`). Each of these emails carries a link and a 6-digit code for the same action (`EmailTokensService`): only hashes are stored, a code lives 15 minutes, 5 tries, 20 a day per account. A new password ends every session.
-- **OAuth** (Google PKCE, Apple) via the `arctic` library (loaded dynamically on module init). OAuth state is stored in short-lived httpOnly cookies (`oauth_state`, `code_verifier`) during the flow; callbacks redirect to `${APP_URL}/auth/success` with the `token` cookie set.
+- **Google and Apple** (`src/auth/oauth/`, OpenID Connect without a library): `OAuthService` proves who is there (state, nonce, PKCE, signature of the identity token), `IdentitiesService` finds the account. The trip is held by one signed `oauth_flow` cookie, `SameSite=None` for Apple, which posts its answer from its own site. An unverified email is refused; an existing account is joined only when the provider runs the mailbox. `GET /api/auth/providers` tells the apps which buttons to show. A refusal goes back to `/auth?error=…`.
 
-- **Mobile app** (`native-auth.controller.ts`, `/api/auth/native/*`): the same accounts and sessions, with the tokens in the response instead of cookies. `NativeClientGuard` refuses any browser, so a web page can never read a token.
+- **Mobile app** (`native-auth.controller.ts`, `/api/auth/native/*`): the same accounts and sessions, with the tokens in the response instead of cookies. `native/identity` takes the identity token of the phone's own Apple or Google sheet. `NativeClientGuard` refuses any browser, so a web page can never read a token.
 
 **Every request** goes through `configureApp` (`apps/api/src/config/configure-app.ts`): the same-origin check on writes (`same-origin.ts`), cookies, body validation, the `/api` prefix. Swagger is served outside production only.
 
@@ -98,6 +98,8 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 **Path alias**: `#/*` resolves to `./src/*` in both the API and web apps.
 
 ## Web Architecture (TanStack Start)
+
+**One address**: the browser calls `/api/...` on the web origin, and `routes/api/$.ts` forwards it to `API_URL` (`lib/api-proxy.ts`). Never call the API's own address from the browser. `getMe` (`lib/auth.ts`) reads the session for a page rendered by the server and renews it when the access token has expired. The API believes `X-Forwarded-For` only from `TRUSTED_PROXIES`.
 
 File-based routing via TanStack Router — routes live in `apps/web/src/routes/`. `routeTree.gen.ts` is auto-generated; never edit it manually. The root layout is `routes/__root.tsx`.
 
@@ -152,8 +154,8 @@ Les Dockerfiles (`apps/api/Dockerfile`, `apps/web/Dockerfile`) utilisent un buil
 Copy `apps/api/.env.example` to `apps/api/.env` and fill in:
 
 - `DATABASE_URL` — PostgreSQL connection string
-- Google OAuth credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`)
-- Apple OAuth credentials (`APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_REDIRECT_URI`)
+- Google OAuth credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`)
+- Apple OAuth credentials (`APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`)
 - `JWT_SECRET`
 - `APP_URL` — web app origin (default: `http://localhost:3000`)
 - SMTP config (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`) — defaults target the dev Mailpit container

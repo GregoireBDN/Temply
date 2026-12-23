@@ -6,9 +6,12 @@ import {
   nativeAuthControllerLogout,
   nativeAuthControllerRefresh,
   nativeAuthControllerRegister,
+  nativeOAuthControllerSignIn,
+  oAuthControllerProviders,
 } from '@temply/api-client'
 import type {
   LoginDto,
+  NativeIdentityDto,
   RegisterDto,
   SessionTokensDto,
   UserDto,
@@ -95,11 +98,11 @@ export function failure(
   return { ok: false, message: (status && messages[status]) || fallback }
 }
 
-function open(res: {
-  data?: SessionTokensDto
-  response?: Response
-}): SignInResult {
-  if (!res.data) return failure(res.response?.status)
+function open(
+  res: { data?: SessionTokensDto; response?: Response },
+  own?: Record<number, string>,
+): SignInResult {
+  if (!res.data) return failure(res.response?.status, own)
   tokens.save(res.data)
   return { ok: true }
 }
@@ -110,6 +113,25 @@ export async function signIn(body: LoginDto): Promise<SignInResult> {
 
 export async function signUp(body: RegisterDto): Promise<SignInResult> {
   return open(await nativeAuthControllerRegister({ body }))
+}
+
+/** The providers this server accepts from a phone. */
+export async function nativeProviders(): Promise<
+  NativeIdentityDto['provider'][]
+> {
+  const { data } = await oAuthControllerProviders()
+  return data?.native ?? []
+}
+
+/** With what the phone's own Apple or Google sheet answered. */
+export async function signInWithIdentity(
+  body: NativeIdentityDto,
+): Promise<SignInResult> {
+  const res = await nativeOAuthControllerSignIn({ body })
+  return open(res, {
+    [HTTP_UNAUTHORIZED]: 'Connexion impossible. Réessayez.',
+    [HTTP_CONFLICT]: 'Vous avez déjà un compte. Entrez votre mot de passe.',
+  })
 }
 
 /** Signs out here at once; the server is told when it can be reached. */

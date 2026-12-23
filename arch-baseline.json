@@ -2,7 +2,7 @@
   "version": 2,
   "measuredOn": "2026-12-23",
   "commit": "6d20657",
-  "sources": { "files": 186, "lines": 16909 },
+  "sources": { "files": 202, "lines": 17825 },
   "api": {
     "domains": 8,
     "mutualPairs": ["auth ↔ user"],
@@ -26,7 +26,6 @@
       "apps/api/src/app.module.ts → apps/api/src/health/health.module.ts",
       "apps/api/src/app.module.ts → apps/api/src/user/user.module.ts",
       "apps/api/src/auth/auth.controller.ts → apps/api/src/user/user.dto.ts",
-      "apps/api/src/auth/auth.service.ts → apps/api/src/analytics/analytics.service.ts",
       "apps/api/src/auth/auth.service.ts → apps/api/src/user/user.schema.ts",
       "apps/api/src/common/filters/all-exceptions.filter.ts → apps/api/src/analytics/analytics.service.ts",
       "apps/api/src/health/smtp.health.ts → apps/api/src/email/email.service.ts",
@@ -55,11 +54,10 @@
     }
   },
   "functions": {
-    "long": { "count": 1, "items": { "apps/api/src/main.ts bootstrap": [96] } },
+    "long": { "count": 1, "items": { "apps/api/src/main.ts bootstrap": [82] } },
     "manyParams": {
-      "count": 3,
+      "count": 2,
       "items": {
-        "apps/api/src/auth/auth.controller.ts AuthController.cookie": [4],
         "apps/api/src/main.ts bootstrap › addHook callback": [4],
         "packages/ui/src/components/button.tsx getIconPaddingClasses": [4]
       }
@@ -67,12 +65,10 @@
     "complex": { "count": 0, "items": {} }
   },
   "duplication": {
-    "clones": 8,
-    "duplicatedLines": 188,
-    "percentage": 1.11,
+    "clones": 6,
+    "duplicatedLines": 61,
+    "percentage": 0.34,
     "list": [
-      "apps/api/src/email/templates/reset-password.tsx:70-179 = apps/api/src/email/templates/verify-email.tsx:69-178 (110)",
-      "apps/api/src/email/templates/reset-password.tsx:30-46 = apps/api/src/email/templates/verify-email.tsx:29-45 (17)",
       "apps/web/src/components/auth/RegisterForm.tsx:117-131 = apps/web/src/routes/reset-password.tsx:158-172 (15)",
       "apps/web/src/components/auth/LoginForm.tsx:74-83 = apps/web/src/components/auth/RegisterForm.tsx:76-85 (10)",
       "apps/web/src/components/auth/ForgotForm.tsx:53-61 = apps/web/src/components/auth/LoginForm.tsx:72-80 (9)",
@@ -145,5 +141,5 @@
     }
   },
   "updatedOn": "2026-12-23",
-  "updatedAt": "67cb1e7"
+  "updatedAt": "0174386"
 }

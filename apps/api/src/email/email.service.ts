@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import * as nodemailer from 'nodemailer'
-import { render } from '@react-email/render'
+import { render, toPlainText } from '@react-email/render'
+import type { ReactElement } from 'react'
 import { env } from '#/config/env'
 import { ResetPasswordEmail } from './templates/reset-password'
 import { VerifyEmail } from './templates/verify-email'
@@ -24,23 +25,35 @@ export class EmailService {
     await this.transporter.verify()
   }
 
-  async sendEmailVerification(to: string, verifyUrl: string, code: string): Promise<void> {
-    const html = await render(VerifyEmail({ verifyUrl, code }))
-    await this.transporter.sendMail({
-      from: env.EMAIL_FROM,
+  sendEmailVerification(to: string, verifyUrl: string, code: string) {
+    return this.send(
       to,
-      subject: 'Vérifiez votre adresse email',
-      html,
-    })
+      'Confirmez votre email',
+      VerifyEmail({ verifyUrl, code }),
+    )
   }
 
-  async sendPasswordReset(to: string, resetUrl: string, code: string): Promise<void> {
-    const html = await render(ResetPasswordEmail({ resetUrl, code }))
+  sendPasswordReset(to: string, resetUrl: string, code: string) {
+    return this.send(
+      to,
+      'Nouveau mot de passe',
+      ResetPasswordEmail({ resetUrl, code }),
+    )
+  }
+
+  /** The text version is for mail apps without HTML, and for spam filters. */
+  private async send(
+    to: string,
+    subject: string,
+    body: ReactElement,
+  ): Promise<void> {
+    const html = await render(body)
     await this.transporter.sendMail({
       from: env.EMAIL_FROM,
       to,
-      subject: 'Réinitialisation de votre mot de passe',
+      subject,
       html,
+      text: toPlainText(html),
     })
   }
 }

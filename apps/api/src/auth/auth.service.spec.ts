@@ -8,7 +8,7 @@ const mockDb = {
   update: vi.fn(),
 }
 
-const mockEmails = { sendVerification: vi.fn() }
+const mockEmails = { welcome: vi.fn() }
 
 const TOKENS = { accessToken: 'access', refreshToken: 'refresh' }
 const mockSessions = { start: vi.fn(() => Promise.resolve(TOKENS)) }
@@ -84,7 +84,7 @@ describe('AuthService', () => {
       ).rejects.toThrow(UnauthorizedException)
     })
 
-    it('throws UnauthorizedException for OAuth-only accounts', async () => {
+    it('answers the same for an account without a password as for an unknown email', async () => {
       mockDb.select.mockReturnValue(
         buildChain([{ id: 'id', passwordHash: null }]),
       )
@@ -94,7 +94,7 @@ describe('AuthService', () => {
           { email: 'google@test.com', password: 'password123' },
           'Safari · Mac',
         ),
-      ).rejects.toThrow(UnauthorizedException)
+      ).rejects.toThrow('Invalid credentials')
     })
   })
 })

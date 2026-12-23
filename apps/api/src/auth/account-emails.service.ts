@@ -1,12 +1,14 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common'
 import * as bcrypt from 'bcryptjs'
-import { and, eq, isNull } from 'drizzle-orm'
-import { refreshTokensTable, usersTable } from '#/database/schema'
+import { eq } from 'drizzle-orm'
+import { usersTable } from '#/database/schema'
 import { EmailTokensService } from '#/auth/email-tokens.service'
+import { SessionsService } from '#/auth/sessions.service'
 import { env } from '#/config/env'
 import { DatabaseService } from '#/database/database.service'
 import { EmailService } from '#/email'
@@ -16,11 +18,28 @@ import type { ForgotPasswordDto, ResetPasswordCodeDto } from './dto/auth.dto'
 /** What an account does through its mailbox: confirm the address, change a lost password. */
 @Injectable()
 export class AccountEmailsService {
+  private readonly logger = new Logger(AccountEmailsService.name)
+
   constructor(
     private readonly db: DatabaseService,
     private readonly tokens: EmailTokensService,
+    private readonly sessions: SessionsService,
     private readonly email: EmailService,
   ) {}
+
+  /** An email that cannot leave is logged: it must not undo what was asked. */
+  private async attempt(send: () => Promise<void>): Promise<void> {
+    try {
+      await send()
+    } catch (error) {
+      this.logger.error(`Email not sent: ${(error as Error).message}`)
+    }
+  }
+
+  /** After a sign-up: the account exists, and the email can be asked again. */
+  async welcome(user: { id: string; email: string }): Promise<void> {
+    await this.attempt(() => this.sendVerification(user))
+  }
 
   async sendVerification(user: { id: string; email: string }): Promise<void> {
     const { token, code } = await this.tokens.issue('verification', user.id)
@@ -68,7 +87,10 @@ export class AccountEmailsService {
 
     const { token, code } = await this.tokens.issue('reset', user.id)
     const resetUrl = `${env.APP_URL}/reset-password?token=${token}`
-    await this.email.sendPasswordReset(user.email, resetUrl, code)
+    // Same answer with or without an account, even when emails are down.
+    await this.attempt(() =>
+      this.email.sendPasswordReset(user.email, resetUrl, code),
+    )
   }
 
   async resetPassword(token: string, password: string): Promise<void> {
@@ -106,15 +128,7 @@ export class AccountEmailsService {
         .update(usersTable)
         .set({ passwordHash })
         .where(eq(usersTable.id, userId))
-      await tx
-        .update(refreshTokensTable)
-        .set({ revokedAt: new Date(), revokedReason: 'ended' })
-        .where(
-          and(
-            eq(refreshTokensTable.userId, userId),
-            isNull(refreshTokensTable.revokedAt),
-          ),
-        )
+      await this.sessions.endAll(userId, tx)
     })
   }
 }
