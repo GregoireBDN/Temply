@@ -5,6 +5,7 @@
   "exports": {
     "./base": "./base.json",
     "./react": "./react.json",
-    "./nestjs": "./nestjs.json"
+    "./nestjs": "./nestjs.json",
+    "./react-native": "./react-native.json"
   }
 }

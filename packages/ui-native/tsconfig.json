@@ -1,0 +1,4 @@
+{
+  "extends": "@temply/config-typescript/react-native",
+  "include": ["src"]
+}

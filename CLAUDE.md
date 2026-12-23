@@ -4,14 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Monorepo Structure
 
-pnpm + Turborepo monorepo with three apps and three shared packages:
+pnpm + Turborepo monorepo. The web and mobile apps share one API, one typed client and one palette:
 
 - `apps/api` — NestJS backend (Fastify adapter), port 4000, all routes prefixed with `/api`
 - `apps/web` — React 19 + TanStack Start (SSR), port 3000
+- `apps/mobile` — Expo (React Native) app for iOS and Android, Expo Router ([`docs/mobile.md`](docs/mobile.md))
 - `apps/ui-docs` — Storybook v9 for the `@temply/ui` component library, port 6006
 - `packages/shared` — `@temply/shared`, shared Zod schemas used by both apps
 - `packages/ui` — `@temply/ui`, the Radix + Tailwind component library consumed by `apps/web` and documented by `apps/ui-docs`
-- `packages/config-typescript` — shared TypeScript configs (`base.json`, `nestjs.json`, `react.json`)
+- `packages/ui-native` — `@temply/ui-native`, the mobile components, with their haptics
+- `packages/tokens` — `@temply/tokens`, the palette both apps read
+- `packages/api-client` — `@temply/api-client`, the generated API client and the session renewal both apps use
+- `packages/config-typescript` — shared TypeScript configs (`base.json`, `nestjs.json`, `react.json`, `react-native.json`)
 
 ## Commands
 
@@ -22,6 +26,8 @@ pnpm build
 pnpm test
 pnpm lint
 pnpm check-types
+pnpm mobile          # Expo dev server of the mobile app
+pnpm tokens          # rewrite the web's CSS after a change of the palette
 pnpm generate        # regenerate OpenAPI spec + typed web client (see "Typed API client")
 
 # Scoped to a single app
@@ -53,13 +59,15 @@ Pre-commit hook runs `lint-staged`: ESLint + Prettier on `.ts`/`.tsx`, Prettier 
 
 ## Typed API client (codegen pipeline)
 
-The web app talks to the API through a **generated, type-safe client** — do not hand-write fetch calls or edit the generated output.
+The web and mobile apps talk to the API through a **generated, type-safe client**, `@temply/api-client` — do not hand-write fetch calls or edit the generated output.
 
-1. `apps/api` generates `apps/api/openapi.json` via `pnpm --filter @temply/api generate` (`src/generate-spec.ts` boots the Nest app in-memory and dumps the Swagger document).
-2. `apps/web` consumes that spec via `@hey-api/openapi-ts` (`apps/web/openapi-ts.config.ts`), emitting a typed fetch client into `apps/web/src/api/` (`client.gen.ts`, `sdk.gen.ts`, `types.gen.ts`).
-3. Turborepo's `generate` task chains these via `^generate`, so `pnpm generate` from the root runs API spec generation before the web client generation. `build` and `check-types` depend on `generate`.
+1. `apps/api` generates `apps/api/openapi.json` (`src/generate-spec.ts` boots the Nest app in-memory and dumps the Swagger document).
+2. `packages/api-client` turns that spec into a typed fetch client with `@hey-api/openapi-ts`, in `src/generated/` (git-ignored).
+3. `pnpm generate` runs both in order; `build`, `lint`, `test` and `check-types` depend on it.
 
-`apps/web/src/api/` is **generated** — regenerate it (`pnpm generate`) after changing API DTOs/controllers rather than editing it by hand. Annotate API endpoints with `@nestjs/swagger` decorators (`@ApiBody`, `@ApiOkResponse`, `@ApiTags`, etc.) so they surface correctly in the generated client.
+Run it after changing API DTOs or controllers. Annotate every endpoint with `@nestjs/swagger` decorators; a body needs its `@ApiBody({ type })`, or the client gets no type for it.
+
+`installSessionRefresh` renews an expired session once and replays the request: the web renews with its cookie (`apps/web/src/lib/api-client.ts`), the mobile app with the token of its keychain (`apps/mobile/src/lib/api.ts`).
 
 ## API Architecture (NestJS)
 
@@ -67,10 +75,12 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 
 **Database**: `DatabaseService` exposes `db` (a Drizzle `PostgresJsDatabase`). All tables extend `coreColumns` from `apps/api/src/database/schema/core.schema.ts` which adds `id` (UUID PK), `createdAt`, `updatedAt`. Import schemas via `apps/api/src/database/schema/index.ts`.
 
-**Auth**: Cookie-based JWT (`httpOnly`, `sameSite: lax`). The `token` cookie holds a 15-minute JWT, renewed by a rotating 30-day `refresh_token` cookie. Use `@UseGuards(JwtGuard)` on protected routes — `JwtGuard` verifies the cookie and attaches `{ sub: userId }` to `request.user`; read it via the `@CurrentUser()` decorator (`apps/api/src/auth/decorators/`). Two auth paths coexist:
+**Auth**: Cookie-based JWT (`httpOnly`, `sameSite: lax`). The `token` cookie holds a 15-minute JWT, renewed by a rotating 30-day `refresh_token` cookie. Use `@UseGuards(JwtGuard)` on protected routes — `JwtGuard` verifies the cookie, or the mobile app's `Authorization: Bearer`, and attaches `{ sub: userId }` to `request.user`; read it via the `@CurrentUser()` decorator (`apps/api/src/auth/decorators/`). Three auth paths coexist:
 
 - **Password auth**: `register` / `login` / `logout` (passwords hashed with `bcryptjs`), plus `forgot-password` / `reset-password` and email verification (`verify-email`, `resend-verification`). Verification and reset tokens are handled in `apps/api/src/email/tokens.ts`.
 - **OAuth** (Google PKCE, Apple) via the `arctic` library (loaded dynamically on module init). OAuth state is stored in short-lived httpOnly cookies (`oauth_state`, `code_verifier`) during the flow; callbacks redirect to `${APP_URL}/auth/success` with the `token` cookie set.
+
+- **Mobile app** (`native-auth.controller.ts`, `/api/auth/native/*`): the same accounts and sessions, with the tokens in the response instead of cookies. `NativeClientGuard` refuses any browser, so a web page can never read a token.
 
 **Every request** goes through `configureApp` (`apps/api/src/config/configure-app.ts`): the same-origin check on writes (`same-origin.ts`), cookies, body validation, the `/api` prefix. Swagger is served outside production only.
 
@@ -93,6 +103,20 @@ File-based routing via TanStack Router — routes live in `apps/web/src/routes/`
 **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`. Global styles in `apps/web/src/globals.css`; shared design tokens come from `@temply/ui/globals.css`. Theme (light/dark/auto) is initialized via an inline script in `__root.tsx` before hydration to avoid flash.
 
 **Testing**: Vitest + Testing Library (`jsdom` environment).
+
+## Mobile Architecture (Expo)
+
+Screens live in `apps/mobile/src/app/` (Expo Router): `(auth)` when signed out, `(app)` with the system's native tabs when signed in, guarded by `Stack.Protected` in the root layout. `@/*` resolves to `./src/*`. The session is `useSession()` (`src/lib/session.tsx`); the refresh token stays in the phone's keychain, the access token in memory, and a network failure never signs the user out.
+
+**Haptics** live in the components of `@temply/ui-native` (`src/haptics.ts`): a screen never imports `expo-haptics` (lint). A vibration answers a gesture, never a scroll or a display. A `Button` whose `onPress` returns a promise of `true` or `false` shows its progress and vibrates for the result. The user's « Vibrations » setting turns them off.
+
+**Versions**: `expo`, `react`, `react-native` and the `expo-*` packages move together, with `pnpm --filter @temply/mobile run doctor`; the root overrides keep a single `react` for the whole repository. Everything used today works in Expo Go; a library with its own native code would end that.
+
+**Tests**: Jest with `jest-expo` (React Native needs its preset), Vitest everywhere else.
+
+## Design tokens (`@temply/tokens`)
+
+`packages/tokens/src/palette.ts` is the file to edit to give an app its look. The mobile app reads it directly; `pnpm tokens` writes `packages/ui/src/tokens.css` for the web, and `pnpm lint` fails when that file is out of date. A test checks the contrast of every text and surface pair.
 
 ## Component Library (`@temply/ui` + `apps/ui-docs`)
 

@@ -1,0 +1,81 @@
+import {
+  Button,
+  List,
+  ListRow,
+  Notice,
+  Screen,
+  Segmented,
+  Switch,
+  Text,
+  TextField,
+  space,
+} from '@temply/ui-native'
+import { useState } from 'react'
+import { View } from 'react-native'
+
+const VIEWS = [
+  { value: 'day', label: 'Jour' },
+  { value: 'week', label: 'Semaine' },
+  { value: 'month', label: 'Mois' },
+] as const
+
+const WORK_MS = 900
+const work = (result: boolean) =>
+  new Promise<boolean>((resolve) => setTimeout(() => resolve(result), WORK_MS))
+
+/** Every native component, to feel and redesign them. Remove it from your app. */
+export default function ComponentsScreen() {
+  const [view, setView] = useState<(typeof VIEWS)[number]['value']>('day')
+  const [on, setOn] = useState(true)
+  return (
+    <Screen>
+      <View style={{ gap: space.md }}>
+        <Text variant="heading">Boutons</Text>
+        <Button onPress={() => undefined}>Principal</Button>
+        <Button variant="secondary" onPress={() => work(true)}>
+          Qui réussit
+        </Button>
+        <Button variant="secondary" onPress={() => work(false)}>
+          Qui échoue
+        </Button>
+        <Button variant="destructive" onPress={() => undefined}>
+          Destructif
+        </Button>
+        <Button disabled onPress={() => undefined}>
+          Désactivé
+        </Button>
+      </View>
+      <View style={{ gap: space.md }}>
+        <Text variant="heading">Choix</Text>
+        <Segmented
+          label="Période"
+          options={VIEWS}
+          value={view}
+          onChange={setView}
+        />
+        <List>
+          <ListRow
+            label="Interrupteur"
+            trailing={
+              <Switch label="Interrupteur" value={on} onValueChange={setOn} />
+            }
+          />
+          <ListRow label="Une valeur" value="Un texte très long à droite" />
+          <ListRow label="Une action" onPress={() => undefined} />
+        </List>
+      </View>
+      <View style={{ gap: space.md }}>
+        <Text variant="heading">Champs</Text>
+        <TextField label="Nom" placeholder="Camille" />
+        <TextField label="Email" error="Cet email n’est pas valide." />
+      </View>
+      <View style={{ gap: space.md }}>
+        <Text variant="heading">Messages</Text>
+        <Notice>Une information.</Notice>
+        <Notice tone="success">C’est enregistré.</Notice>
+        <Notice tone="warning">Attention à ceci.</Notice>
+        <Notice tone="error">Quelque chose a échoué.</Notice>
+      </View>
+    </Screen>
+  )
+}

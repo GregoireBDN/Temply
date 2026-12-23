@@ -1,0 +1,112 @@
+import {
+  authControllerMe,
+  client,
+  installSessionRefresh,
+  nativeAuthControllerLogin,
+  nativeAuthControllerLogout,
+  nativeAuthControllerRefresh,
+  nativeAuthControllerRegister,
+} from '@temply/api-client'
+import type {
+  LoginDto,
+  RegisterDto,
+  SessionTokensDto,
+  UserDto,
+} from '@temply/api-client'
+import Constants from 'expo-constants'
+import * as tokens from './session-tokens'
+
+const API_PORT = 4000
+
+/** In development, the API runs on the computer that serves the app. */
+function developmentUrl(): string {
+  const host = Constants.expoConfig?.hostUri?.split(':')[0] ?? 'localhost'
+  return `http://${host}:${API_PORT}`
+}
+
+const baseUrl = process.env.EXPO_PUBLIC_API_URL || developmentUrl()
+
+const HTTP_UNAUTHORIZED = 401
+const HTTP_CONFLICT = 409
+const HTTP_TOO_MANY = 429
+
+let onSessionEnd: () => void = () => undefined
+
+/** Called when the server says the session is over (never on a network failure). */
+export function setSessionEndHandler(handler: () => void): void {
+  onSessionEnd = handler
+}
+
+function authorize(request: Request): Request {
+  const token = tokens.accessToken()
+  if (token) request.headers.set('Authorization', `Bearer ${token}`)
+  return request
+}
+
+async function renew(): Promise<boolean> {
+  const refreshToken = tokens.refreshToken()
+  if (!refreshToken) return false
+  const { data, response } = await nativeAuthControllerRefresh({
+    body: { refreshToken },
+  })
+  if (data) {
+    tokens.save(data)
+    return true
+  }
+  if (response?.status === HTTP_UNAUTHORIZED) {
+    tokens.clear()
+    onSessionEnd()
+  }
+  return false
+}
+
+// No cookie: the session is the token of the keychain.
+client.setConfig({ baseUrl, credentials: 'omit' })
+client.interceptors.request.use(authorize)
+installSessionRefresh(client, { renew, prepareReplay: authorize })
+
+export type SignInResult = { ok: true } | { ok: false; message: string }
+
+function failure(status: number | undefined): SignInResult {
+  const messages: Record<number, string> = {
+    [HTTP_UNAUTHORIZED]: 'Email ou mot de passe incorrect.',
+    [HTTP_CONFLICT]: 'Un compte existe déjà avec cet email.',
+    [HTTP_TOO_MANY]: 'Trop d’essais. Réessayez dans une minute.',
+  }
+  const fallback = status
+    ? 'Une erreur est survenue. Réessayez.'
+    : 'Impossible de joindre le serveur. Vérifiez votre connexion.'
+  return { ok: false, message: (status && messages[status]) || fallback }
+}
+
+function open(res: {
+  data?: SessionTokensDto
+  response?: Response
+}): SignInResult {
+  if (!res.data) return failure(res.response?.status)
+  tokens.save(res.data)
+  return { ok: true }
+}
+
+export async function signIn(body: LoginDto): Promise<SignInResult> {
+  return open(await nativeAuthControllerLogin({ body }))
+}
+
+export async function signUp(body: RegisterDto): Promise<SignInResult> {
+  return open(await nativeAuthControllerRegister({ body }))
+}
+
+/** Signs out here at once; the server is told when it can be reached. */
+export async function signOut(): Promise<void> {
+  const refreshToken = tokens.refreshToken()
+  tokens.clear()
+  if (refreshToken) await nativeAuthControllerLogout({ body: { refreshToken } })
+}
+
+/** The signed-in user; `null` without a session, `'offline'` without an answer. */
+export async function loadUser(): Promise<UserDto | null | 'offline'> {
+  if (!tokens.refreshToken()) return null
+  const { data } = await authControllerMe()
+  if (data) return data
+  return tokens.refreshToken() ? 'offline' : null
+}
