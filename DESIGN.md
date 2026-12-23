@@ -96,6 +96,9 @@ spacing:
   xxl: 40
   touch-target: 44
 typography:
+  web:
+    text: Instrument Sans
+    title: Instrument Sans
   title:
     fontSize: 28
     lineHeight: 34
@@ -122,9 +125,9 @@ typography:
 
 Ce fichier dit à quoi ressemble l'app et comment ses écrans se comportent, sur le web et sur mobile. Claude le lit avant de toucher un écran.
 
-Les valeurs du haut viennent de `packages/tokens/src` : `palette.ts` pour les couleurs et l'arrondi, `scale.ts` pour les espaces et les textes du mobile. Modifiez ces fichiers, puis lancez `pnpm tokens`. `pnpm lint` échoue si ce fichier ne dit plus la même chose.
+Les valeurs du haut viennent de `packages/tokens/src` : `palette.ts` pour les couleurs, l'arrondi et la police du web, `scale.ts` pour les espaces et les textes du mobile. Modifiez ces fichiers, puis lancez `pnpm tokens`. `pnpm lint` échoue si ce fichier ne dit plus la même chose.
 
-Le texte s'écrit à la main. **Dans une nouvelle app, commencez par réécrire « L'allure »** : le reste vaut pour presque toutes.
+Le texte s'écrit à la main. **Dans une nouvelle app, « L'allure » se réécrit** avec [`docs/redesign.md`](docs/redesign.md) ; le reste vaut pour presque toutes.
 
 ## L'allure
 

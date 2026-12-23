@@ -1,4 +1,4 @@
-/* Colours and corners: edit packages/tokens/src/palette.ts, then `pnpm tokens`. */
+/* Colours, corners and fonts: edit packages/tokens/src/palette.ts, then `pnpm tokens`. */
 @import './tokens.css';
 
 /**
@@ -28,8 +28,8 @@
  */
 @theme inline {
   /* Typography */
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-text);
+  --font-heading: var(--font-title);
 
   /* Base Colors */
   --color-background: var(--background);

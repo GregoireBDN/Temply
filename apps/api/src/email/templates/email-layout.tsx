@@ -104,7 +104,7 @@ function Row({ children, style }: BoxProps) {
 const styles = {
   body: {
     backgroundColor: t.background,
-    fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+    fontFamily: t.fontFamily,
     margin: 0,
     padding: '40px 0',
   },

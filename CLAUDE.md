@@ -28,7 +28,8 @@ pnpm test
 pnpm lint
 pnpm check-types
 pnpm mobile          # Expo dev server of the mobile app
-pnpm tokens          # rewrite the web's CSS after a change of the palette
+pnpm tokens          # rewrite what follows from the palette: web CSS, emails, splash
+pnpm look <name>     # pictures of the look, light and dark, in .look/<name>/
 pnpm generate        # regenerate OpenAPI spec + typed web client (see "Typed API client")
 
 # Scoped to a single app
@@ -52,7 +53,7 @@ cd apps/api && pnpm vitest run src/auth/auth.service.spec.ts
 
 **Design**: read [`DESIGN.md`](DESIGN.md) before any screen, web or mobile. Its values are generated from `packages/tokens` (`pnpm tokens`), its prose is written by hand.
 
-**Skills** in `.claude/skills/`: `design` before any visual change, `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
+**Skills** in `.claude/skills/`: `design` before any visual change, `redesign` to change the look of the whole app ([`docs/redesign.md`](docs/redesign.md)), `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
 
 **A new app** comes from `pnpm create-app`: every file that names Temply is renamed, and `scripts/create-app/rules.test.mjs` fails when a trace would be left.
 
@@ -125,7 +126,7 @@ Screens live in `apps/mobile/src/app/` (Expo Router): `(auth)` when signed out, 
 
 ## Design tokens (`@temply/tokens`)
 
-`packages/tokens/src/palette.ts` is the file to edit to give an app its look; `scale.ts` holds the mobile spacing and text styles. The mobile app reads them directly; `pnpm tokens` writes `packages/ui/src/tokens.css` for the web and the values at the top of `DESIGN.md`, and `pnpm lint` fails when either is out of date. A test checks the contrast of every text and surface pair.
+`packages/tokens/src/palette.ts` is the file to edit to give an app its look (colours, corner, web font); `scale.ts` holds the mobile spacing and text styles. The mobile app reads them directly; `pnpm tokens` writes the web's CSS (`tokens.css` and `font.css` of `packages/ui/src`), the emails' colours (`apps/api/src/email/tokens.ts`), the mobile splash colour and the values at the top of `DESIGN.md`, and `pnpm lint` fails when one is out of date. `pnpm look <name>` takes pictures of the main components with the current look, in `.look/<name>/`. A test checks the contrast of every text and surface pair.
 
 ## Component Library (`@temply/ui` + `apps/ui-docs`)
 

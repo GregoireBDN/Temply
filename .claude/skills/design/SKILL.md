@@ -16,8 +16,4 @@ La personne choisit la direction, Claude propose et construit.
 7. **Vérifier** avec le skill `verif`, en clair et en sombre, avec un texte très long et une grande taille de texte. Les vibrations et les panneaux natifs s'essaient sur un vrai téléphone.
 8. **Garder la décision.** Un choix qui vaut pour la suite s'écrit dans `DESIGN.md`, dans la même PR.
 
-## Changer toute l'allure
-
-1. `packages/tokens/src/palette.ts` : `background`, `foreground`, `primary` et `radius` changent presque tout. Puis `pnpm tokens` et le test des contrastes.
-2. Réécrire « L'allure » dans `DESIGN.md`.
-3. Reprendre les composants un par un, du bouton aux listes, avant les écrans.
+Pour changer toute l’allure de l’app, lire le skill `redesign`.

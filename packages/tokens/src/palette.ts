@@ -128,3 +128,16 @@ export const palettes = { light: light(), dark: dark() }
 
 /** Corner of a card, in pixels; the other corners follow from it. */
 export const radius = 12
+
+/**
+ * Fonts of the web app and its emails; the mobile app uses the phone's own.
+ * `google` is the `family=` part of a Google Fonts address, one per font to
+ * load; empty for a font every device has.
+ */
+export const font = {
+  text: 'Instrument Sans',
+  title: 'Instrument Sans',
+  google: ['Instrument+Sans:ital,wght@0,400..700;1,400..700'],
+  /** OpenType variants of the font, or `normal`. */
+  features: "'ss01', 'ss03'",
+}

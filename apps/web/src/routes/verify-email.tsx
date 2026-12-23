@@ -153,7 +153,7 @@ function VerifyEmailPage() {
           {user && <VerifyCodeForm onVerified={() => setStatus('success')} />}
           {user &&
             (resendSent ? (
-              <p className="text-center text-sm text-green-600">
+              <p className="text-center text-sm text-muted-foreground">
                 Email renvoyé.
               </p>
             ) : (
