@@ -5,7 +5,6 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -21,29 +20,24 @@ const API_URL = import.meta.env['VITE_API_URL'] ?? 'http://localhost:4000'
 
 type Mode = 'login' | 'register' | 'forgot'
 
-const TEXTS: Record<
-  Mode,
-  { title: string; description: string; question: string; action: string }
-> = {
-  login: {
-    title: 'Connexion',
-    description: 'Connectez-vous à votre compte Temply',
-    question: 'Pas encore de compte ?',
-    action: "S'inscrire",
-  },
-  register: {
-    title: 'Créer un compte',
-    description: 'Créez votre compte Temply',
-    question: 'Déjà un compte ?',
-    action: 'Se connecter',
-  },
-  forgot: {
-    title: 'Mot de passe oublié',
-    description: 'Choisissez un nouveau mot de passe avec votre email',
-    question: 'Mot de passe retrouvé ou changé ?',
-    action: 'Se connecter',
-  },
-}
+const TEXTS: Record<Mode, { title: string; question: string; action: string }> =
+  {
+    login: {
+      title: 'Connexion',
+      question: 'Pas encore de compte ?',
+      action: "S'inscrire",
+    },
+    register: {
+      title: 'Créer un compte',
+      question: 'Déjà un compte ?',
+      action: 'Se connecter',
+    },
+    forgot: {
+      title: 'Mot de passe oublié',
+      question: 'Mot de passe retrouvé ?',
+      action: 'Se connecter',
+    },
+  }
 
 function AuthPage() {
   const [mode, setMode] = useState<Mode>('login')
@@ -54,7 +48,6 @@ function AuthPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">{texts.title}</CardTitle>
-          <CardDescription>{texts.description}</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">

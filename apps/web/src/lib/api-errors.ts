@@ -71,6 +71,6 @@ export function rateLimitMessage(response?: Response): string {
 export function codeErrorMessage(response?: Response): string {
   if (isRateLimited(response)) return rateLimitMessage(response)
   return response?.status === 400
-    ? "Ce code n'est pas le bon, ou il n'est plus valable."
+    ? 'Code incorrect ou expiré.'
     : 'Une erreur est survenue. Réessayez.'
 }

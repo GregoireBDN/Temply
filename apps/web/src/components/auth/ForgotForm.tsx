@@ -33,8 +33,7 @@ export function ForgotForm() {
     return (
       <div className="space-y-4 py-4">
         <p className="text-muted-foreground text-center text-sm">
-          Si cet email est associé à un compte, un lien de réinitialisation vous
-          a été envoyé. Ouvrez-le, ou entrez le code de l&apos;email ici.
+          Consultez {sentTo}
         </p>
         <ResetCodeForm email={sentTo} />
       </div>
@@ -61,7 +60,7 @@ export function ForgotForm() {
         )}
       </Field>
       <Button type="submit" fullWidth loading={form.formState.isSubmitting}>
-        Envoyer le lien
+        Recevoir un code
       </Button>
     </form>
   )

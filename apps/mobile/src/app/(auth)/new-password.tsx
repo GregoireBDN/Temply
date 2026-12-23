@@ -40,11 +40,9 @@ export default function NewPasswordScreen() {
 
   return (
     <Screen>
-      <Text tone="muted">
-        {`Si un compte existe avec ${email}, un code vient d’y être envoyé.`}
-      </Text>
+      <Text tone="muted">{`Consultez ${email}`}</Text>
       {error ? <Notice tone="error">{error}</Notice> : null}
-      {sent ? <Notice tone="success">Un nouveau code est parti.</Notice> : null}
+      {sent ? <Notice tone="success">Code renvoyé.</Notice> : null}
       <CodeField value={code} onChange={setCode} autoFocus />
       <TextField
         label="Nouveau mot de passe"
@@ -59,10 +57,10 @@ export default function NewPasswordScreen() {
         disabled={code.length < CODE_LENGTH || password.length < PASSWORD_MIN}
         onPress={submit}
       >
-        Changer et me connecter
+        Valider
       </Button>
       <Button variant="ghost" onPress={resend}>
-        Renvoyer un code
+        Renvoyer le code
       </Button>
     </Screen>
   )

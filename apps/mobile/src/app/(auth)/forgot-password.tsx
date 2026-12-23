@@ -1,4 +1,4 @@
-import { Button, Notice, Screen, Text, TextField } from '@temply/ui-native'
+import { Button, Notice, Screen, TextField } from '@temply/ui-native'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { sendPasswordCode } from '@/lib/account'
@@ -19,10 +19,6 @@ export default function ForgotPasswordScreen() {
 
   return (
     <Screen>
-      <Text tone="muted">
-        Indiquez votre email. Vous recevrez un code pour choisir un nouveau mot
-        de passe.
-      </Text>
       {error ? <Notice tone="error">{error}</Notice> : null}
       <TextField
         label="Email"

@@ -145,6 +145,8 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - Web : Instrument Sans, avec les tailles de Tailwind.
 - Mobile : la police du système, avec les cinq styles du haut. Ils suivent la taille de texte choisie par l'utilisateur, donc aucune hauteur fixe autour d'un texte.
 - L'app dit « vous ». Phrases courtes, majuscule au premier mot seulement.
+- Un écran dit chaque chose une seule fois. Si le titre, le champ et le bouton suffisent, n'ajoutez pas de phrase d'explication.
+- Sur téléphone, l'accueil tient dans un écran, sans défilement.
 - Un bouton dit ce qu'il fait : « Enregistrer », « Supprimer mon compte », jamais « OK ».
 - Une erreur dit ce qui s'est passé et quoi faire.
 

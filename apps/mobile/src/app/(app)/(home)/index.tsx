@@ -11,9 +11,6 @@ export default function HomeScreen() {
       {user && !user.emailVerifiedAt ? (
         <Card>
           <Text variant="label">Confirmez votre email</Text>
-          <Text tone="muted">
-            Un code vous a été envoyé. L’app marche aussi sans.
-          </Text>
           <Button
             variant="secondary"
             onPress={() => router.push('/confirm-email')}

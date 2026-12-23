@@ -11,7 +11,7 @@ import type { SignInResult } from './api'
 export const PASSWORD_MIN = 8
 
 const WRONG_CODE = {
-  400: 'Ce code n’est pas le bon, ou il n’est plus valable.',
+  400: 'Code incorrect ou expiré.',
 }
 
 function done(
