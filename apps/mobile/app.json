@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.example.temply",
       "supportsTablet": true,
+      "usesAppleSignIn": true,
       "infoPlist": { "CFBundleDevelopmentRegion": "fr" },
       "config": { "usesNonExemptEncryption": false }
     },

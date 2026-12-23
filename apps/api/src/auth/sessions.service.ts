@@ -31,6 +31,9 @@ type Family = Pick<RefreshToken, 'userId' | 'familyId' | 'device' | 'parentId'>
  * the previous one. Only hashes are stored, so a database leak cannot be
  * replayed.
  */
+/** The database, or a transaction of it. */
+type Writer = Pick<DatabaseService['db'], 'update'>
+
 @Injectable()
 export class SessionsService {
   constructor(
@@ -134,12 +137,21 @@ export class SessionsService {
     )
   }
 
+  /**
+   * Signs out every device, in the caller's transaction: a password change or a
+   * takeover of the account must not leave a session behind if it fails halfway.
+   */
+  async endAll(userId: string, tx: Writer): Promise<void> {
+    await this.revoke('ended', eq(tokens.userId, userId), tx)
+  }
+
   /** Revokes the matching tokens still valid; returns how many there were. */
   private async revoke(
     revokedReason: RevokedReason,
     where: SQL | undefined,
+    db: Writer = this.db.db,
   ): Promise<number> {
-    const revoked = await this.db.db
+    const revoked = await db
       .update(tokens)
       .set({ revokedAt: new Date(), revokedReason })
       .where(and(where, isNull(tokens.revokedAt)))

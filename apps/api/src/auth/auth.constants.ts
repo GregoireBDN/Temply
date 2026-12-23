@@ -20,7 +20,6 @@ export const CODE_MAX_DAILY_ATTEMPTS = 20
 export const AUTH_ERRORS = {
   EMAIL_IN_USE: 'Email already in use',
   INVALID_CREDENTIALS: 'Invalid credentials',
-  OAUTH_ONLY: 'Please sign in with your OAuth provider',
   INVALID_VERIFICATION_LINK: 'Invalid or expired link',
   USER_NOT_FOUND: 'User not found',
   EMAIL_ALREADY_VERIFIED: 'Email already verified',

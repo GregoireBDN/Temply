@@ -14,7 +14,8 @@ async function generateSpec() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter(),
-    { logger: false },
+    // Without this, Nest exits before the error below can be read.
+    { logger: false, abortOnError: false },
   )
 
   app.setGlobalPrefix('api')

@@ -1,22 +1,40 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { ForgotForm, LoginForm, RegisterForm } from '#/components/auth'
+import { z } from 'zod'
 import {
-  Button,
+  ForgotForm,
+  LoginForm,
+  ProviderButtons,
+  RegisterForm,
+} from '#/components/auth'
+import {
+  Alert,
+  AlertDescription,
   Card,
   CardContent,
   CardFooter,
   CardHeader,
   CardTitle,
-  Separator,
 } from '@temply/ui'
-import { FcGoogle } from 'react-icons/fc'
 
-export const Route = createFileRoute('/auth')({
-  component: AuthPage,
+/** What Google or Apple sign-in comes back with; giving up says nothing. */
+const ERRORS = {
+  failed: 'Connexion impossible. Réessayez.',
+  email_unverified: 'Confirmez d’abord votre email chez Google ou Apple.',
+  email_taken: 'Vous avez déjà un compte. Entrez votre mot de passe.',
+}
+
+const searchSchema = z.object({
+  error: z
+    .enum(['failed', 'email_unverified', 'email_taken'])
+    .optional()
+    .catch(undefined),
 })
 
-const API_URL = import.meta.env['VITE_API_URL'] ?? 'http://localhost:4000'
+export const Route = createFileRoute('/auth')({
+  validateSearch: searchSchema,
+  component: AuthPage,
+})
 
 type Mode = 'login' | 'register' | 'forgot'
 
@@ -41,6 +59,7 @@ const TEXTS: Record<Mode, { title: string; question: string; action: string }> =
 
 function AuthPage() {
   const [mode, setMode] = useState<Mode>('login')
+  const { error } = Route.useSearch()
   const texts = TEXTS[mode]
 
   return (
@@ -51,12 +70,17 @@ function AuthPage() {
         </CardHeader>
 
         <CardContent className="space-y-4">
-          {mode !== 'forgot' && <GoogleButton />}
+          {error && (
+            <Alert variant="destructive">
+              <AlertDescription>{ERRORS[error]}</AlertDescription>
+            </Alert>
+          )}
           {mode === 'login' && (
             <LoginForm onSwitchToForgot={() => setMode('forgot')} />
           )}
           {mode === 'register' && <RegisterForm />}
           {mode === 'forgot' && <ForgotForm />}
+          {mode !== 'forgot' && <ProviderButtons />}
         </CardContent>
 
         <CardFooter className="justify-center">
@@ -73,26 +97,5 @@ function AuthPage() {
         </CardFooter>
       </Card>
     </div>
-  )
-}
-
-function GoogleButton() {
-  return (
-    <>
-      <Button asChild fullWidth variant="secondary" outline>
-        <a
-          href={`${API_URL}/api/auth/google`}
-          className="inline-flex items-center gap-2"
-        >
-          <FcGoogle />
-          Continuer avec Google
-        </a>
-      </Button>
-      <div className="flex items-center gap-3">
-        <Separator className="flex-1" />
-        <span className="text-muted-foreground shrink-0 text-xs">ou</span>
-        <Separator className="flex-1" />
-      </div>
-    </>
   )
 }

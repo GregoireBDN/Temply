@@ -7,6 +7,15 @@ import { EmailTokensService } from '#/auth/email-tokens.service'
 import { AuthService } from '#/auth/auth.service'
 import { SessionsController } from '#/auth/sessions.controller'
 import { SessionsService } from '#/auth/sessions.service'
+import { IdentitiesService } from '#/auth/oauth/identities.service'
+import { NativeOAuthController } from '#/auth/oauth/native-oauth.controller'
+import { OAuthController } from '#/auth/oauth/oauth.controller'
+import { OAuthService } from '#/auth/oauth/oauth.service'
+import {
+  OAUTH_FETCH,
+  OAUTH_PROVIDERS,
+  oauthProvidersFromEnv,
+} from '#/auth/oauth/providers'
 import { JwtGuard } from '#/auth/guards/jwt.guard'
 import { env } from '#/config/env'
 
@@ -16,12 +25,22 @@ import { env } from '#/config/env'
       secret: env.JWT_SECRET,
     }),
   ],
-  controllers: [AuthController, NativeAuthController, SessionsController],
+  controllers: [
+    AuthController,
+    NativeAuthController,
+    NativeOAuthController,
+    OAuthController,
+    SessionsController,
+  ],
   providers: [
     AuthService,
     SessionsService,
     AccountEmailsService,
     EmailTokensService,
+    OAuthService,
+    IdentitiesService,
+    { provide: OAUTH_PROVIDERS, useFactory: () => oauthProvidersFromEnv(env) },
+    { provide: OAUTH_FETCH, useValue: fetch },
     JwtGuard,
   ],
   exports: [AuthService, JwtGuard, JwtModule],

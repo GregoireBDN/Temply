@@ -27,6 +27,16 @@ const requiredInProduction = (name: string, devDefault: string) =>
         .min(1, `${name} is required when NODE_ENV=production`)
     : z.string().min(1).default(devDefault)
 
+const idList = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean),
+  )
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
@@ -61,6 +71,8 @@ const envSchema = z.object({
   GOOGLE_REDIRECT_URI: z
     .string()
     .default('http://localhost:4000/api/auth/google/callback'),
+  /** Client ids of the mobile apps, separated by commas. */
+  GOOGLE_NATIVE_CLIENT_IDS: idList,
   APPLE_CLIENT_ID: z.string().default(''),
   APPLE_TEAM_ID: z.string().default(''),
   APPLE_KEY_ID: z.string().default(''),
@@ -68,6 +80,8 @@ const envSchema = z.object({
   APPLE_REDIRECT_URI: z
     .string()
     .default('http://localhost:4000/api/auth/apple/callback'),
+  /** Bundle identifiers of the iOS apps, separated by commas. */
+  APPLE_NATIVE_CLIENT_IDS: idList,
 
   // SMTP — dev defaults target the Mailpit container.
   SMTP_HOST: z.string().min(1).default('localhost'),
