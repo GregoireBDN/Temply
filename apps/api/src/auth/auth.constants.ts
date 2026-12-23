@@ -4,6 +4,8 @@ export const ACCESS_TOKEN_TTL_SECONDS = 60 * 15
 /** Long-lived rotating refresh token — 30 days. */
 export const REFRESH_TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30
 export const REFRESH_TOKEN_TTL_MS = REFRESH_TOKEN_TTL_SECONDS * 1000
+/** How long a renewed token may be presented again, when the answer was lost. */
+export const REFRESH_GRACE_MS = 60 * 1000
 export const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000
 export const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000
 
@@ -24,5 +26,6 @@ export const AUTH_ERRORS = {
   EMAIL_ALREADY_VERIFIED: 'Email already verified',
   INVALID_RESET_TOKEN: 'Invalid or expired token',
   INVALID_CODE: 'Invalid or expired code',
+  SESSION_NOT_FOUND: 'Session not found',
   INVALID_REFRESH_TOKEN: 'Invalid or expired session',
 } as const

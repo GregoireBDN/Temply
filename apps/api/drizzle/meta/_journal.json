@@ -50,6 +50,13 @@
       "when": 1798040874986,
       "tag": "0006_email_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798042526192,
+      "tag": "0007_sessions",
+      "breakpoints": true
     }
   ]
 }

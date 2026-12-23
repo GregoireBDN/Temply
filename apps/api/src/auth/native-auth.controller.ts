@@ -8,6 +8,8 @@ import {
 } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
 import { AuthService } from '#/auth/auth.service'
+import { Device } from '#/auth/decorators/device.decorator'
+import { SessionsService } from '#/auth/sessions.service'
 import {
   LoginDto,
   RefreshTokenDto,
@@ -26,14 +28,20 @@ import { THROTTLE_LIMITS, THROTTLE_TTL } from '#/throttle.config'
 @UseGuards(NativeClientGuard)
 @Controller('auth/native')
 export class NativeAuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly sessions: SessionsService,
+  ) {}
 
   @Post('register')
   @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.register } })
   @ApiCreatedResponse({ type: SessionTokensDto })
   @ApiBody({ type: RegisterDto })
-  register(@Body() dto: RegisterDto): Promise<SessionTokensDto> {
-    return this.authService.register(dto)
+  register(
+    @Body() dto: RegisterDto,
+    @Device() device: string | null,
+  ): Promise<SessionTokensDto> {
+    return this.authService.register(dto, device)
   }
 
   @Post('login')
@@ -41,8 +49,11 @@ export class NativeAuthController {
   @HttpCode(200)
   @ApiOkResponse({ type: SessionTokensDto })
   @ApiBody({ type: LoginDto })
-  login(@Body() dto: LoginDto): Promise<SessionTokensDto> {
-    return this.authService.login(dto)
+  login(
+    @Body() dto: LoginDto,
+    @Device() device: string | null,
+  ): Promise<SessionTokensDto> {
+    return this.authService.login(dto, device)
   }
 
   @Post('refresh')
@@ -51,7 +62,7 @@ export class NativeAuthController {
   @ApiOkResponse({ type: SessionTokensDto })
   @ApiBody({ type: RefreshTokenDto })
   refresh(@Body() dto: RefreshTokenDto): Promise<SessionTokensDto> {
-    return this.authService.rotateRefreshToken(dto.refreshToken)
+    return this.sessions.rotate(dto.refreshToken)
   }
 
   @Post('logout')
@@ -59,6 +70,6 @@ export class NativeAuthController {
   @ApiNoContentResponse()
   @ApiBody({ type: RefreshTokenDto })
   async logout(@Body() dto: RefreshTokenDto): Promise<void> {
-    await this.authService.revokeSession(dto.refreshToken)
+    await this.sessions.endByToken(dto.refreshToken)
   }
 }

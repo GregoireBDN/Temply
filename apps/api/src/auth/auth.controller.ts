@@ -9,12 +9,21 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common'
-import { ApiBody, ApiCookieAuth, ApiCreatedResponse, ApiExcludeEndpoint, ApiOkResponse, ApiTags } from '@nestjs/swagger'
+import {
+  ApiBody,
+  ApiCookieAuth,
+  ApiCreatedResponse,
+  ApiExcludeEndpoint,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { THROTTLE_LIMITS, THROTTLE_TTL } from '#/throttle.config'
 import { AccountEmailsService } from '#/auth/account-emails.service'
 import { AuthService } from '#/auth/auth.service'
+import { Device } from '#/auth/decorators/device.decorator'
+import { SessionsService } from '#/auth/sessions.service'
 import {
   ForgotPasswordDto,
   LoginDto,
@@ -30,7 +39,7 @@ import {
   ACCESS_TOKEN_TTL_SECONDS,
   REFRESH_TOKEN_TTL_SECONDS,
 } from '#/auth/auth.constants'
-import type { SessionTokens } from '#/auth/auth.service'
+import type { SessionTokens } from '#/auth/sessions.service'
 import { env } from '#/config/env'
 import { UserDto } from '#/user/user.dto'
 
@@ -58,6 +67,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly accountEmails: AccountEmailsService,
+    private readonly sessions: SessionsService,
   ) {}
 
   @Get('google')
@@ -72,7 +82,11 @@ export class AuthController {
 
   @Get('google/callback')
   @ApiExcludeEndpoint()
-  async googleCallback(@Req() req: FastifyRequest, @Res() reply: FastifyReply) {
+  async googleCallback(
+    @Req() req: FastifyRequest,
+    @Res() reply: FastifyReply,
+    @Device() device: string | null,
+  ) {
     const { code, state } = req.query as Record<string, string>
     const storedState = req.cookies?.['oauth_state']
     const codeVerifier = req.cookies?.['code_verifier']
@@ -81,7 +95,11 @@ export class AuthController {
       throw new UnauthorizedException('Invalid OAuth state')
     }
 
-    const tokens = await this.authService.handleGoogleCallback(code, codeVerifier)
+    const tokens = await this.authService.handleGoogleCallback(
+      code,
+      codeVerifier,
+      device,
+    )
 
     this.sendRedirect(reply, `${env.APP_URL}/auth/success`, [
       this.clearCookie('oauth_state'),
@@ -94,12 +112,18 @@ export class AuthController {
   @ApiExcludeEndpoint()
   appleAuth(@Res() reply: FastifyReply) {
     const { url, state } = this.authService.createAppleAuthUrl()
-    this.sendRedirect(reply, url, [this.cookie('oauth_state', state, OAUTH_STATE_TTL)])
+    this.sendRedirect(reply, url, [
+      this.cookie('oauth_state', state, OAUTH_STATE_TTL),
+    ])
   }
 
   @Post('apple/callback')
   @ApiExcludeEndpoint()
-  async appleCallback(@Req() req: FastifyRequest, @Res() reply: FastifyReply) {
+  async appleCallback(
+    @Req() req: FastifyRequest,
+    @Res() reply: FastifyReply,
+    @Device() device: string | null,
+  ) {
     const body = req.body as { code: string; state: string; user?: string }
     const storedState = req.cookies?.['oauth_state']
 
@@ -107,11 +131,18 @@ export class AuthController {
       throw new UnauthorizedException('Invalid OAuth state')
     }
 
-    const appleUser = body.user ? (JSON.parse(body.user) as { name?: { firstName?: string; lastName?: string } }) : null
+    const appleUser = body.user
+      ? (JSON.parse(body.user) as {
+          name?: { firstName?: string; lastName?: string }
+        })
+      : null
+    const name = [appleUser?.name?.firstName, appleUser?.name?.lastName]
+      .filter(Boolean)
+      .join(' ')
     const tokens = await this.authService.handleAppleCallback(
       body.code,
-      appleUser?.name?.firstName,
-      appleUser?.name?.lastName,
+      name,
+      device,
     )
 
     this.sendRedirect(reply, `${env.APP_URL}/auth/success`, [
@@ -120,7 +151,12 @@ export class AuthController {
     ])
   }
 
-  private cookie(name: string, value: string, maxAge: number, path = '/'): string {
+  private cookie(
+    name: string,
+    value: string,
+    maxAge: number,
+    path = '/',
+  ): string {
     return `${name}=${value}; Max-Age=${maxAge}; Path=${path}; HttpOnly; SameSite=Lax${COOKIE_SECURE}`
   }
 
@@ -129,17 +165,31 @@ export class AuthController {
   }
 
   /** Raw Set-Cookie strings for the session pair (used by OAuth redirects). */
-  private sessionCookieStrings({ accessToken, refreshToken }: SessionTokens): string[] {
+  private sessionCookieStrings({
+    accessToken,
+    refreshToken,
+  }: SessionTokens): string[] {
     return [
       this.cookie(ACCESS_COOKIE, accessToken, ACCESS_TOKEN_TTL_SECONDS),
-      this.cookie(REFRESH_COOKIE, refreshToken, REFRESH_TOKEN_TTL_SECONDS, REFRESH_COOKIE_PATH),
+      this.cookie(
+        REFRESH_COOKIE,
+        refreshToken,
+        REFRESH_TOKEN_TTL_SECONDS,
+        REFRESH_COOKIE_PATH,
+      ),
     ]
   }
 
   /** Sets the session pair on a JSON reply via the Fastify cookie API. */
-  private setSessionCookies(reply: FastifyReply, { accessToken, refreshToken }: SessionTokens) {
+  private setSessionCookies(
+    reply: FastifyReply,
+    { accessToken, refreshToken }: SessionTokens,
+  ) {
     reply
-      .cookie(ACCESS_COOKIE, accessToken, { ...COOKIE_DEFAULTS, maxAge: ACCESS_TOKEN_TTL_SECONDS })
+      .cookie(ACCESS_COOKIE, accessToken, {
+        ...COOKIE_DEFAULTS,
+        maxAge: ACCESS_TOKEN_TTL_SECONDS,
+      })
       .cookie(REFRESH_COOKIE, refreshToken, {
         ...COOKIE_DEFAULTS,
         path: REFRESH_COOKIE_PATH,
@@ -166,8 +216,12 @@ export class AuthController {
   @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.register } })
   @ApiBody({ type: RegisterDto })
   @ApiCreatedResponse({ schema: { example: { success: true } } })
-  async register(@Body() dto: RegisterDto, @Res() reply: FastifyReply) {
-    const tokens = await this.authService.register(dto)
+  async register(
+    @Body() dto: RegisterDto,
+    @Device() device: string | null,
+    @Res() reply: FastifyReply,
+  ) {
+    const tokens = await this.authService.register(dto, device)
     this.setSessionCookies(reply, tokens)
     await reply.status(201).send({ success: true })
   }
@@ -177,8 +231,12 @@ export class AuthController {
   @HttpCode(200)
   @ApiBody({ type: LoginDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
-  async login(@Body() dto: LoginDto, @Res() reply: FastifyReply) {
-    const tokens = await this.authService.login(dto)
+  async login(
+    @Body() dto: LoginDto,
+    @Device() device: string | null,
+    @Res() reply: FastifyReply,
+  ) {
+    const tokens = await this.authService.login(dto, device)
     this.setSessionCookies(reply, tokens)
     await reply.send({ success: true })
   }
@@ -190,7 +248,7 @@ export class AuthController {
   async refresh(@Req() req: FastifyRequest, @Res() reply: FastifyReply) {
     const token = req.cookies?.[REFRESH_COOKIE]
     if (!token) throw new UnauthorizedException()
-    const tokens = await this.authService.rotateRefreshToken(token)
+    const tokens = await this.sessions.rotate(token)
     this.setSessionCookies(reply, tokens)
     await reply.send({ success: true })
   }
@@ -198,7 +256,7 @@ export class AuthController {
   @Post('logout')
   @ApiOkResponse({ schema: { example: { success: true } } })
   async logout(@Req() req: FastifyRequest, @Res() reply: FastifyReply) {
-    await this.authService.revokeSession(req.cookies?.[REFRESH_COOKIE])
+    await this.sessions.endByToken(req.cookies?.[REFRESH_COOKIE])
     await reply
       .clearCookie(ACCESS_COOKIE, { path: '/' })
       .clearCookie(REFRESH_COOKIE, { path: REFRESH_COOKIE_PATH })
@@ -206,7 +264,9 @@ export class AuthController {
   }
 
   @Post('forgot-password')
-  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.forgotPassword } })
+  @Throttle({
+    default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.forgotPassword },
+  })
   @HttpCode(200)
   @ApiBody({ type: ForgotPasswordDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
@@ -216,7 +276,9 @@ export class AuthController {
   }
 
   @Post('reset-password')
-  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink } })
+  @Throttle({
+    default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink },
+  })
   @HttpCode(200)
   @ApiBody({ type: ResetPasswordDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
@@ -226,7 +288,9 @@ export class AuthController {
   }
 
   @Post('reset-password/code')
-  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink } })
+  @Throttle({
+    default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink },
+  })
   @HttpCode(200)
   @ApiBody({ type: ResetPasswordCodeDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
@@ -236,7 +300,9 @@ export class AuthController {
   }
 
   @Post('verify-email')
-  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink } })
+  @Throttle({
+    default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink },
+  })
   @HttpCode(200)
   @ApiBody({ type: VerifyEmailDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
@@ -246,19 +312,26 @@ export class AuthController {
   }
 
   @Post('verify-email/code')
-  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink } })
+  @Throttle({
+    default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink },
+  })
   @HttpCode(200)
   @UseGuards(JwtGuard)
   @ApiCookieAuth('token')
   @ApiBody({ type: VerifyEmailCodeDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
-  async verifyEmailWithCode(@CurrentUser() user: { sub: string }, @Body() dto: VerifyEmailCodeDto) {
+  async verifyEmailWithCode(
+    @CurrentUser() user: { sub: string },
+    @Body() dto: VerifyEmailCodeDto,
+  ) {
     await this.accountEmails.verifyEmailWithCode(user.sub, dto.code)
     return { success: true }
   }
 
   @Post('resend-verification')
-  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.resendVerification } })
+  @Throttle({
+    default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.resendVerification },
+  })
   @HttpCode(200)
   @UseGuards(JwtGuard)
   @ApiCookieAuth('token')

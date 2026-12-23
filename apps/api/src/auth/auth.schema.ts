@@ -52,7 +52,10 @@ export const passwordResetTokensTable = pgTable(
   emailTokenColumns(),
   (t) => [
     index('password_reset_tokens_user_idx').on(t.userId, t.createdAt),
-    check('password_reset_tokens_attempts', sql`${t.codeAttempts} ${attemptsRange}`),
+    check(
+      'password_reset_tokens_attempts',
+      sql`${t.codeAttempts} ${attemptsRange}`,
+    ),
     check(
       'password_reset_tokens_code_expires',
       sql`(${t.codeHash} is null) = (${t.codeExpiresAt} is null)`,
@@ -65,7 +68,10 @@ export const emailVerificationTokensTable = pgTable(
   emailTokenColumns(),
   (t) => [
     index('email_verification_tokens_user_idx').on(t.userId, t.createdAt),
-    check('email_verification_tokens_attempts', sql`${t.codeAttempts} ${attemptsRange}`),
+    check(
+      'email_verification_tokens_attempts',
+      sql`${t.codeAttempts} ${attemptsRange}`,
+    ),
     check(
       'email_verification_tokens_code_expires',
       sql`(${t.codeHash} is null) = (${t.codeExpiresAt} is null)`,
@@ -74,27 +80,54 @@ export const emailVerificationTokensTable = pgTable(
 )
 
 /**
+ * Why a refresh token stopped working: renewed, dropped because its twin was
+ * kept, presented twice (theft), or its session was ended.
+ */
+export type RevokedReason = 'rotated' | 'superseded' | 'reuse' | 'ended'
+
+/**
  * Rotating refresh tokens. Each row is one refresh token in a session:
  * - only the SHA-256 `tokenHash` is stored, never the token itself
  * - `familyId` groups every token descending from a single login. Each refresh
  *   rotates the token (old one revoked, new one issued in the same family).
  * - presenting an already-revoked token is treated as theft: the whole family
- *   is revoked (reuse detection).
+ *   is revoked (reuse detection), except for a lost answer (`SessionsService`).
  * - `revokedAt` supports both rotation and explicit logout revocation.
  */
-export const refreshTokensTable = pgTable('refresh_tokens', {
-  ...coreColumns,
-  userId: uuid('user_id')
-    .notNull()
-    .references(() => usersTable.id, { onDelete: 'cascade' }),
-  familyId: uuid('family_id').notNull(),
-  tokenHash: varchar('token_hash', { length: 255 }).notNull().unique(),
-  expiresAt: timestamp('expires_at').notNull(),
-  revokedAt: timestamp('revoked_at'),
-})
+export const refreshTokensTable = pgTable(
+  'refresh_tokens',
+  {
+    ...coreColumns,
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => usersTable.id, { onDelete: 'cascade' }),
+    familyId: uuid('family_id').notNull(),
+    tokenHash: varchar('token_hash', { length: 255 }).notNull().unique(),
+    expiresAt: timestamp('expires_at').notNull(),
+    revokedAt: timestamp('revoked_at'),
+    /** Empty for a token revoked before the reasons existed. */
+    revokedReason: varchar('revoked_reason', {
+      length: 16,
+    }).$type<RevokedReason>(),
+    /** The token this one renews; empty for a sign-in. */
+    parentId: uuid('parent_id'),
+    /** Coarse name of the device, never the raw User-Agent. */
+    device: varchar('device', { length: 64 }),
+  },
+  (t) => [
+    index('refresh_tokens_user_idx').on(t.userId),
+    index('refresh_tokens_family_idx').on(t.familyId),
+    index('refresh_tokens_parent_idx').on(t.parentId),
+    check(
+      'refresh_tokens_revoked_reason',
+      sql`${t.revokedReason} in ('rotated', 'superseded', 'reuse', 'ended') and ${t.revokedAt} is not null or ${t.revokedReason} is null`,
+    ),
+  ],
+)
 
 export type OAuthAccount = typeof oauthAccountsTable.$inferSelect
 export type InsertOAuthAccount = typeof oauthAccountsTable.$inferInsert
 export type PasswordResetToken = typeof passwordResetTokensTable.$inferSelect
-export type EmailVerificationToken = typeof emailVerificationTokensTable.$inferSelect
+export type EmailVerificationToken =
+  typeof emailVerificationTokensTable.$inferSelect
 export type RefreshToken = typeof refreshTokensTable.$inferSelect

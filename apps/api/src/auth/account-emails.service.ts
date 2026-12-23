@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common'
+import {
+  BadRequestException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common'
 import * as bcrypt from 'bcryptjs'
 import { and, eq, isNull } from 'drizzle-orm'
 import { refreshTokensTable, usersTable } from '#/database/schema'
@@ -40,7 +44,8 @@ export class AccountEmailsService {
 
   async verifyEmail(token: string): Promise<void> {
     const userId = await this.tokens.useLink('verification', token)
-    if (!userId) throw new BadRequestException(AUTH_ERRORS.INVALID_VERIFICATION_LINK)
+    if (!userId)
+      throw new BadRequestException(AUTH_ERRORS.INVALID_VERIFICATION_LINK)
     await this.markVerified(userId)
   }
 
@@ -75,7 +80,8 @@ export class AccountEmailsService {
   /** Same answer for an unknown email and a wrong code: neither tells who has an account. */
   async resetPasswordWithCode(dto: ResetPasswordCodeDto): Promise<void> {
     const user = await this.findPasswordUser(dto.email)
-    const valid = user && (await this.tokens.useCode('reset', user.id, dto.code))
+    const valid =
+      user && (await this.tokens.useCode('reset', user.id, dto.code))
     if (!valid) throw new BadRequestException(AUTH_ERRORS.INVALID_CODE)
     await this.changePassword(user.id, dto.password)
   }
@@ -90,7 +96,10 @@ export class AccountEmailsService {
   }
 
   /** Every session ends: whoever knew the old password is signed out too. */
-  private async changePassword(userId: string, password: string): Promise<void> {
+  private async changePassword(
+    userId: string,
+    password: string,
+  ): Promise<void> {
     const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS)
     await this.db.db.transaction(async (tx) => {
       await tx
@@ -99,7 +108,7 @@ export class AccountEmailsService {
         .where(eq(usersTable.id, userId))
       await tx
         .update(refreshTokensTable)
-        .set({ revokedAt: new Date() })
+        .set({ revokedAt: new Date(), revokedReason: 'ended' })
         .where(
           and(
             eq(refreshTokensTable.userId, userId),

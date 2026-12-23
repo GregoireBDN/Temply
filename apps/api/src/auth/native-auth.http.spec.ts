@@ -10,7 +10,8 @@ import { configureApp } from '../config/configure-app'
 import { DatabaseService } from '../database/database.service'
 import { EmailService } from '../email/email.service'
 import { usersTable } from '../user/user.schema'
-import type { SessionTokens } from './auth.service'
+import type { SessionDto } from './dto/session.dto'
+import type { SessionTokens } from './sessions.service'
 
 /** The mobile app's session over HTTP, on the real test database. */
 
@@ -29,13 +30,21 @@ describe('Mobile app session', () => {
   let app: NestFastifyApplication
   let db: DatabaseService['db']
   let tokens: SessionTokens
+  let requests = 0
 
   const post = (
     path: string,
     payload: object,
     headers: Record<string, string> = {},
   ) =>
-    app.inject({ method: 'POST', url: `/api/auth/${path}`, payload, headers })
+    app.inject({
+      method: 'POST',
+      url: `/api/auth/${path}`,
+      payload,
+      headers,
+      // One address each: the rate limits are not the subject here.
+      remoteAddress: `10.0.1.${++requests}`,
+    })
   const me = (token: string) =>
     app.inject({
       method: 'GET',
@@ -113,20 +122,44 @@ describe('Mobile app session', () => {
   })
 
   it('renews the session, and ends it when an old token is replayed', async () => {
-    const renewed = await post('native/refresh', {
-      refreshToken: tokens.refreshToken,
-    })
-    expect(renewed.statusCode).toBe(200)
-    expect(renewed.json().refreshToken).not.toBe(tokens.refreshToken)
+    const refresh = (refreshToken: string) =>
+      post('native/refresh', { refreshToken })
+    const first = await refresh(tokens.refreshToken)
+    expect(first.statusCode).toBe(200)
+    const second = await refresh(first.json().refreshToken)
 
-    const replayed = await post('native/refresh', {
-      refreshToken: tokens.refreshToken,
-    })
-    expect(replayed.statusCode).toBe(401)
-    const after = await post('native/refresh', {
-      refreshToken: renewed.json().refreshToken,
-    })
-    expect(after.statusCode).toBe(401)
+    expect((await refresh(tokens.refreshToken)).statusCode).toBe(401)
+    expect((await refresh(second.json().refreshToken)).statusCode).toBe(401)
+  })
+
+  it('lists the devices and signs one out', async () => {
+    const credentials = { email: account.email, password: account.password }
+    const phone = (
+      await post('native/login', credentials, { 'x-app-platform': 'ios' })
+    ).json<SessionTokens>()
+    const other = (
+      await post('native/login', credentials, { 'x-app-platform': 'android' })
+    ).json<SessionTokens>()
+    const call = (method: 'GET' | 'DELETE', path = '') =>
+      app.inject({
+        method,
+        url: `/api/auth/sessions${path}`,
+        headers: { authorization: `Bearer ${phone.accessToken}` },
+      })
+
+    const list = (await call('GET')).json<SessionDto[]>()
+    expect(list[0]).toMatchObject({ device: 'App · iPhone', current: true })
+    expect(JSON.stringify(list)).not.toMatch(/token|hash/i)
+    const android = list.find((s) => s.device === 'App · Android')!
+    expect((await call('DELETE', `/${android.id}`)).statusCode).toBe(204)
+    expect((await call('DELETE', `/${android.id}`)).statusCode).toBe(404)
+    expect(
+      (await post('native/refresh', { refreshToken: other.refreshToken }))
+        .statusCode,
+    ).toBe(401)
+
+    expect((await call('DELETE')).statusCode).toBe(204)
+    expect((await call('GET')).json()).toHaveLength(1)
   })
 
   it('cannot renew a session after sign-out', async () => {
