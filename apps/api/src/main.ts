@@ -1,16 +1,15 @@
 import './load-env'
 import 'reflect-metadata'
-import { ValidationPipe } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify'
-import fastifyCookie from '@fastify/cookie'
 import fastifyHelmet from '@fastify/helmet'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 import { Logger } from 'nestjs-pino'
 import { AppModule } from './app.module'
+import { configureApp } from './config/configure-app'
 import { env } from './config/env'
 import { genReqId, REQUEST_ID_HEADER } from './config/logger'
 
@@ -37,7 +36,8 @@ async function bootstrap() {
       done()
     })
 
-  await app.register(fastifyCookie)
+  // Same-origin check, cookies, body validation and the /api prefix.
+  await configureApp(app)
 
   // Security headers (CSP, HSTS, X-Frame-Options, etc.). The default CSP is
   // strict: the API only returns JSON, so no inline scripts/styles are needed.
@@ -76,14 +76,6 @@ async function bootstrap() {
       done(null, payload)
     })
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  )
-
   app.enableCors({
     origin: env.APP_URL,
     credentials: true,
@@ -97,28 +89,31 @@ async function bootstrap() {
       'X-RateLimit-Reset',
     ],
   })
-  app.setGlobalPrefix('api')
 
   // Run onModuleDestroy hooks (e.g. draining the Postgres pool) on SIGTERM/SIGINT
   // so the process shuts down cleanly instead of dropping in-flight connections.
   app.enableShutdownHooks()
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('Temply API')
-    .setVersion('1.0')
-    .addCookieAuth('token')
-    .build()
-  const document = SwaggerModule.createDocument(app, swaggerConfig)
-  SwaggerModule.setup('api/docs', app, document, {
-    jsonDocumentUrl: 'api/docs-json',
-  })
+  // The API's map stays out of production.
+  if (!env.isProduction) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('Temply API')
+      .setVersion('1.0')
+      .addCookieAuth('token')
+      .build()
+    const document = SwaggerModule.createDocument(app, swaggerConfig)
+    SwaggerModule.setup('api/docs', app, document, {
+      jsonDocumentUrl: 'api/docs-json',
+    })
+  }
 
   const port = env.PORT
   await app.listen(port)
 
   const logger = app.get(Logger)
   logger.log(`API running on http://localhost:${port}/api`)
-  logger.log(`Swagger UI: http://localhost:${port}/api/docs`)
+  if (!env.isProduction)
+    logger.log(`Swagger UI: http://localhost:${port}/api/docs`)
 }
 
 bootstrap()

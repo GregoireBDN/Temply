@@ -209,6 +209,7 @@ export class AuthController {
   }
 
   @Post('reset-password')
+  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink } })
   @HttpCode(200)
   @ApiBody({ type: ResetPasswordDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
@@ -218,6 +219,7 @@ export class AuthController {
   }
 
   @Post('verify-email')
+  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink } })
   @HttpCode(200)
   @ApiBody({ type: VerifyEmailDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
