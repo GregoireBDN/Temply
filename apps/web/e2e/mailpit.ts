@@ -3,6 +3,8 @@ import type { APIRequestContext } from '@playwright/test'
 
 const MAILPIT_URL = process.env['MAILPIT_URL'] ?? 'http://localhost:8025'
 
+const LINKS = /https?:\/\/[^\s"'<>]+/g
+
 interface MailpitAddress {
   Mailbox: string
   Domain: string
@@ -35,8 +37,6 @@ export async function waitForEmailLink(
   recipient: string,
   path: string,
 ): Promise<string> {
-  const pattern = new RegExp(`https?://[^\\s"'<>]*${path}[^\\s"'<>]*`)
-
   for (let attempt = 0; attempt < 20; attempt++) {
     const res = await request.get(`${MAILPIT_URL}/api/v1/messages`)
     if (res.ok()) {
@@ -46,8 +46,10 @@ export async function waitForEmailLink(
       const messages = Array.isArray(payload) ? payload : payload.messages
       for (const message of messages) {
         if (!addressOf(message).includes(recipient)) continue
-        const link = decodeQuotedPrintable(message.Content.Body).match(pattern)
-        if (link) return link[0]
+        const links =
+          decodeQuotedPrintable(message.Content.Body).match(LINKS) ?? []
+        const link = links.find((url) => url.includes(path))
+        if (link) return link
       }
     }
     await new Promise((resolve) => setTimeout(resolve, 500))
