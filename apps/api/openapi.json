@@ -738,7 +738,7 @@
             }
           },
           "503": {
-            "description": "One or more dependencies are unavailable.\n\nThe Health Check is not successful",
+            "description": "The database is unavailable.\n\nThe Health Check is not successful",
             "content": {
               "application/json": {
                 "schema": {

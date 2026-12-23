@@ -1,5 +1,9 @@
 import { Controller, Get } from '@nestjs/common'
-import { ApiOkResponse, ApiServiceUnavailableResponse, ApiTags } from '@nestjs/swagger'
+import {
+  ApiOkResponse,
+  ApiServiceUnavailableResponse,
+  ApiTags,
+} from '@nestjs/swagger'
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus'
 import { DatabaseHealthIndicator } from './database.health'
 import { SmtpHealthIndicator } from './smtp.health'
@@ -19,14 +23,20 @@ export class HealthController {
     schema: {
       example: {
         status: 'ok',
-        info: { database: { status: 'up' }, smtp: { status: 'up' } },
+        info: {
+          database: { status: 'up' },
+          smtp: { status: 'up', reachable: true },
+        },
         error: {},
-        details: { database: { status: 'up' }, smtp: { status: 'up' } },
+        details: {
+          database: { status: 'up' },
+          smtp: { status: 'up', reachable: true },
+        },
       },
     },
   })
   @ApiServiceUnavailableResponse({
-    description: 'One or more dependencies are unavailable.',
+    description: 'The database is unavailable.',
   })
   check() {
     return this.health.check([

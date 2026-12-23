@@ -142,13 +142,20 @@ docker compose up -d
 
 # Production — build et lance tous les services
 docker compose -f docker-compose.prod.yml up --build -d
+
+# Vérifier les images comme la CI : base vide, compte créé, puis tout est effacé
+deploy/smoke.sh
 ```
 
 `docker-compose.yml` expose PostgreSQL sur `localhost:5432` avec `user/password/temply` et Mailpit (SMTP `localhost:1025`, UI `localhost:8025`) pour correspondre aux valeurs par défaut de `apps/api/.env.example`.
 
-`docker-compose.prod.yml` attend les variables d'environnement suivantes (via un fichier `.env` à la racine ou l'environnement du shell) : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_SECRET`, `APP_URL`, les credentials OAuth Google/Apple, et la configuration SMTP.
+`docker-compose.prod.yml` lit ses variables dans un fichier `.env` à la racine ou dans l'environnement du shell. `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_SECRET`, `APP_URL`, `SMTP_HOST` et `EMAIL_FROM` sont obligatoires ; les identifiants Google et Apple et PostHog sont facultatifs.
 
-Les Dockerfiles (`apps/api/Dockerfile`, `apps/web/Dockerfile`) utilisent un build multi-stage depuis la racine du monorepo comme contexte. L'API utilise `pnpm deploy --prod` pour produire une image optimisée. Le web copie uniquement le répertoire Nitro `.output/` (bundle SSR auto-suffisant).
+**Migrations** : le service `migrate` lance `node dist/database/migrate.js` avec l'image de l'API, et l'API ne démarre qu'après. L'image ne contient ni `drizzle-kit` ni les autres `devDependencies` : une librairie importée par `src` va dans `dependencies`.
+
+**Santé** : `/api/health` répond 503 quand la base est injoignable. Une panne des emails est signalée (`smtp.reachable: false`) sans faire échouer la réponse.
+
+Les Dockerfiles (`apps/api/Dockerfile`, `apps/web/Dockerfile`) utilisent un build multi-stage depuis la racine du monorepo. L'API passe par `pnpm deploy --prod --legacy`, qui copie les `files` de son `package.json` (`dist` et `drizzle`). Le web copie uniquement `.output/`.
 
 ## Environment Setup (API)
 

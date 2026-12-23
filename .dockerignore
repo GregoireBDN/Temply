@@ -4,6 +4,5 @@
 **/node_modules
 **/.output
 **/dist
-apps/api/drizzle
 **/.env
 !**/.env.example

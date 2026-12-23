@@ -1,8 +1,5 @@
-import { Injectable } from '@nestjs/common'
-import {
-  HealthIndicatorResult,
-  HealthIndicatorService,
-} from '@nestjs/terminus'
+import { Injectable, Logger } from '@nestjs/common'
+import { HealthIndicatorResult, HealthIndicatorService } from '@nestjs/terminus'
 import { DatabaseService } from '#/database/database.service'
 
 /**
@@ -11,6 +8,8 @@ import { DatabaseService } from '#/database/database.service'
  */
 @Injectable()
 export class DatabaseHealthIndicator {
+  private readonly logger = new Logger(DatabaseHealthIndicator.name)
+
   constructor(
     private readonly healthIndicatorService: HealthIndicatorService,
     private readonly databaseService: DatabaseService,
@@ -22,7 +21,9 @@ export class DatabaseHealthIndicator {
       await this.databaseService.ping()
       return indicator.up()
     } catch (error) {
-      return indicator.down({ message: (error as Error).message })
+      // The route is public: the reason, which names the server, goes to the log.
+      this.logger.error(`Database unreachable: ${(error as Error).message}`)
+      return indicator.down()
     }
   }
 }
