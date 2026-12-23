@@ -12,6 +12,7 @@ import { OwnerScopeInterceptor } from '#/database/owner-scope.interceptor'
 import { EmailModule } from '#/email/email.module'
 import { HealthModule } from '#/health/health.module'
 import { NoteModule } from '#/note'
+import { NotificationModule } from '#/notification'
 import { UserModule } from '#/user/user.module'
 
 @Module({
@@ -32,6 +33,7 @@ import { UserModule } from '#/user/user.module'
     AuthModule,
     HealthModule,
     NoteModule,
+    NotificationModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

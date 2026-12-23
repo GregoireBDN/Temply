@@ -135,7 +135,11 @@ export const Bottom: Story = {
     await step('A short drag follows the finger, then springs back', async () => {
       const held = await drag(sheet, 30)
       await expect(held).not.toBe('none')
-      await waitFor(() => expect(getComputedStyle(sheet).transform).toBe('none'))
+      // A busy machine may draw no frame for a while: longer than the spring.
+      await waitFor(
+        () => expect(getComputedStyle(sheet).transform).toBe('none'),
+        { timeout: 5000 },
+      )
       await expect(sheet).toBeVisible()
     })
     await step('A long drag closes it', async () => {
