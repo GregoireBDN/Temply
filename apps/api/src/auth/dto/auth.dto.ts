@@ -66,6 +66,16 @@ export class RefreshTokenDto {
   refreshToken!: string
 }
 
+/** The web app's sign-in: the cookies are there, unless a code is asked first. */
+export class LoginResultDto {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'To send with the code to `second-step`.',
+  })
+  challenge!: string | null
+}
+
 /** A session for the mobile app. The web app never receives this: it has cookies. */
 export class SessionTokensDto {
   @ApiProperty({ type: String })
@@ -73,4 +83,17 @@ export class SessionTokensDto {
 
   @ApiProperty({ type: String })
   refreshToken!: string
+}
+
+/** The mobile app's sign-in: one or the other. */
+export class NativeLoginResultDto {
+  @ApiProperty({ type: SessionTokensDto, required: false })
+  session?: SessionTokensDto
+
+  @ApiProperty({
+    type: String,
+    required: false,
+    description: 'To send with the code to `second-step`.',
+  })
+  challenge?: string
 }

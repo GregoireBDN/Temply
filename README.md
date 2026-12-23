@@ -129,7 +129,7 @@ Après avoir modifié un DTO ou un controller de l'API, annote l'endpoint avec l
 Copier `apps/api/.env.example` vers `apps/api/.env`. Principales clés :
 
 - `DATABASE_URL` — chaîne de connexion PostgreSQL
-- `JWT_SECRET` — secret de signature des JWT
+- `JWT_SECRET` — secret de signature des JWT. La changer déconnecte tout le monde et rend illisibles les apps d’authentification liées : il reste alors les codes de secours
 - `APP_URL` — origine du front (défaut : `http://localhost:3000`)
 - Google : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
 - Apple : `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`

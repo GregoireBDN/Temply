@@ -61,14 +61,15 @@ describe('installSessionRefresh', () => {
     expect(renew).toHaveBeenCalledOnce()
   })
 
-  it.each(['/api/auth/login', '/api/auth/native/login', '/api/auth/refresh'])(
-    'never replays %s',
-    async (url) => {
-      const res = await setup().post({ url })
-      expect(res.response?.status).toBe(401)
-      expect(renew).not.toHaveBeenCalled()
-    },
-  )
+  it.each([
+    '/api/auth/login',
+    '/api/auth/native/second-step',
+    '/api/auth/refresh',
+  ])('never replays %s', async (url) => {
+    const res = await setup().post({ url })
+    expect(res.response?.status).toBe(401)
+    expect(renew).not.toHaveBeenCalled()
+  })
 
   it('gives the 401 back when the session is over', async () => {
     renew.mockResolvedValueOnce(false)

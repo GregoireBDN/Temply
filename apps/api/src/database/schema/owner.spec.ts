@@ -26,6 +26,10 @@ const WITHOUT_OWNER = [
   'email_verification_tokens',
   'passkeys',
   'passkey_challenges',
+  'confirmation_tokens',
+  'attempts',
+  'totp_factors',
+  'recovery_codes',
 ]
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]

@@ -3,6 +3,7 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { Toaster } from '@temply/ui'
 import { AppTabBar } from '../components/app-nav'
+import { IdentityDialog } from '../components/auth'
 import Header from '../components/Header'
 import NotFound from '../components/NotFound'
 import { ServiceWorker } from '../components/ServiceWorker'
@@ -64,6 +65,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <Header />
             {children}
             <AppTabBar />
+            <IdentityDialog />
             <Toaster mobileOffset={{ bottom: TOAST_CLEARANCE }} />
             <ServiceWorker />
             <TanStackDevtools
