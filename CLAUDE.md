@@ -121,7 +121,7 @@ File-based routing via TanStack Router — routes live in `apps/web/src/routes/`
 
 **States**: `defaultPendingComponent` (`PagePending`) and `defaultErrorComponent` (`RouteError`) cover every route; a card that loads or fails by itself uses `SkeletonList` and `ErrorState`.
 
-**Installed app** (`src/lib/pwa/`): `/manifest.json` and `/sw.js` are server routes, coloured from `@temply/tokens`. The service worker opens no cache: it answers a failed page load with the offline page it carries, and shows the notifications. Pages answer `no-store`. Never make it store a page or an API answer. `pnpm --filter @temply/web icons` redraws the icons and the iPhone launch screens from `public/logo.svg` and the palette. On a phone, the navigation is `AppTabBar` (`src/components/app-nav/`).
+**Installed app** (`src/lib/pwa/`): `/manifest.json` and `/sw.js` are server routes, coloured from `@temply/tokens`. The service worker opens no cache: it answers a failed page load with the offline page it carries, and shows the notifications. Pages answer `no-store`. Never make it store a page or an API answer. `pnpm --filter @temply/web icons` redraws the icons (web, mobile, emails) and the iPhone launch screens from `public/logo.svg` and the palette; the logo keeps its two ids, `background` and `mark`. On a phone, the navigation is `AppTabBar` (`src/components/app-nav/`).
 
 **Auth state**: client auth context in `apps/web/src/lib/auth-context.tsx`; theme via `apps/web/src/lib/use-theme.ts`.
 
@@ -143,7 +143,7 @@ Screens live in `apps/mobile/src/app/` (Expo Router): `(auth)` when signed out, 
 
 ## Design tokens (`@temply/tokens`)
 
-`packages/tokens/src/palette.ts` is the file to edit to give an app its look (colours, corner, web font); `scale.ts` holds the mobile spacing and text styles. The mobile app reads them directly; `pnpm tokens` writes the web's CSS (`tokens.css` and `font.css` of `packages/ui/src`), the emails' colours (`apps/api/src/email/tokens.ts`), the mobile splash colour and the values at the top of `DESIGN.md`, and `pnpm lint` fails when one is out of date. `pnpm look <name>` takes pictures of the main components with the current look, in `.look/<name>/`. A test checks the contrast of every text and surface pair.
+`packages/tokens/src/palette.ts` is the file to edit to give an app its look (colours, corner, web font); `scale.ts` holds the mobile spacing and text styles. The mobile app reads them directly; `pnpm tokens` writes the web's CSS (`tokens.css` and `font.css` of `packages/ui/src`), the emails' colours (`apps/api/src/email/tokens.ts`), the logo's (`logo.svg`, and `logo-dark.svg` for the dark theme; then run `icons`), the mobile splash colour and the values at the top of `DESIGN.md`, and `pnpm lint` fails when one is out of date. `pnpm look <name>` takes pictures of the main components with the current look, in `.look/<name>/`. A test checks the contrast of every text and surface pair.
 
 ## Component Library (`@temply/ui` + `apps/ui-docs`)
 

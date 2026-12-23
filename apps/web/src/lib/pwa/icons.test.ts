@@ -14,6 +14,16 @@ function sizeOf(file: string) {
 }
 
 describe('images of the installed app', () => {
+  it('has a logo a browser can show, in the two parts of the icons', () => {
+    const svg = new DOMParser().parseFromString(
+      readFileSync(path.join(process.cwd(), 'public/logo.svg'), 'utf8'),
+      'image/svg+xml',
+    )
+    expect(svg.querySelector('parsererror')).toBeNull()
+    expect(svg.querySelector('#background')).not.toBeNull()
+    expect(svg.querySelector('#mark')).not.toBeNull()
+  })
+
   it.each(manifest.icons)('$src has the size it says', ({ src, sizes }) => {
     expect(sizeOf(src)).toBe(sizes)
   })
