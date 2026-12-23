@@ -1,0 +1,65 @@
+# Une app créée par `pnpm create-app` doit passer les mêmes contrôles que le
+# template, pour chaque choix de plateformes.
+name: Create app
+
+on:
+  pull_request:
+    paths-ignore: ['docs/**']
+  workflow_dispatch:
+
+concurrency:
+  group: create-app-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  create:
+    name: ${{ matrix.platforms }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platforms: [web, web+mobile]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: user
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: mon_app
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U user -d mon_app"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Create the app
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.com
+          pnpm create-app "Mon App" --platforms "$PLATFORMS" --dir "$RUNNER_TEMP/app"
+        env:
+          PLATFORMS: ${{ matrix.platforms }}
+      - name: Check it
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          pnpm db:migrate
+          pnpm lint
+          pnpm check-types
+          pnpm test
+          pnpm build
