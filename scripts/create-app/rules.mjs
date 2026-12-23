@@ -1,5 +1,9 @@
 // What turns the template into a new app. Pure: takes the files' content,
 // gives the new content; `scripts/create-app.mjs` reads and writes them.
+//
+// An app runs the version of this file of each commit it updates from and to
+// (`files/template-update.mjs`), so it stays one file without other imports
+// than Node's, and `buildApp(files, describeApp(answers), commit)` keeps working.
 import { posix } from 'node:path'
 
 /** The one place that still names the template, so an app can follow it. */
@@ -83,6 +87,13 @@ const REPLACED = {
     'scripts/create-app/files/LandingPage.tsx',
 }
 
+/** Given to the app only: what it needs to follow the template. */
+const ADDED = {
+  'scripts/template-update.mjs': 'scripts/create-app/files/template-update.mjs',
+  '.claude/skills/reprendre-le-template/SKILL.md':
+    'scripts/create-app/files/reprendre-le-template.md',
+}
+
 const json = (change) => (text) => {
   const value = JSON.parse(text)
   change(value)
@@ -107,6 +118,7 @@ const withoutSection = (title) => (text) => {
 const EDITS = {
   'package.json': json((pkg) => {
     delete pkg.scripts['create-app']
+    pkg.scripts['template:update'] = 'node scripts/template-update.mjs'
     pkg.scripts.test = 'turbo test'
   }),
   'knip.json': json(({ workspaces }) => {
@@ -152,6 +164,8 @@ export function buildApp(files, app, commit) {
     : [...TEMPLATE_ONLY, ...MOBILE_ONLY]
   const edits = app.mobile ? [EDITS] : [EDITS, WEB_ONLY_EDITS]
   const result = new Map()
+  for (const [path, source] of Object.entries(ADDED))
+    result.set(path, Buffer.from(rename(files.get(source).toString(), app)))
   for (const [path, original] of files) {
     if (dropped.some((pattern) => pattern.test(path))) continue
     const content = files.get(REPLACED[path]) ?? original
@@ -164,7 +178,16 @@ export function buildApp(files, app, commit) {
     for (const edit of edits) text = edit[path]?.(text) ?? text
     result.set(rename(path, app), Buffer.from(rename(text, app)))
   }
-  const origin = { template: TEMPLATE, commit }
+  const origin = {
+    template: TEMPLATE,
+    commit,
+    rules: 'scripts/create-app/rules.mjs',
+    app: {
+      name: app.name,
+      appId: app.appId,
+      platforms: app.mobile ? 'web+mobile' : 'web',
+    },
+  }
   result.set(ORIGIN_FILE, Buffer.from(`${JSON.stringify(origin, null, 2)}\n`))
   return result
 }
