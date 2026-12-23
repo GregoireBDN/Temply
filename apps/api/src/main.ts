@@ -19,7 +19,7 @@ async function bootstrap() {
     AppModule,
     // Honour an inbound x-request-id (or mint one) as Fastify's req.id, which
     // nestjs-pino surfaces as `reqId` on every log line for the request.
-    new FastifyAdapter({ genReqId }),
+    new FastifyAdapter({ genReqId, trustProxy: env.TRUSTED_PROXIES }),
     // Buffer bootstrap logs until the pino logger is wired in below, so even
     // early framework logs go through the structured logger.
     { bufferLogs: true },
@@ -76,20 +76,6 @@ async function bootstrap() {
       }
       done(null, payload)
     })
-
-  app.enableCors({
-    origin: env.APP_URL,
-    credentials: true,
-    methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-    // Expose rate-limit headers so the web client can warn the user before
-    // they get blocked (and read the retry delay once they are).
-    exposedHeaders: [
-      'Retry-After',
-      'X-RateLimit-Limit',
-      'X-RateLimit-Remaining',
-      'X-RateLimit-Reset',
-    ],
-  })
 
   // Run onModuleDestroy hooks (e.g. draining the Postgres pool) on SIGTERM/SIGINT
   // so the process shuts down cleanly instead of dropping in-flight connections.

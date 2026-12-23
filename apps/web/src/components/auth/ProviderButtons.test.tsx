@@ -23,10 +23,7 @@ describe('ProviderButtons', () => {
     const google = await screen.findByRole('link', {
       name: 'Continuer avec Google',
     })
-    expect(google).toHaveAttribute(
-      'href',
-      expect.stringMatching(/\/api\/auth\/google$/),
-    )
+    expect(google).toHaveAttribute('href', '/api/auth/google')
     expect(screen.queryByText('Continuer avec Apple')).toBeNull()
   })
 

@@ -130,10 +130,11 @@ Copier `apps/api/.env.example` vers `apps/api/.env`. Principales clés :
 - `DATABASE_URL` — chaîne de connexion PostgreSQL
 - `JWT_SECRET` — secret de signature des JWT
 - `APP_URL` — origine du front (défaut : `http://localhost:3000`)
-- Google : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`
-- Apple : `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_REDIRECT_URI`
+- Google : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+- Apple : `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`
 - Apps mobiles acceptées : `GOOGLE_NATIVE_CLIENT_IDS`, `APPLE_NATIVE_CLIENT_IDS`
 
+L'adresse de retour à déclarer chez eux est `APP_URL` suivi de `/api/auth/google/callback` ou `/api/auth/apple/callback`.
 Un bouton Google ou Apple n'apparaît que si ses clés sont remplies
 - SMTP : `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` (défauts → Mailpit)
 

@@ -46,17 +46,21 @@ const EXPO_GO_BUNDLE_ID = 'host.exp.Exponent'
 type OAuthEnv = Pick<
   Env,
   | 'isProduction'
+  | 'APP_URL'
   | 'GOOGLE_CLIENT_ID'
   | 'GOOGLE_CLIENT_SECRET'
-  | 'GOOGLE_REDIRECT_URI'
   | 'GOOGLE_NATIVE_CLIENT_IDS'
   | 'APPLE_CLIENT_ID'
   | 'APPLE_TEAM_ID'
   | 'APPLE_KEY_ID'
   | 'APPLE_PRIVATE_KEY'
-  | 'APPLE_REDIRECT_URI'
   | 'APPLE_NATIVE_CLIENT_IDS'
 >
+
+/** On the web address, which forwards `/api`: to declare at Google and Apple. */
+function redirectUri(id: ProviderId, env: OAuthEnv): string {
+  return new URL(`/api/auth/${id}/callback`, env.APP_URL).toString()
+}
 
 function encode(value: object): string {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
@@ -103,7 +107,7 @@ function googleProvider(env: OAuthEnv): OAuthProvider {
     ...(ready && {
       web: {
         clientId: env.GOOGLE_CLIENT_ID,
-        redirectUri: env.GOOGLE_REDIRECT_URI,
+        redirectUri: redirectUri('google', env),
         clientSecret: () => env.GOOGLE_CLIENT_SECRET,
       },
     }),
@@ -129,7 +133,7 @@ function appleProvider(env: OAuthEnv): OAuthProvider {
     ...(ready && {
       web: {
         clientId: env.APPLE_CLIENT_ID,
-        redirectUri: env.APPLE_REDIRECT_URI,
+        redirectUri: redirectUri('apple', env),
         clientSecret: () => appleClientSecret(env),
       },
     }),

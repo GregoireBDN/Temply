@@ -1,19 +1,24 @@
 import { createServerFn } from '@tanstack/react-start'
-import { createClient, authControllerMe } from '@temply/api-client'
-import { withServerCookies } from '#/lib/server-api'
+import {
+  getRequestHeader,
+  getRequestIP,
+  setResponseHeader,
+} from '@tanstack/react-start/server'
 import type { UserDto } from '@temply/api-client'
+import { serverApiUrl } from '#/lib/server-api'
+import { resolveSession } from '#/lib/server-session'
 
+/** The signed-in user, renewing the session when needed; `null` when signed out. */
 export const getMe = createServerFn().handler(
   async (): Promise<UserDto | null> => {
-    const apiClient = createClient({
-      baseUrl: process.env['VITE_API_URL'] ?? 'http://localhost:4000',
+    const cookie = getRequestHeader('cookie')
+    if (!cookie) return null
+    const forwardedFor = [getRequestHeader('x-forwarded-for'), getRequestIP()]
+    const { user, setCookies } = await resolveSession(serverApiUrl(), {
+      cookie,
+      'x-forwarded-for': forwardedFor.filter(Boolean).join(', '),
     })
-    const res = await authControllerMe({
-      client: apiClient,
-      throwOnError: false,
-      ...withServerCookies(),
-    })
-    if (res.error || !res.data) return null
-    return res.data
+    if (setCookies.length > 0) setResponseHeader('set-cookie', setCookies)
+    return user
   },
 )
