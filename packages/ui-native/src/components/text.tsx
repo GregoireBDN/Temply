@@ -1,15 +1,9 @@
+import { typeScale } from '@temply/tokens'
 import { StyleSheet, Text as NativeText } from 'react-native'
 import type { TextProps as NativeTextProps } from 'react-native'
 import { useTheme } from '../theme'
 
-/** Sizes of the system's text styles: they grow with the user's setting. */
-const variants = StyleSheet.create({
-  title: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
-  heading: { fontSize: 20, lineHeight: 25, fontWeight: '600' },
-  body: { fontSize: 17, lineHeight: 22 },
-  label: { fontSize: 15, lineHeight: 20, fontWeight: '500' },
-  caption: { fontSize: 13, lineHeight: 18 },
-})
+const variants = StyleSheet.create(typeScale)
 
 export interface TextProps extends NativeTextProps {
   variant?: keyof typeof variants

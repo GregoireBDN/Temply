@@ -24,6 +24,13 @@
     "lint": {
       "dependsOn": ["@temply/api-client#generate", "^lint"]
     },
+    "@temply/tokens#lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/DESIGN.md",
+        "$TURBO_ROOT$/packages/ui/src/tokens.css"
+      ]
+    },
     "check-types": {
       "dependsOn": ["@temply/api-client#generate", "^check-types"]
     },

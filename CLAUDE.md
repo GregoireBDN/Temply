@@ -49,7 +49,9 @@ cd apps/api && pnpm vitest run src/auth/auth.service.spec.ts
 
 `pnpm lint` also runs `scripts/check-specifiers.mjs` (no `latest` or nightly tag), `scripts/check-licenses.mjs` and `pnpm arch:check`, the clean code ratchet (rules in the `code-propre` skill).
 
-**Skills** in `.claude/skills/`: `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
+**Design**: read [`DESIGN.md`](DESIGN.md) before any screen, web or mobile. Its values are generated from `packages/tokens` (`pnpm tokens`), its prose is written by hand.
+
+**Skills** in `.claude/skills/`: `design` before any visual change, `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
 
 **Supply chain**: `pnpm-workspace.yaml` refuses a version younger than 7 days or published with weaker trust; never lower these settings, add an exact `name@version` exception with its reason. `node scripts/audit-prod.mjs` refuses a known high or critical vulnerability.
 
@@ -110,13 +112,15 @@ Screens live in `apps/mobile/src/app/` (Expo Router): `(auth)` when signed out, 
 
 **Haptics** live in the components of `@temply/ui-native` (`src/haptics.ts`): a screen never imports `expo-haptics` (lint). A vibration answers a gesture, never a scroll or a display. A `Button` whose `onPress` returns a promise of `true` or `false` shows its progress and vibrates for the result. The user's « Vibrations » setting turns them off.
 
+**Sheets** are the system's: a route listed in `sheets` of its `TabStack`, whose content is a `Sheet`. A screen that loads shows a `SkeletonList`.
+
 **Versions**: `expo`, `react`, `react-native` and the `expo-*` packages move together, with `pnpm --filter @temply/mobile run doctor`; the root overrides keep a single `react` for the whole repository. Everything used today works in Expo Go; a library with its own native code would end that.
 
 **Tests**: Jest with `jest-expo` (React Native needs its preset), Vitest everywhere else.
 
 ## Design tokens (`@temply/tokens`)
 
-`packages/tokens/src/palette.ts` is the file to edit to give an app its look. The mobile app reads it directly; `pnpm tokens` writes `packages/ui/src/tokens.css` for the web, and `pnpm lint` fails when that file is out of date. A test checks the contrast of every text and surface pair.
+`packages/tokens/src/palette.ts` is the file to edit to give an app its look; `scale.ts` holds the mobile spacing and text styles. The mobile app reads them directly; `pnpm tokens` writes `packages/ui/src/tokens.css` for the web and the values at the top of `DESIGN.md`, and `pnpm lint` fails when either is out of date. A test checks the contrast of every text and surface pair.
 
 ## Component Library (`@temply/ui` + `apps/ui-docs`)
 
