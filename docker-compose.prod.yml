@@ -3,52 +3,63 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-temply}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER:?mettre POSTGRES_USER dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?mettre POSTGRES_PASSWORD dans .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-temply}"]
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-temply}',
+        ]
       interval: 5s
       timeout: 5s
       retries: 5
     restart: unless-stopped
 
   api:
+    image: temply-api
     build:
       context: .
       dockerfile: apps/api/Dockerfile
     # Pas de port ouvert : on y accède par le web, qui relaie /api.
-    environment:
+    environment: &api-environment
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-temply}
-      JWT_SECRET: ${JWT_SECRET}
-      APP_URL: ${APP_URL}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?mettre JWT_SECRET dans .env}
+      APP_URL: ${APP_URL:?mettre APP_URL dans .env}
+      # Facultatif : un bouton Google ou Apple n'apparaît que si ses clés sont là.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_NATIVE_CLIENT_IDS: ${GOOGLE_NATIVE_CLIENT_IDS:-}
-      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID}
-      APPLE_TEAM_ID: ${APPLE_TEAM_ID}
-      APPLE_KEY_ID: ${APPLE_KEY_ID}
-      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
       APPLE_NATIVE_CLIENT_IDS: ${APPLE_NATIVE_CLIENT_IDS:-}
+      SMTP_HOST: ${SMTP_HOST:?mettre SMTP_HOST dans .env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM: ${EMAIL_FROM:?mettre EMAIL_FROM dans .env}
+      POSTHOG_KEY: ${POSTHOG_KEY:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Applique les migrations, puis s'arrête : l'API ne démarre qu'après.
+  migrate:
+    image: temply-api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ['node', 'dist/database/migrate.js']
+    environment: *api-environment
     depends_on:
       db:
         condition: service_healthy
-    healthcheck:
-      # Hit the real Terminus endpoint, which checks the DB (and SMTP) — a 5xx
-      # (dependency down) makes `fetch` resolve with `ok: false` → exit 1.
-      test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://localhost:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    restart: unless-stopped
 
   web:
     build:
@@ -57,7 +68,7 @@ services:
     environment:
       API_URL: http://api:4000
     ports:
-      - "3000:3000"
+      - '3000:3000'
     depends_on:
       api:
         condition: service_healthy

@@ -105,7 +105,9 @@ const envSchema = z.object({
 })
 
 function loadEnv() {
-  const parsed = envSchema.safeParse(process.env)
+  // `KEY=` in an `.env` file or a compose file means « not set ».
+  const values = Object.entries(process.env).filter(([, value]) => value !== '')
+  const parsed = envSchema.safeParse(Object.fromEntries(values))
 
   if (!parsed.success) {
     const issues = parsed.error.issues

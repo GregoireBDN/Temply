@@ -169,4 +169,6 @@ docker compose up -d
 docker compose -f docker-compose.prod.yml up --build -d
 ```
 
-`docker-compose.prod.yml` attend les variables suivantes (via un `.env` racine ou l'environnement du shell) : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_SECRET`, `APP_URL`, les credentials OAuth Google/Apple et la config SMTP.
+Un `.env` à la racine donne les variables : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_SECRET`, `APP_URL`, `SMTP_HOST` et `EMAIL_FROM` sont obligatoires, la connexion Google ou Apple est facultative. Les migrations passent toutes seules avant le démarrage de l'API.
+
+`deploy/smoke.sh` construit les images, les démarre sur une base vide et crée un compte, puis efface tout. La CI le lance à chaque pull request.

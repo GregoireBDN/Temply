@@ -1,6 +1,5 @@
 import { getTableColumns } from 'drizzle-orm'
 import { pgEnum, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core'
-import { createInsertSchema, createSelectSchema } from 'drizzle-zod'
 import { coreColumns } from '#/database/schema/core.schema'
 
 export const themeEnum = pgEnum('theme', ['light', 'dark', 'auto'])
@@ -14,18 +13,8 @@ export const usersTable = pgTable('users', {
   emailVerifiedAt: timestamp('email_verified_at'),
 })
 
-export const insertUserSchema = createInsertSchema(usersTable).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-  passwordHash: true,
-})
-
-export const selectUserSchema = createSelectSchema(usersTable).omit({
-  passwordHash: true,
-})
-
-const { passwordHash: _passwordHash, ...publicColumns } = getTableColumns(usersTable)
+const { passwordHash: _passwordHash, ...publicColumns } =
+  getTableColumns(usersTable)
 
 /** Every column an API response may carry: the password hash never leaves the server. */
 export const publicUserColumns = publicColumns

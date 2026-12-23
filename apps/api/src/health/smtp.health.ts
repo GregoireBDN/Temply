@@ -1,16 +1,15 @@
-import { Injectable } from '@nestjs/common'
-import {
-  HealthIndicatorResult,
-  HealthIndicatorService,
-} from '@nestjs/terminus'
+import { Injectable, Logger } from '@nestjs/common'
+import { HealthIndicatorResult, HealthIndicatorService } from '@nestjs/terminus'
 import { EmailService } from '#/email/email.service'
 
 /**
- * Verifies the SMTP connection/credentials so a broken mail pipeline surfaces
- * on `/health` instead of failing silently the next time an email is sent.
+ * Tells on `/health` whether emails can leave. Never fails the check: without
+ * emails the app still works, and a restart would not bring them back.
  */
 @Injectable()
 export class SmtpHealthIndicator {
+  private readonly logger = new Logger(SmtpHealthIndicator.name)
+
   constructor(
     private readonly healthIndicatorService: HealthIndicatorService,
     private readonly emailService: EmailService,
@@ -20,9 +19,10 @@ export class SmtpHealthIndicator {
     const indicator = this.healthIndicatorService.check(key)
     try {
       await this.emailService.verifyConnection()
-      return indicator.up()
+      return indicator.up({ reachable: true })
     } catch (error) {
-      return indicator.down({ message: (error as Error).message })
+      this.logger.warn(`SMTP unreachable: ${(error as Error).message}`)
+      return indicator.up({ reachable: false })
     }
   }
 }
