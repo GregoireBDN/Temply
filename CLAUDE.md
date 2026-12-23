@@ -108,6 +108,8 @@ File-based routing via TanStack Router — routes live in `apps/web/src/routes/`
 
 **States**: `defaultPendingComponent` (`PagePending`) and `defaultErrorComponent` (`RouteError`) cover every route; a card that loads or fails by itself uses `SkeletonList` and `ErrorState`.
 
+**Installed app** (`src/lib/pwa/`): `/manifest.json` and `/sw.js` are server routes, coloured from `@temply/tokens`. The service worker opens no cache: it only answers a failed page load with the offline page it carries. Pages answer `no-store`. Never make it store a page or an API answer. `pnpm --filter @temply/web icons` redraws the icons and the iPhone launch screens from `public/logo.svg` and the palette. On a phone, the navigation is `AppTabBar` (`src/components/app-nav/`).
+
 **Auth state**: client auth context in `apps/web/src/lib/auth-context.tsx`; theme via `apps/web/src/lib/use-theme.ts`.
 
 **Styling**: Tailwind CSS v4 via `@tailwindcss/vite`. Global styles in `apps/web/src/globals.css`; shared design tokens come from `@temply/ui/globals.css`. Theme (light/dark/auto) is initialized via an inline script in `__root.tsx` before hydration to avoid flash.

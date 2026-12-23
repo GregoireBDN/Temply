@@ -187,11 +187,11 @@ Une vibration confirme un geste, jamais un défilement ni un affichage. Elles vi
 
 ## Où est quoi
 
-| Quoi                       | Web                                            | Mobile                                              |
-| -------------------------- | ---------------------------------------------- | --------------------------------------------------- |
-| Composants partagés        | `packages/ui`                                  | `packages/ui-native`                                |
-| Les voir tous              | Storybook, `pnpm --filter @temply/ui-docs dev` | L'onglet « Composants » de l'app                    |
-| Composants propres à l'app | `apps/web/src/components`                      | `apps/mobile/src/components`                        |
-| Barre d'onglets            | `TabBar`                                       | Les onglets natifs, dans `(app)/_layout`            |
-| Panneau                    | `Sheet`, avec `SheetBody` pour ce qui défile   | Une route dans `sheets` de `TabStack`, avec `Sheet` |
-| Confirmation               | `ConfirmDialog`                                | `Alert` du système                                  |
+| Quoi                       | Web                                              | Mobile                                              |
+| -------------------------- | ------------------------------------------------ | --------------------------------------------------- |
+| Composants partagés        | `packages/ui`                                    | `packages/ui-native`                                |
+| Les voir tous              | Storybook, `pnpm --filter @temply/ui-docs dev`   | L'onglet « Composants » de l'app                    |
+| Composants propres à l'app | `apps/web/src/components`                        | `apps/mobile/src/components`                        |
+| Barre d'onglets            | `TabBar`                                         | Les onglets natifs, dans `(app)/_layout`            |
+| Panneau                    | `Sheet`, avec `SheetBody` pour ce qui défile     | Une route dans `sheets` de `TabStack`, avec `Sheet` |
+| Confirmation               | `ConfirmDialog`, un panneau du bas sur téléphone | `Alert` du système                                  |

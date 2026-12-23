@@ -1,4 +1,6 @@
 import * as React from 'react'
+
+import { useIsMobile } from '../hooks/use-mobile'
 import { Button } from './button'
 import {
   Dialog,
@@ -10,6 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from './dialog'
+import { SheetContent } from './sheet'
 
 type ConfirmVariant = 'primary' | 'danger' | 'warning' | 'success'
 
@@ -33,6 +36,7 @@ type ConfirmDialogProps = {
   trigger?: React.ReactNode
 }
 
+/** Asks before a step that matters: a dialog, or on a phone a bottom sheet. */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -45,25 +49,49 @@ export function ConfirmDialog({
   loading = false,
   trigger,
 }: ConfirmDialogProps) {
+  const isMobile = useIsMobile()
+  const question = (
+    <>
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        {description && <DialogDescription>{description}</DialogDescription>}
+      </DialogHeader>
+      <DialogFooter
+        className={
+          isMobile ? 'mx-0 mb-0 border-t-0 bg-transparent px-0' : undefined
+        }
+      >
+        <DialogClose asChild>
+          <Button
+            variant="secondary"
+            outline
+            disabled={loading}
+            size={isMobile ? 'lg' : 'default'}
+          >
+            {cancelLabel}
+          </Button>
+        </DialogClose>
+        <Button
+          variant={variant}
+          loading={loading}
+          onClick={onConfirm}
+          size={isMobile ? 'lg' : 'default'}
+        >
+          {confirmLabel}
+        </Button>
+      </DialogFooter>
+    </>
+  )
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-      <DialogContent showCloseButton={false}>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          {description && <DialogDescription>{description}</DialogDescription>}
-        </DialogHeader>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="secondary" outline disabled={loading}>
-              {cancelLabel}
-            </Button>
-          </DialogClose>
-          <Button variant={variant} loading={loading} onClick={onConfirm}>
-            {confirmLabel}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+      {isMobile ? (
+        <SheetContent side="bottom">
+          <div className="space-y-4 px-4 pt-[36px]">{question}</div>
+        </SheetContent>
+      ) : (
+        <DialogContent showCloseButton={false}>{question}</DialogContent>
+      )}
     </Dialog>
   )
 }

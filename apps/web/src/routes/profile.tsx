@@ -2,6 +2,7 @@ import {
   profileControllerRemove,
   profileControllerUpdate,
 } from '@temply/api-client'
+import { LogoutButton } from '#/components/app-nav'
 import { DevicesCard } from '#/components/profile'
 import { getMe } from '#/lib/auth'
 import { useAuth } from '#/lib/auth-context'
@@ -151,7 +152,7 @@ function ProfilePage() {
           variant="secondary"
           ghost
           size="sm"
-          className="-ml-2 text-muted-foreground"
+          className="-ml-2 hidden text-muted-foreground md:inline-flex"
           onClick={() => navigate({ to: ROUTES.home })}
         >
           <ArrowLeftIcon className="size-4" />
@@ -284,6 +285,16 @@ function ProfilePage() {
         </Card>
 
         <DevicesCard />
+
+        <LogoutButton
+          variant="secondary"
+          outline
+          size="lg"
+          fullWidth
+          className="md:hidden"
+        >
+          Se déconnecter
+        </LogoutButton>
 
         {/* Danger zone */}
         <Card className="ring-destructive/30">
