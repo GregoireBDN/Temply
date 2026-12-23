@@ -37,8 +37,18 @@ Elles sont dans les composants de `@temply/ui-native` : un écran n'a rien à fa
 
 Le simulateur ne vibre pas, il faut un vrai téléphone. iOS les coupe aussi en mode économie d'énergie. Le réglage « Vibrations » de l'app les éteint, sauf celle de l'interrupteur iOS, qui vient du système.
 
+## Ajouter un panneau
+
+Un panneau qui monte du bas est celui du système, avec son glissement pour fermer. C'est une route :
+
+1. Créez le fichier de la route dans le dossier de l'onglet, avec `Sheet` comme contenu.
+2. Ajoutez son nom à `sheets` dans le `TabStack` de l'onglet.
+3. Ouvrez-le avec `router.push`, fermez-le avec `router.back`.
+
+Il prend la hauteur de son contenu : pas de `flex: 1` dedans. L'exemple est `src/app/(app)/components/sheet.tsx`.
+
 ## Changer le style
 
-1. Les couleurs et les arrondis : `packages/tokens/src/palette.ts`, puis `pnpm tokens`.
+1. Les couleurs et les arrondis : `packages/tokens/src/palette.ts`. Les espaces et les tailles de texte : `scale.ts`, à côté. Puis `pnpm tokens`.
 2. Les composants : `packages/ui-native/src/components`. L'onglet « Composants » de l'app les montre tous.
 3. Le nom, l'icône et l'identifiant : `apps/mobile/app.json`.
