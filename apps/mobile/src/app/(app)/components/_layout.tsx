@@ -1,5 +1,5 @@
 import { TabStack } from '@/components/tab-stack'
 
 export default function ComponentsLayout() {
-  return <TabStack title="Composants" />
+  return <TabStack title="Composants" sheets={['sheet']} />
 }

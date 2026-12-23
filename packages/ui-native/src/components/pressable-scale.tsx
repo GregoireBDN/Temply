@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { AccessibilityInfo, Animated, Pressable } from 'react-native'
+import { useState } from 'react'
+import { Animated, Pressable } from 'react-native'
 import type { PressableProps, StyleProp, ViewStyle } from 'react-native'
+import { useReducedMotion } from '../use-reduced-motion'
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
@@ -8,19 +9,6 @@ const PRESSED_SCALE = 0.97
 /** Follows the finger down at once, comes back a little slower. */
 const DOWN_MS = 90
 const UP_MS = 180
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false)
-  useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled().then(setReduced)
-    const subscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      setReduced,
-    )
-    return () => subscription.remove()
-  }, [])
-  return reduced
-}
 
 export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   style?: StyleProp<ViewStyle>

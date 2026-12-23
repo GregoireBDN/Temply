@@ -1,15 +1,20 @@
 import {
   Button,
+  Card,
+  EmptyState,
   List,
   ListRow,
   Notice,
   Screen,
   Segmented,
+  Skeleton,
+  SkeletonList,
   Switch,
   Text,
   TextField,
   space,
 } from '@temply/ui-native'
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
 
@@ -25,6 +30,7 @@ const work = (result: boolean) =>
 
 /** Every native component, to feel and redesign them. Remove it from your app. */
 export default function ComponentsScreen() {
+  const router = useRouter()
   const [view, setView] = useState<(typeof VIEWS)[number]['value']>('day')
   const [on, setOn] = useState(true)
   return (
@@ -63,6 +69,32 @@ export default function ComponentsScreen() {
           <ListRow label="Une valeur" value="Un texte très long à droite" />
           <ListRow label="Une action" onPress={() => undefined} />
         </List>
+      </View>
+      <View style={{ gap: space.md }}>
+        <Text variant="heading">Surfaces</Text>
+        <Card>
+          <Text variant="label">Une carte</Text>
+          <Text tone="muted">Elle regroupe ce qui va ensemble.</Text>
+        </Card>
+        <Button
+          variant="secondary"
+          onPress={() => router.push('/components/sheet')}
+        >
+          Ouvrir un panneau
+        </Button>
+      </View>
+      <View style={{ gap: space.md }}>
+        <Text variant="heading">Attente</Text>
+        <SkeletonList />
+        <Card>
+          <Skeleton width="60%" height={space.xl} />
+          <Skeleton />
+          <Skeleton width="80%" />
+        </Card>
+        <EmptyState
+          title="Rien pour l’instant"
+          description="Ce que vous ajoutez s’affichera ici."
+        />
       </View>
       <View style={{ gap: space.md }}>
         <Text variant="heading">Champs</Text>
