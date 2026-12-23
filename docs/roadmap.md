@@ -65,6 +65,7 @@ Staging, aperçu par pull request, releases, et envoi sur TestFlight et Google P
 
 - #30 Reprendre la mise en ligne de Capi
 - #31 Construire et envoyer l’app mobile sur les stores
+- #38 Réparer l’image Docker de production de l’API
 
 ## Ce qui reste commun
 
