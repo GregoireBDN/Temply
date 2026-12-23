@@ -33,6 +33,18 @@ Le bouton apparaît sur iPhone et iPad, et marche dans Expo Go sans réglage tan
 
 L'App Store impose la connexion Apple à une app qui propose celle de Google.
 
+## Les notifications
+
+Réglages › Notifications marche tout de suite pour les emails et les heures calmes. La ligne « Sur cet appareil » apparaît une fois l'app reliée à un compte Expo, gratuit, qui transmet les notifications à Apple et à Google :
+
+1. Dans `apps/mobile`, `npx eas-cli init` crée le projet et écrit son `projectId` dans `app.json`.
+2. **Android** : ajoutez la clé Firebase au projet Expo ([guide d'Expo](https://docs.expo.dev/push-notifications/push-notifications-setup/)), puis compilez l'app. Expo Go ne reçoit pas de notifications sur Android.
+3. **iPhone** : il faut un compte Apple Developer payant. Passez `enableRemoteNotifications` à `true` dans `app.json`, puis compilez l'app avec `eas build`, qui crée la clé d'Apple.
+
+L'app ne demande l'autorisation que lorsqu'on active cette ligne. La déconnexion arrête les notifications du téléphone ; une nouvelle connexion les reprend, sans rien redemander.
+
+Une notification ouvre l'écran associé à sa page dans `src/components/push-notifications.tsx`. Le moteur est décrit dans [`notifications.md`](notifications.md).
+
 ## Les vibrations
 
 Elles sont dans les composants de `@temply/ui-native` : un écran n'a rien à faire.

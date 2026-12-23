@@ -10,6 +10,7 @@ import {
 import type { ReactNode } from 'react'
 import { AppState } from 'react-native'
 import * as api from './api'
+import { silencePhone } from './push'
 
 type State =
   | { status: 'loading' | 'signed-out' | 'offline'; user: null }
@@ -76,6 +77,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signInWithIdentity: (body) => enter(api.signInWithIdentity(body)),
       signOut: async () => {
         setState(signedOut)
+        await silencePhone()
         await api.signOut()
       },
     }

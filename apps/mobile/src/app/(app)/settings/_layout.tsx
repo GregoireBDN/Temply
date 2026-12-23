@@ -4,7 +4,11 @@ export default function SettingsLayout() {
   return (
     <TabStack
       title="Réglages"
-      screens={{ name: 'Votre nom', devices: 'Appareils' }}
+      screens={{
+        name: 'Votre nom',
+        devices: 'Appareils',
+        notifications: 'Notifications',
+      }}
     />
   )
 }

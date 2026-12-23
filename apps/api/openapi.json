@@ -1702,6 +1702,41 @@
         ]
       }
     },
+    "/api/notifications/device/phone": {
+      "put": {
+        "operationId": "NotificationController_savePhone",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
     "/api/notifications/device": {
       "delete": {
         "operationId": "NotificationController_removeDevice",
@@ -2411,6 +2446,18 @@
           "endpoint",
           "p256dh",
           "auth"
+        ]
+      },
+      "PhoneDeviceDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "What `getExpoPushTokenAsync()` gives in the app."
+          }
+        },
+        "required": [
+          "token"
         ]
       },
       "TestPushDto": {
