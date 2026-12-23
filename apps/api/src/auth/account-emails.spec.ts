@@ -254,6 +254,23 @@ describe('Links and codes sent by email', () => {
     await expect(reset(lastEmail('sendPasswordReset').code)).rejects.toThrow()
   })
 
+  it('still opens the account, and tells nothing, when emails are down', async () => {
+    const down = new Error('SMTP unreachable')
+    email.sendEmailVerification.mockRejectedValueOnce(down)
+    email.sendPasswordReset.mockRejectedValueOnce(down)
+    const signUp = await post('native/register', {
+      email: `down-${user.email}`,
+      name: 'Down',
+      password: PASSWORD,
+    })
+    expect(signUp.statusCode).toBe(201)
+    const forgot = await post('forgot-password', { email: user.email })
+    expect(forgot.statusCode).toBe(200)
+    await db
+      .delete(usersTable)
+      .where(eq(usersTable.email, `down-${user.email}`))
+  })
+
   it('refuses an expired code', async () => {
     await service.forgotPassword({ email: user.email })
     await db

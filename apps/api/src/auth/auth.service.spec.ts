@@ -8,7 +8,7 @@ const mockDb = {
   update: vi.fn(),
 }
 
-const mockEmails = { sendVerification: vi.fn() }
+const mockEmails = { welcome: vi.fn() }
 
 const TOKENS = { accessToken: 'access', refreshToken: 'refresh' }
 const mockSessions = { start: vi.fn(() => Promise.resolve(TOKENS)) }
