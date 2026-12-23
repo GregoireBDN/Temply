@@ -9,6 +9,10 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Read-only token: CI only checks out and runs the build.
+permissions:
+  contents: read
+
 env:
   # Local Turborepo cache directory (restored/saved via actions/cache below).
   TURBO_CACHE_DIR: .turbo
@@ -18,13 +22,14 @@ jobs:
   ci:
     name: lint · types · test · build
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     # Postgres for integration/DB-backed tests. Uses the same credentials and
     # database name as docker-compose.yml / apps/api/.env.example so specs and
     # migrations run against a familiar connection string.
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:17-alpine
         env:
           POSTGRES_USER: user
           POSTGRES_PASSWORD: password
@@ -42,13 +47,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
@@ -58,7 +65,7 @@ jobs:
 
       # Restore the Turbo cache so unchanged tasks are replayed instead of rerun.
       - name: Restore Turbo cache
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .turbo
           key: turbo-${{ runner.os }}-${{ github.sha }}

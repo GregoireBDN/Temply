@@ -16,4 +16,6 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=builder /app/apps/web/.output .
 EXPOSE 3000
+# Unprivileged user shipped with the node image.
+USER node
 CMD ["node", "server/index.mjs"]
