@@ -2,21 +2,22 @@
   "version": 2,
   "measuredOn": "2026-12-23",
   "commit": "6d20657",
-  "sources": { "files": 202, "lines": 17825 },
+  "sources": { "files": 215, "lines": 18369 },
   "api": {
-    "domains": 8,
+    "domains": 9,
     "mutualPairs": ["auth ↔ user"],
-    "kernelPairs": ["auth ↔ database", "database ↔ user"],
+    "kernelPairs": [],
     "tablePairs": [],
     "fan": {
       "analytics": { "in": 2, "out": 1 },
       "auth": { "in": 2, "out": 5 },
       "common": { "in": 1, "out": 1 },
       "config": { "in": 4, "out": 1 },
-      "database": { "in": 3, "out": 3 },
+      "database": { "in": 4, "out": 1 },
       "email": { "in": 2, "out": 1 },
       "health": { "in": 0, "out": 2 },
-      "user": { "in": 2, "out": 2 }
+      "note": { "in": 0, "out": 2 },
+      "user": { "in": 1, "out": 2 }
     },
     "fileCycles": [],
     "facadeBypasses": [
@@ -67,7 +68,7 @@
   "duplication": {
     "clones": 6,
     "duplicatedLines": 61,
-    "percentage": 0.34,
+    "percentage": 0.33,
     "list": [
       "apps/web/src/components/auth/RegisterForm.tsx:117-131 = apps/web/src/routes/reset-password.tsx:158-172 (15)",
       "apps/web/src/components/auth/LoginForm.tsx:74-83 = apps/web/src/components/auth/RegisterForm.tsx:76-85 (10)",
@@ -92,10 +93,9 @@
     "types": { "count": 0, "list": [] },
     "enumMembers": { "count": 0, "list": [] },
     "dependencies": {
-      "count": 7,
+      "count": 6,
       "list": [
         "apps/api/package.json: @temply/shared",
-        "apps/ui-docs/package.json: lucide-react",
         "apps/ui-docs/package.json: sonner",
         "apps/web/package.json: @tanstack/router-plugin",
         "apps/web/package.json: @temply/shared",
@@ -141,5 +141,5 @@
     }
   },
   "updatedOn": "2026-12-23",
-  "updatedAt": "0174386"
+  "updatedAt": "575bd3e"
 }

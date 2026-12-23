@@ -55,7 +55,7 @@ cd apps/api && pnpm vitest run src/auth/auth.service.spec.ts
 
 **Skills** in `.claude/skills/`: `design` before any visual change, `redesign` to change the look of the whole app ([`docs/redesign.md`](docs/redesign.md)), `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
 
-**A new app** comes from `pnpm create-app`: every file that names Temply is renamed, and `scripts/create-app/rules.test.mjs` fails when a trace would be left.
+**A new app** comes from `pnpm create-app`: every file that names Temply is renamed, and `scripts/create-app/rules.test.mjs` fails when a trace would be left. An app follows the template with `pnpm template:update` (`scripts/create-app/files/`), which runs `rules.mjs` of both versions: keep it one self-contained file.
 
 **Supply chain**: `pnpm-workspace.yaml` refuses a version younger than 7 days or published with weaker trust; never lower these settings, add an exact `name@version` exception with its reason. `node scripts/audit-prod.mjs` refuses a known high or critical vulnerability.
 
@@ -77,9 +77,16 @@ Run it after changing API DTOs or controllers. Annotate every endpoint with `@ne
 
 ## API Architecture (NestJS)
 
-Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller.ts`, `*.service.ts`, and `*.schema.ts`. Current modules: `Auth`, `User`, `Email`, `Database`, `Analytics`, `Health`.
+Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller.ts`, `*.service.ts`, and `*.schema.ts`. Current modules: `Auth`, `User`, `Email`, `Database`, `Analytics`, `Health`, and `Note`, the example of a private resource.
 
 **Database**: `DatabaseService` exposes `db` (a Drizzle `PostgresJsDatabase`). All tables extend `coreColumns` from `apps/api/src/database/schema/core.schema.ts` which adds `id` (UUID PK), `createdAt`, `updatedAt`. Import schemas via `apps/api/src/database/schema/index.ts`.
+
+**Row owners**: PostgreSQL itself keeps each user to their own rows, even when a service forgets to filter.
+
+- A private table has `userId: ownerColumn()` and `ownerPolicy('<table>')` (`database/schema/owner.ts`); copy `apps/api/src/note/`, spec included, then delete it once the app has its own. `owner.spec.ts` fails on a table without an owner that is not in its `WITHOUT_OWNER` list, and on a link between private tables that leaves out `user_id`.
+- Each signed-in request runs in one transaction that belongs to its user (`OwnerScopeInterceptor`): services just use `DatabaseService.db`, without a `user_id` filter, and someone else's row is a 404. A route that fails undoes all its writes, and a query that may fail and be ignored needs its own `db.transaction(...)`.
+- `@WithoutOwnerScope()` is for the account routes under `/api/auth`, which must keep some writes when they refuse (wrong codes). Outside a request, a job calls `DatabaseService.asOwner(userId, ...)`; without it, no private row is visible.
+- The API's connections run as the role `temply_app`, created by the migration `0008`, with the same `DATABASE_URL`; migrations keep that account, which must be able to create a role. In production the API refuses to start when the protection does not hold (`database/row-security.ts`). A connection pooler that refuses the `role` startup parameter cannot be used.
 
 **Auth**: Cookie-based JWT (`httpOnly`, `sameSite: lax`). The `token` cookie holds a 15-minute JWT, renewed by a rotating 30-day `refresh_token` cookie. Use `@UseGuards(JwtGuard)` on protected routes — `JwtGuard` verifies the cookie, or the mobile app's `Authorization: Bearer`, and attaches `{ sub: userId }` to `request.user`; read it via the `@CurrentUser()` decorator (`apps/api/src/auth/decorators/`). Each sign-in is one session (`SessionsService`): the user lists and ends them on `/api/auth/sessions`, a refresh token presented twice ends its session, except within a minute when the answer was lost. Three auth paths coexist:
 
@@ -107,6 +114,8 @@ File-based routing via TanStack Router — routes live in `apps/web/src/routes/`
 **UI components**: live in the shared `@temply/ui` package (`packages/ui/src/components/`), Radix UI primitives styled with Tailwind CSS v4. Import them from `@temply/ui`. Use the `cn()` helper (`@temply/ui/lib/utils`, clsx + tailwind-merge) for class merging. App-specific composite components stay under `apps/web/src/components/`.
 
 **States**: `defaultPendingComponent` (`PagePending`) and `defaultErrorComponent` (`RouteError`) cover every route; a card that loads or fails by itself uses `SkeletonList` and `ErrorState`.
+
+**Installed app** (`src/lib/pwa/`): `/manifest.json` and `/sw.js` are server routes, coloured from `@temply/tokens`. The service worker opens no cache: it only answers a failed page load with the offline page it carries. Pages answer `no-store`. Never make it store a page or an API answer. `pnpm --filter @temply/web icons` redraws the icons and the iPhone launch screens from `public/logo.svg` and the palette. On a phone, the navigation is `AppTabBar` (`src/components/app-nav/`).
 
 **Auth state**: client auth context in `apps/web/src/lib/auth-context.tsx`; theme via `apps/web/src/lib/use-theme.ts`.
 

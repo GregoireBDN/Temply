@@ -22,6 +22,7 @@ import { SessionDto } from '#/auth/dto/session.dto'
 import { JwtGuard } from '#/auth/guards/jwt.guard'
 import type { SessionUser } from '#/auth/guards/jwt.guard'
 import { SessionsService } from '#/auth/sessions.service'
+import { WithoutOwnerScope } from '#/database/owner-scope.interceptor'
 
 /**
  * The devices signed in to the account. A device signed out here loses its
@@ -31,6 +32,7 @@ import { SessionsService } from '#/auth/sessions.service'
 @ApiCookieAuth('token')
 @ApiUnauthorizedResponse()
 @UseGuards(JwtGuard)
+@WithoutOwnerScope()
 @Controller('auth/sessions')
 export class SessionsController {
   constructor(private readonly sessions: SessionsService) {}

@@ -83,7 +83,7 @@ function VerifyEmailCard() {
         <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
           <MailCheckIcon className="size-5" />
         </div>
-        <CardTitle className="flex-1 text-base">
+        <CardTitle className="basis-36 grow text-base break-normal">
           Confirmez votre email
         </CardTitle>
         <Button asChild size="sm">

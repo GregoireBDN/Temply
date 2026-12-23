@@ -58,6 +58,7 @@ it('gives the database a name PostgreSQL takes without quotes', () => {
     ['@localhost:5432/temply', '@localhost:5432/mon_app'],
     ['${POSTGRES_DB:-temply}', '${POSTGRES_DB:-mon_app}'],
     ['pg_isready -U user -d temply"', 'pg_isready -U user -d mon_app"'],
+    ['GRANT temply_app TO', 'GRANT mon_app_app TO'],
     ['@temply/api', '@mon-app/api'],
   ])
     assert.equal(rename(before, app), after)

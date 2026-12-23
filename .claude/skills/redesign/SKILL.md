@@ -30,7 +30,7 @@ Montrer les captures, avec pour chacune un nom court, l'idée en une phrase, et 
 2. **`DESIGN.md`** : réécrire « L'allure » et ce qui a changé dans « Les textes ». La suite s'appuie dessus.
 3. **Composants**, seulement ce que la direction demande, dans cet ordre : bouton, champ, carte, liste, badge, panneau. Chaque changement vaut pour toutes les tailles et variantes, et se fait dans `packages/ui` **et** dans `packages/ui-native`. Garder les noms, les props, les vibrations et les états d'erreur, d'attente et désactivé.
 4. **Accueil** : `apps/web/src/components/LandingPage.tsx`, et le premier onglet du mobile.
-5. **Images** : `apps/web/public/logo.svg`, `manifest.json`, les icônes de `apps/mobile/assets`. Proposer un logo, ne pas l'imposer.
+5. **Images** : `apps/web/public/logo.svg` puis `pnpm --filter @temply/web icons`, les icônes de `apps/mobile/assets`. Proposer un logo, ne pas l'imposer.
 
 ## 4. Vérifier
 
