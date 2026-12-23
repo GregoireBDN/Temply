@@ -2,16 +2,24 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { Toaster } from '@temply/ui'
+import { AppTabBar } from '../components/app-nav'
 import Header from '../components/Header'
 import NotFound from '../components/NotFound'
+import { ServiceWorker } from '../components/ServiceWorker'
 import { AnalyticsProvider } from '../lib/analytics'
 import { AuthProvider } from '../lib/auth-context'
+import { pwaLinks, pwaMeta } from '../lib/pwa/head'
 
 import appCss from '../globals.css?url'
+
+/** Toasts rise above the tab bar. */
+const TOAST_CLEARANCE = 'calc(72px + env(safe-area-inset-bottom))'
 
 const THEME_INIT_SCRIPT = `(function(){try{var stored=window.localStorage.getItem('theme');var mode=(stored==='light'||stored==='dark'||stored==='auto')?stored:'auto';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var resolved=mode==='auto'?(prefersDark?'dark':'light'):mode;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);if(mode==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',mode)}root.style.colorScheme=resolved;}catch(e){}})();`
 
 export const Route = createRootRoute({
+  // Pages carry the user's data: neither the browser nor a proxy keeps them.
+  headers: () => ({ 'cache-control': 'private, no-store' }),
   head: () => ({
     meta: [
       {
@@ -19,11 +27,12 @@ export const Route = createRootRoute({
       },
       {
         name: 'viewport',
-        content: 'width=device-width, initial-scale=1',
+        content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
       {
         title: 'Temply',
       },
+      ...pwaMeta,
     ],
     links: [
       {
@@ -35,6 +44,7 @@ export const Route = createRootRoute({
         rel: 'stylesheet',
         href: appCss,
       },
+      ...pwaLinks,
     ],
   }),
   shellComponent: RootDocument,
@@ -43,7 +53,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="fr" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
@@ -53,7 +63,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <AuthProvider>
             <Header />
             {children}
-            <Toaster />
+            <AppTabBar />
+            <Toaster mobileOffset={{ bottom: TOAST_CLEARANCE }} />
+            <ServiceWorker />
             <TanStackDevtools
               config={{
                 position: 'bottom-right',

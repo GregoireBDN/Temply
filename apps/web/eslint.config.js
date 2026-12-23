@@ -24,6 +24,8 @@ export default [
       '.nitro/**',
       'dist/**',
       'src/routeTree.gen.ts',
+      // Not in the TypeScript project: its tests run it as a browser does.
+      'src/lib/pwa/worker.js',
     ],
   },
 ]

@@ -1,35 +1,24 @@
 import { useAuth } from '#/lib/auth-context'
 import { ROUTES } from '#/lib/routes'
-import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import { Button, ConfirmDialog } from '@temply/ui'
+import { Link, useLocation } from '@tanstack/react-router'
+import { Button } from '@temply/ui'
 import { LogOutIcon, SettingsIcon } from 'lucide-react'
-import { useState } from 'react'
+import { LogoutButton } from './app-nav'
 
 export default function Header() {
   const { pathname } = useLocation()
-  const { user, loading, logout } = useAuth()
-  const navigate = useNavigate()
-  const [logoutOpen, setLogoutOpen] = useState(false)
-  const [loggingOut, setLoggingOut] = useState(false)
+  const { user, loading } = useAuth()
 
   const isLanding = pathname === ROUTES.home && !user
 
-  async function handleLogout() {
-    setLoggingOut(true)
-    try {
-      await logout()
-      await navigate({ to: ROUTES.auth })
-    } finally {
-      setLoggingOut(false)
-      setLogoutOpen(false)
-    }
-  }
-
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--header-bg)] px-4 backdrop-blur-lg">
+    <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--header-bg)] px-4 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
       <nav className="page-wrap flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:py-4">
         <h2 className="m-0 flex-shrink-0 text-base font-semibold tracking-tight">
-          <Link to={ROUTES.home} className="inline-flex items-center no-underline">
+          <Link
+            to={ROUTES.home}
+            className="inline-flex items-center no-underline"
+          >
             <img src="/logo.svg" alt="Temply" className="h-8 w-auto" />
           </Link>
         </h2>
@@ -41,7 +30,8 @@ export default function Header() {
             </Button>
           )}
           {user && (
-            <>
+            // On a phone: the tab bar, and the end of the settings.
+            <div className="hidden items-center gap-2 md:flex">
               <Button
                 asChild
                 variant="secondary"
@@ -56,7 +46,7 @@ export default function Header() {
                   <SettingsIcon />
                 </Link>
               </Button>
-              <Button
+              <LogoutButton
                 variant="secondary"
                 ghost
                 size="xl"
@@ -65,20 +55,8 @@ export default function Header() {
                 iconStart={<LogOutIcon />}
                 aria-label="Se déconnecter"
                 title="Se déconnecter"
-                onClick={() => setLogoutOpen(true)}
               />
-              <ConfirmDialog
-                open={logoutOpen}
-                onOpenChange={setLogoutOpen}
-                onConfirm={handleLogout}
-                title="Se déconnecter ?"
-                description="Êtes-vous sûr de vouloir vous déconnecter ?"
-                confirmLabel="Se déconnecter"
-                cancelLabel="Annuler"
-                variant="danger"
-                loading={loggingOut}
-              />
-            </>
+            </div>
           )}
         </div>
       </nav>

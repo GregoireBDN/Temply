@@ -378,6 +378,9 @@ importers:
       '@temply/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@temply/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
       '@temply/ui':
         specifier: workspace:*
         version: link:../../packages/ui
