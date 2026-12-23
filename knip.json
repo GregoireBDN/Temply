@@ -7,8 +7,14 @@
         "scripts/arch/*.test.mjs",
         ".claude/hooks/*.mjs"
       ],
-      "ignoreDependencies": ["dependency-cruiser", "jscpd", "lint-staged"],
-      "ignoreBinaries": ["eslint"]
+      "ignoreDependencies": [
+        "dependency-cruiser",
+        "jscpd",
+        "lint-staged"
+      ],
+      "ignoreBinaries": [
+        "eslint"
+      ]
     },
     "apps/api": {
       "entry": [
@@ -17,7 +23,28 @@
         "src/database/schema/index.ts"
       ],
       "drizzle": false,
-      "ignoreDependencies": ["pino-pretty"]
+      "ignoreDependencies": [
+        "pino-pretty"
+      ]
+    },
+    "apps/mobile": {
+      "entry": [
+        "src/app/**/*.tsx",
+        "src/testing/setup.ts"
+      ],
+      "ignoreDependencies": [
+        "expo-font",
+        "expo-system-ui",
+        "expo-linking",
+        "expo-symbols",
+        "react-native-screens"
+      ]
+    },
+    "packages/tokens": {
+      "entry": [
+        "src/index.ts",
+        "src/write-css.ts"
+      ]
     }
   }
 }

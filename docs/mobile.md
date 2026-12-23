@@ -1,0 +1,44 @@
+# App mobile
+
+L'app iOS et Android est dans `apps/mobile`, faite avec Expo. Elle utilise la même API que le web.
+
+## L'essayer sur ton iPhone
+
+Il faut l'ordinateur et l'iPhone sur le même Wi-Fi. Aucun compte Apple Developer n'est nécessaire.
+
+1. Installe **Expo Go** depuis l'App Store.
+2. Sur l'ordinateur, une seule fois : `pnpm install`, `docker compose up -d`, copie `apps/api/.env.example` en `apps/api/.env`, puis `pnpm --filter @temply/api db:migrate`.
+3. Lance l'API : `pnpm --filter @temply/api dev`.
+4. Dans un autre terminal : `pnpm mobile`.
+5. Ouvre l'appareil photo de l'iPhone et vise le QR code.
+
+L'app trouve l'API toute seule : elle appelle l'ordinateur qui la sert, sur le port 4000. Les emails de vérification arrivent dans Mailpit, sur <http://localhost:8025>.
+
+### Si ça bloque
+
+- **« Pas de connexion »** : le pare-feu de l'ordinateur bloque le port 4000, ou l'iPhone n'est pas sur le même réseau (attention aux Wi-Fi invités). Ouvre `http://<adresse de l'ordinateur>:4000/api/health` dans Safari pour vérifier.
+- **Le QR code n'ouvre rien** : accepte l'accès au réseau local demandé par Expo Go (Réglages › Expo Go › Réseau local).
+- **« SDK incompatible »** : Expo Go ne suit que la dernière version d'Expo. Mets l'app à jour, ou passe par une version de développement.
+
+## Sans Expo Go
+
+`pnpm --filter @temply/mobile ios` compile l'app avec Xcode sur un Mac et l'installe sur le simulateur, ou sur l'iPhone avec `--device`. Un compte Apple gratuit suffit, mais l'app expire au bout de 7 jours. Il faudra cette voie dès qu'une librairie avec son propre code natif sera ajoutée.
+
+## Les vibrations
+
+Elles sont dans les composants de `@temply/ui-native` : un écran n'a rien à faire.
+
+| Geste                              | Vibration        |
+| ---------------------------------- | ---------------- |
+| Appuyer sur un bouton ou une ligne | légère           |
+| Changer d'onglet ou de choix       | sélection        |
+| Action réussie ou échouée          | succès ou erreur |
+| Bouton destructif                  | avertissement    |
+
+Le simulateur ne vibre pas, il faut un vrai téléphone. iOS les coupe aussi en mode économie d'énergie. Le réglage « Vibrations » de l'app les éteint, sauf celle de l'interrupteur iOS, qui vient du système.
+
+## Changer le style
+
+1. Les couleurs et les arrondis : `packages/tokens/src/palette.ts`, puis `pnpm tokens`.
+2. Les composants : `packages/ui-native/src/components`. L'onglet « Composants » de l'app les montre tous.
+3. Le nom, l'icône et l'identifiant : `apps/mobile/app.json`.

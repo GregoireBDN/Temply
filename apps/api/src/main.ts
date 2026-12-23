@@ -6,11 +6,12 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify'
 import fastifyHelmet from '@fastify/helmet'
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
+import { SwaggerModule } from '@nestjs/swagger'
 import { Logger } from 'nestjs-pino'
 import { AppModule } from './app.module'
 import { configureApp } from './config/configure-app'
 import { env } from './config/env'
+import { openApiDocument } from './config/openapi'
 import { genReqId, REQUEST_ID_HEADER } from './config/logger'
 
 async function bootstrap() {
@@ -96,20 +97,13 @@ async function bootstrap() {
 
   // The API's map stays out of production.
   if (!env.isProduction) {
-    const swaggerConfig = new DocumentBuilder()
-      .setTitle('Temply API')
-      .setVersion('1.0')
-      .addCookieAuth('token')
-      .addBearerAuth()
-      .build()
-    const document = SwaggerModule.createDocument(app, swaggerConfig)
-    SwaggerModule.setup('api/docs', app, document, {
+    SwaggerModule.setup('api/docs', app, openApiDocument(app), {
       jsonDocumentUrl: 'api/docs-json',
     })
   }
 
   const port = env.PORT
-  await app.listen(port)
+  await app.listen(port, env.HOST)
 
   const logger = app.get(Logger)
   logger.log(`API running on http://localhost:${port}/api`)

@@ -2,7 +2,7 @@
   "version": 2,
   "measuredOn": "2026-12-23",
   "commit": "6d20657",
-  "sources": { "files": 108, "lines": 12950 },
+  "sources": { "files": 149, "lines": 14932 },
   "api": {
     "domains": 8,
     "mutualPairs": ["auth ↔ user"],
@@ -57,10 +57,7 @@
     }
   },
   "functions": {
-    "long": {
-      "count": 1,
-      "items": { "apps/api/src/main.ts bootstrap": [102] }
-    },
+    "long": { "count": 1, "items": { "apps/api/src/main.ts bootstrap": [96] } },
     "manyParams": {
       "count": 4,
       "items": {
@@ -95,10 +92,9 @@
       "list": ["apps/web/src/hooks/use-mobile.ts", "apps/web/src/lib/utils.ts"]
     },
     "exports": {
-      "count": 3,
+      "count": 2,
       "list": [
         "apps/api/src/config/same-origin.ts: CROSS_ORIGIN_MESSAGE",
-        "apps/web/src/lib/api-client.ts: client",
         "apps/web/src/lib/api-errors.ts: rateLimitRemaining"
       ]
     },
@@ -152,5 +148,7 @@
       "packages/ui/src/components/progress.tsx": 1,
       "packages/ui/src/components/slider.tsx": 1
     }
-  }
+  },
+  "updatedOn": "2026-12-23",
+  "updatedAt": "0980049"
 }

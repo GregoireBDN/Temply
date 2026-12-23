@@ -1,0 +1,79 @@
+import type { UserDto } from '@temply/api-client'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
+import type { ReactNode } from 'react'
+import * as api from './api'
+
+type State =
+  | { status: 'loading' | 'signed-out' | 'offline'; user: null }
+  | { status: 'signed-in'; user: UserDto }
+
+type Session = State & {
+  signIn: (...args: Parameters<typeof api.signIn>) => Promise<api.SignInResult>
+  signUp: (...args: Parameters<typeof api.signUp>) => Promise<api.SignInResult>
+  signOut: () => Promise<void>
+  /** Reads the user again, e.g. after a change or once back online. */
+  reload: () => Promise<void>
+}
+
+const signedOut: State = { status: 'signed-out', user: null }
+
+const SessionContext = createContext<Session | null>(null)
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<State>({ status: 'loading', user: null })
+
+  const show = useCallback((user: Awaited<ReturnType<typeof api.loadUser>>) => {
+    if (user === null) setState(signedOut)
+    // Without network, whoever is already in stays in.
+    else if (user === 'offline')
+      setState((now) =>
+        now.status === 'signed-in' ? now : { status: 'offline', user: null },
+      )
+    else setState({ status: 'signed-in', user })
+  }, [])
+
+  const reload = useCallback(async () => show(await api.loadUser()), [show])
+
+  useEffect(() => {
+    api.setSessionEndHandler(() => setState(signedOut))
+    void api.loadUser().then(show)
+  }, [show])
+
+  const session = useMemo<Session>(() => {
+    const enter = async (attempt: Promise<api.SignInResult>) => {
+      const result = await attempt
+      if (result.ok) await reload()
+      return result
+    }
+    return {
+      ...state,
+      reload,
+      signIn: (body) => enter(api.signIn(body)),
+      signUp: (body) => enter(api.signUp(body)),
+      signOut: async () => {
+        setState(signedOut)
+        await api.signOut()
+      },
+    }
+  }, [state, reload])
+
+  return <SessionContext value={session}>{children}</SessionContext>
+}
+
+export function useSession(): Session {
+  const session = useContext(SessionContext)
+  if (!session) throw new Error('useSession needs a SessionProvider')
+  return session
+}
+
+/** The user of a screen shown only when signed in. */
+export function useUser(): UserDto | null {
+  return useSession().user
+}
