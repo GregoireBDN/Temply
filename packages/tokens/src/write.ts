@@ -21,7 +21,7 @@ if (existsSync(new URL(mobile, root))) targets.push([mobile, withSplashColor])
 
 for (const [name, update] of targets) {
   const path = fileURLToPath(new URL(name, root))
-  const current = readFileSync(path, 'utf8')
+  const current = existsSync(path) ? readFileSync(path, 'utf8') : ''
   const expected = update(current)
   if (current === expected) continue
   if (process.argv.includes('--check')) {
