@@ -14,6 +14,8 @@ const config = defineConfig({
     alias: [
       { find: /^@\//, replacement: path.resolve(import.meta.dirname, 'src') + '/' },
       { find: /^#\//, replacement: path.resolve(import.meta.dirname, 'src') + '/' },
+      // Its Node entry loses its exports once bundled: every page answered 500.
+      { find: /^tslib$/, replacement: 'tslib/tslib.es6.mjs' },
     ],
   },
   // Bundle PostHog into the SSR build rather than externalising it, so the
