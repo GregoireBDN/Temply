@@ -20,6 +20,7 @@ async function generateSpec() {
     .setTitle('Temply API')
     .setVersion('1.0')
     .addCookieAuth('token')
+    .addBearerAuth()
     .build()
 
   const document = SwaggerModule.createDocument(app, config)
