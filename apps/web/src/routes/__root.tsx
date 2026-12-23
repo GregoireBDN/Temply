@@ -29,7 +29,7 @@ export const Route = createRootRoute({
       {
         rel: 'icon',
         type: 'image/svg+xml',
-        href: '/temply-logo.svg',
+        href: '/logo.svg',
       },
       {
         rel: 'stylesheet',

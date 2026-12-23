@@ -1,0 +1,181 @@
+// What turns the template into a new app. Pure: takes the files' content,
+// gives the new content; `scripts/create-app.mjs` reads and writes them.
+import { posix } from 'node:path'
+
+/** The one place that still names the template, so an app can follow it. */
+export const ORIGIN_FILE = '.template.json'
+export const TEMPLATE = 'https://github.com/GregoireBDN/Temply'
+
+const NAME_MAX = 30 // App Store Connect's limit
+const NAME = /^\p{L}[\p{L}\p{N} ’-]*$/u
+const APP_ID = /^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$/
+const PLATFORMS = ['web', 'web+mobile']
+
+/** « Mes Dépenses » → `mes-depenses`. */
+export function slugify(name) {
+  return name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+/**
+ * The names of the new app, or an error to show the person.
+ * @param {{ name: string, appId?: string, platforms?: string }} answers
+ */
+export function describeApp({ name, appId, platforms = 'web+mobile' }) {
+  const label = name.trim().replaceAll("'", '’')
+  const slug = slugify(label)
+  if (!NAME.test(label) || label.length > NAME_MAX || !/^[a-z]/.test(slug))
+    throw new Error(
+      `Nom refusé : ${NAME_MAX} caractères au plus, lettres, chiffres, espaces et tirets, en commençant par une lettre.`,
+    )
+  if (slug.includes('temply'))
+    throw new Error('Nom refusé : choisissez un autre nom que le template.')
+  const id = appId?.trim() || `com.example.${slug.replaceAll('-', '')}`
+  if (!APP_ID.test(id))
+    throw new Error(
+      'Identifiant refusé : minuscules et chiffres séparés par des points, comme com.monnom.monapp.',
+    )
+  if (!PLATFORMS.includes(platforms))
+    throw new Error(`Plateformes : ${PLATFORMS.join(' ou ')}.`)
+  return {
+    name: label,
+    slug,
+    database: slug.replaceAll('-', '_'),
+    appId: id,
+    mobile: platforms.includes('mobile'),
+  }
+}
+
+/** Replaces every name of the template by the app's. */
+export function rename(text, app) {
+  return text
+    .replaceAll('com.example.temply', app.appId)
+    .replaceAll('noreply@temply.app', 'noreply@example.com')
+    .replace(
+      /(5432\/|POSTGRES_DB(?:: |:-)|-d |password\/|`)temply(?![a-z-])/g,
+      `$1${app.database}`,
+    )
+    .replaceAll('Temply', app.name)
+    .replaceAll('temply', app.slug)
+}
+
+/** Only the template needs these. */
+const TEMPLATE_ONLY = [
+  /^scripts\/create-app(\.mjs$|\/)/,
+  /^docs\/(create-app|roadmap)\.md$/,
+  /^\.github\/workflows\/create-app\.yml$/,
+]
+const MOBILE_ONLY = [
+  /^apps\/mobile\//,
+  /^packages\/ui-native\//,
+  /^packages\/config-typescript\/react-native\.json$/,
+  /^docs\/mobile\.md$/,
+]
+
+/** Written over the template's: the template's own talk about the template. */
+const REPLACED = {
+  'README.md': 'scripts/create-app/files/README.md',
+  'apps/web/src/components/LandingPage.tsx':
+    'scripts/create-app/files/LandingPage.tsx',
+}
+
+const json = (change) => (text) => {
+  const value = JSON.parse(text)
+  change(value)
+  return `${JSON.stringify(value, null, 2)}\n`
+}
+
+const withoutLines = (pattern) => (text) =>
+  text
+    .split('\n')
+    .filter((line) => !pattern.test(line))
+    .join('\n')
+
+/** Removes a `## ` section of a Markdown text. */
+const withoutSection = (title) => (text) => {
+  const start = text.indexOf(`\n## ${title}`)
+  if (start === -1) throw new Error(`Section introuvable : ${title}`)
+  const next = text.indexOf('\n## ', start + 1)
+  return text.slice(0, start) + (next === -1 ? '\n' : text.slice(next))
+}
+
+/** Edits of every app, then those of an app without mobile. */
+const EDITS = {
+  'package.json': json((pkg) => {
+    delete pkg.scripts['create-app']
+    pkg.scripts.test = 'turbo test'
+  }),
+  'knip.json': json(({ workspaces }) => {
+    const root = workspaces['.']
+    root.entry = root.entry.filter((entry) => !entry.includes('create-app'))
+  }),
+  'CLAUDE.md': withoutLines(/create-app/),
+}
+const WEB_ONLY_EDITS = {
+  'package.json': json((pkg) => {
+    delete pkg.scripts.mobile
+    delete pkg.pnpm.overrides.plist
+  }),
+  'packages/config-typescript/package.json': json((pkg) => {
+    delete pkg.exports['./react-native']
+  }),
+  'knip.json': json((knip) => {
+    delete knip.workspaces['apps/mobile']
+  }),
+  'CLAUDE.md': (text) =>
+    withoutLines(/^- `(apps\/mobile|packages\/ui-native)`|^pnpm mobile/)(
+      withoutSection('Mobile Architecture (Expo)')(text),
+    )
+      .replace(', `react-native.json`', '')
+      .replace(/, the mobile app with the token of its keychain \(.*?\)/, ''),
+}
+
+/** Keeps or drops what stands between `<!-- mobile -->` and `<!-- /mobile -->`. */
+const mobileBlocks = (keep) => (text) =>
+  text.replace(
+    /<!-- mobile -->\n([\s\S]*?)<!-- \/mobile -->\n/g,
+    keep ? '$1' : '',
+  )
+
+/**
+ * The files of the new app.
+ * @param {Map<string, Buffer>} files the template's, by path
+ * @returns {Map<string, Buffer>}
+ */
+export function buildApp(files, app, commit) {
+  const dropped = app.mobile
+    ? TEMPLATE_ONLY
+    : [...TEMPLATE_ONLY, ...MOBILE_ONLY]
+  const edits = app.mobile ? [EDITS] : [EDITS, WEB_ONLY_EDITS]
+  const result = new Map()
+  for (const [path, original] of files) {
+    if (dropped.some((pattern) => pattern.test(path))) continue
+    const content = files.get(REPLACED[path]) ?? original
+    if (content.includes(0)) {
+      result.set(path, content) // an image
+      continue
+    }
+    let text = content.toString('utf8')
+    if (REPLACED[path]) text = mobileBlocks(app.mobile)(text)
+    for (const edit of edits) text = edit[path]?.(text) ?? text
+    result.set(rename(path, app), Buffer.from(rename(text, app)))
+  }
+  const origin = { template: TEMPLATE, commit }
+  result.set(ORIGIN_FILE, Buffer.from(`${JSON.stringify(origin, null, 2)}\n`))
+  return result
+}
+
+/** `apps/api/.env` of the new app: the example, with a secret of its own. */
+export function developmentEnv(example, secret) {
+  return example.replace(/^JWT_SECRET=.*$/m, `JWT_SECRET=${secret}`)
+}
+
+/** Whether a folder is the template's own or inside it. */
+export function isInside(folder, parent) {
+  const path = posix.relative(parent, folder)
+  return path === '' || !path.startsWith('..')
+}

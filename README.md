@@ -1,8 +1,10 @@
 # Temply
 
-Template full-stack TypeScript prêt à l'emploi : monorepo **pnpm + Turborepo** avec une API NestJS, un front React 19 (TanStack Start, SSR), une librairie de composants et un pipeline de client API typé de bout en bout.
+Template full-stack TypeScript prêt à l'emploi : monorepo **pnpm + Turborepo** avec une API NestJS, un front React 19 (TanStack Start, SSR), une app iOS et Android (Expo), une librairie de composants et un pipeline de client API typé de bout en bout.
 
 L'auth, l'envoi d'emails, l'analytics/error-tracking, la CI et le build Docker de prod sont déjà branchés — l'objectif est de démarrer une nouvelle app sans repartir de zéro.
+
+**Créer une app** : `pnpm create-app` ([guide](docs/create-app.md)).
 
 ## Sommaire
 
@@ -22,6 +24,8 @@ L'auth, l'envoi d'emails, l'analytics/error-tracking, la CI et le build Docker d
 - **Emails transactionnels** — templates React Email rendus en HTML, envoyés via nodemailer/SMTP. En dev, tout arrive dans Mailpit.
 - **Analytics & error tracking** — wrapper PostHog côté API (product events + exceptions 5xx) et côté web (autocapture, pageviews). No-op tant que les clés ne sont pas renseignées.
 - **Client API typé** — la spec OpenAPI est générée depuis l'API et le client fetch web est généré à partir de cette spec (voir [Client API typé](#client-api-typé)).
+- **App mobile** — Expo, avec la même API, les mêmes comptes et des vibrations ([guide](docs/mobile.md)).
+- **Design partagé** — une palette pour le web et le mobile (`packages/tokens`), décrite dans [`DESIGN.md`](DESIGN.md).
 - **Librairie UI** — `@temply/ui` (Radix + Tailwind v4), documentée dans Storybook.
 - **CI** — GitHub Actions (`.github/workflows/ci.yml`) : lint, types, tests, build.
 - **Docker** — `docker-compose.yml` (dev : Postgres + Mailpit) et `docker-compose.prod.yml` (build multi-stage de tous les services).
@@ -67,10 +71,14 @@ pnpm dev
 apps/
   api/       NestJS (Fastify), port 4000, routes préfixées /api
   web/       React 19 + TanStack Start (SSR), port 3000
+  mobile/    Expo (React Native), iOS et Android
   ui-docs/   Storybook v9 pour @temply/ui, port 6006
 packages/
   shared/              @temply/shared — schémas Zod partagés
   ui/                  @temply/ui — composants Radix + Tailwind
+  ui-native/           @temply/ui-native — composants mobiles
+  tokens/              @temply/tokens — couleurs, espaces et textes
+  api-client/          @temply/api-client — client API généré
   config-typescript/   configs TS partagées (base / nestjs / react)
 ```
 
@@ -107,13 +115,13 @@ Un hook pre-commit (`lint-staged`) applique ESLint + Prettier sur les fichiers m
 
 ## Client API typé
 
-Le front ne fait **pas** d'appels `fetch` à la main — il consomme un client généré et typé :
+Le web et le mobile ne font **pas** d'appels `fetch` à la main — ils consomment un client généré et typé :
 
 1. `apps/api` génère `apps/api/openapi.json` (`pnpm --filter @temply/api generate`).
-2. `apps/web` génère un client fetch typé dans `apps/web/src/api/` à partir de cette spec (`@hey-api/openapi-ts`).
+2. `packages/api-client` génère un client fetch typé dans `src/generated/` à partir de cette spec (`@hey-api/openapi-ts`).
 3. `pnpm generate` à la racine enchaîne les deux dans le bon ordre.
 
-Après avoir modifié un DTO ou un controller de l'API, annote l'endpoint avec les décorateurs `@nestjs/swagger` puis relance `pnpm generate`. **Ne jamais éditer `apps/web/src/api/` à la main.**
+Après avoir modifié un DTO ou un controller de l'API, annote l'endpoint avec les décorateurs `@nestjs/swagger` puis relance `pnpm generate`. **Ne jamais éditer `packages/api-client/src/generated/` à la main.**
 
 ## Variables d'environnement
 

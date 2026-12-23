@@ -21,6 +21,7 @@ pnpm + Turborepo monorepo. The web and mobile apps share one API, one typed clie
 
 ```bash
 # From repo root — runs all apps via Turborepo
+pnpm create-app      # a new app from this template (docs/create-app.md)
 pnpm dev
 pnpm build
 pnpm test
@@ -52,6 +53,8 @@ cd apps/api && pnpm vitest run src/auth/auth.service.spec.ts
 **Design**: read [`DESIGN.md`](DESIGN.md) before any screen, web or mobile. Its values are generated from `packages/tokens` (`pnpm tokens`), its prose is written by hand.
 
 **Skills** in `.claude/skills/`: `design` before any visual change, `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
+
+**A new app** comes from `pnpm create-app`: every file that names Temply is renamed, and `scripts/create-app/rules.test.mjs` fails when a trace would be left.
 
 **Supply chain**: `pnpm-workspace.yaml` refuses a version younger than 7 days or published with weaker trust; never lower these settings, add an exact `name@version` exception with its reason. `node scripts/audit-prod.mjs` refuses a known high or critical vulnerability.
 

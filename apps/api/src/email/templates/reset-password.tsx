@@ -32,7 +32,7 @@ export function ResetPasswordEmail({ resetUrl }: ResetPasswordEmailProps) {
           {/* Header */}
           <Section style={header}>
             <Img
-              src={`${APP_URL}/temply-logo.svg`}
+              src={`${APP_URL}/logo.svg`}
               alt={APP_NAME}
               height={36}
               style={logoImg}
