@@ -116,5 +116,7 @@ export function otpauthUri(secretBase32: string, account: string): string {
     digits: String(TOTP_DIGITS),
     period: String(TOTP_STEP_SECONDS),
   })
-  return `otpauth://totp/${label}?${params.toString()}`
+  // Some apps show the « + » of a form as it is: a space is written %20.
+  const query = params.toString().replaceAll('+', '%20')
+  return `otpauth://totp/${label}?${query}`
 }
