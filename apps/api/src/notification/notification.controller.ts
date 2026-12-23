@@ -30,6 +30,7 @@ import {
   BrowserDeviceDto,
   KindChoiceDto,
   NotificationSettingsDto,
+  PhoneDeviceDto,
   QuietHoursDto,
   TestPushDto,
 } from './notification.dto'
@@ -104,6 +105,23 @@ export class NotificationController {
       address: endpoint,
       p256dh,
       auth,
+    })
+  }
+
+  /** Turns the notifications of this phone on. */
+  @Put('device/phone')
+  @HttpCode(204)
+  @ApiBody({ type: PhoneDeviceDto })
+  @ApiNoContentResponse()
+  @ApiBadRequestResponse()
+  savePhone(
+    @CurrentUser() user: SessionUser,
+    @Body() { token }: PhoneDeviceDto,
+  ): Promise<void> {
+    return this.devices.save(sessionOf(user), {
+      address: token,
+      p256dh: null,
+      auth: null,
     })
   }
 

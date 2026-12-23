@@ -98,6 +98,15 @@ export class BrowserDeviceDto {
   auth!: string
 }
 
+export class PhoneDeviceDto {
+  @ApiProperty({
+    type: String,
+    description: 'What `getExpoPushTokenAsync()` gives in the app.',
+  })
+  @Matches(/^ExponentPushToken\[[\w-]{1,100}\]$/)
+  token!: string
+}
+
 export class TestPushDto {
   @ApiProperty({ type: Boolean })
   sent!: boolean

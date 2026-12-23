@@ -2,11 +2,13 @@ import { Injectable, NotFoundException } from '@nestjs/common'
 import { eq, inArray, sql } from 'drizzle-orm'
 import { DatabaseService } from '#/database/database.service'
 import { refreshTokensTable as tokens } from '#/database/schema'
+import { ExpoPushService } from './expo-push.service'
 import type { NotificationMessage } from './notification-kinds'
 import {
   type PushDevice,
   pushDevicesTable as devices,
 } from './notification.schema'
+import type { PushOutcome } from './push'
 import { WebPushService } from './web-push.service'
 
 type DeviceKeys = Pick<PushDevice, 'address' | 'p256dh' | 'auth'>
@@ -17,6 +19,7 @@ export class PushDevicesService {
   constructor(
     private readonly database: DatabaseService,
     private readonly webPush: WebPushService,
+    private readonly expoPush: ExpoPushService,
   ) {}
 
   /** The devices still signed in; forgets the others. */
@@ -51,10 +54,19 @@ export class PushDevicesService {
       await this.database.db.delete(devices).where(inArray(devices.id, ids))
   }
 
+  /** A browser has keys, a phone has none. */
+  private send(
+    device: PushDevice,
+    message: NotificationMessage,
+  ): Promise<PushOutcome> {
+    const service = device.p256dh ? this.webPush : this.expoPush
+    return service.send(device, message)
+  }
+
   /** Sends to each device; returns the ids of those to forget. */
   async push(to: PushDevice[], message: NotificationMessage) {
     const outcomes = await Promise.all(
-      to.map((device) => this.webPush.send(device, message)),
+      to.map((device) => this.send(device, message)),
     )
     return to.filter((_, i) => outcomes[i] === 'gone').map(({ id }) => id)
   }
@@ -63,7 +75,7 @@ export class PushDevicesService {
   async test(sessionId: string): Promise<boolean> {
     const device = await this.find(sessionId)
     if (!device) throw new NotFoundException('Device not found')
-    const outcome = await this.webPush.send(device, {
+    const outcome = await this.send(device, {
       title: 'Les notifications marchent',
       url: '/notifications',
     })
