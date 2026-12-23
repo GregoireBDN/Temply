@@ -17,6 +17,11 @@ export const CODE_MAX_ATTEMPTS = 5
 /** Tries over 24 hours, all codes of an account together: a new code is not a new chance. */
 export const CODE_MAX_DAILY_ATTEMPTS = 20
 
+/** How long after proving who you are a sensitive action is let through. */
+export const CONFIRMED_FOR_MS = 10 * 60 * 1000
+/** Between the password and the code of the authenticator app. */
+export const SECOND_STEP_TTL_SECONDS = 5 * 60
+
 export const AUTH_ERRORS = {
   EMAIL_IN_USE: 'Email already in use',
   INVALID_CREDENTIALS: 'Invalid credentials',
@@ -30,4 +35,9 @@ export const AUTH_ERRORS = {
   INVALID_PASSKEY: 'Passkey refused',
   TOO_MANY_PASSKEYS: 'Too many passkeys',
   LAST_SIGN_IN_METHOD: 'This is the last way to sign in',
+  TOO_MANY_ATTEMPTS: 'Too many attempts',
+  /** Read by the web app (`identity-check.ts`): it asks, then sends the request again. */
+  CONFIRMATION_REQUIRED: 'Confirmation required',
+  SECOND_STEP_EXPIRED: 'Sign in again',
+  NO_PENDING_TOTP: 'No authenticator app being set up',
 } as const

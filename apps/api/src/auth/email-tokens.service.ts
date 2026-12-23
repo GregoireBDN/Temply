@@ -4,6 +4,7 @@ import { and, desc, eq, gt, inArray, isNull, lt, sql } from 'drizzle-orm'
 import { DatabaseService } from '#/database/database.service'
 import { env } from '#/config/env'
 import {
+  confirmationTokensTable,
   emailVerificationTokensTable,
   passwordResetTokensTable,
 } from '#/auth/auth.schema'
@@ -22,6 +23,7 @@ const PURPOSES = {
     ttl: EMAIL_VERIFICATION_TTL_MS,
   },
   reset: { table: passwordResetTokensTable, ttl: PASSWORD_RESET_TTL_MS },
+  confirmation: { table: confirmationTokensTable, ttl: CODE_TTL_MS },
 } as const
 
 export type EmailTokenPurpose = keyof typeof PURPOSES

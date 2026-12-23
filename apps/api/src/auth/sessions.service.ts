@@ -13,9 +13,11 @@ import { DatabaseService } from '#/database/database.service'
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   AUTH_ERRORS,
+  CONFIRMED_FOR_MS,
   REFRESH_GRACE_MS,
   REFRESH_TOKEN_TTL_MS,
 } from './auth.constants'
+import type { SessionUser } from './guards/jwt.guard'
 import type { SessionDto } from './dto/session.dto'
 
 /** A freshly minted access token + refresh token pair for one session. */
@@ -24,7 +26,10 @@ export interface SessionTokens {
   refreshToken: string
 }
 
-type Family = Pick<RefreshToken, 'userId' | 'familyId' | 'device' | 'parentId'>
+type Family = Pick<
+  RefreshToken,
+  'userId' | 'familyId' | 'device' | 'parentId' | 'confirmedAt'
+>
 
 /**
  * The sessions: one per sign-in, a family of refresh tokens where each renews
@@ -43,7 +48,35 @@ export class SessionsService {
 
   start(userId: string, device: string | null): Promise<SessionTokens> {
     const familyId = crypto.randomUUID()
-    return this.issue({ userId, familyId, device, parentId: null })
+    const confirmedAt = new Date()
+    return this.issue({ userId, familyId, device, parentId: null, confirmedAt })
+  }
+
+  /** The person of this session just proved who they are again. */
+  async confirm({ sub, sid }: SessionUser): Promise<void> {
+    if (!sid) throw this.refused()
+    await this.db.db
+      .update(tokens)
+      .set({ confirmedAt: new Date() })
+      .where(and(eq(tokens.userId, sub), eq(tokens.familyId, sid)))
+  }
+
+  /** Signed in, or confirmed, in the last minutes. */
+  async isConfirmed({ sub, sid }: SessionUser): Promise<boolean> {
+    if (!sid) return false
+    const [recent] = await this.db.db
+      .select({ id: tokens.id })
+      .from(tokens)
+      .where(
+        and(
+          eq(tokens.userId, sub),
+          eq(tokens.familyId, sid),
+          isNull(tokens.revokedAt),
+          gt(tokens.confirmedAt, new Date(Date.now() - CONFIRMED_FOR_MS)),
+        ),
+      )
+      .limit(1)
+    return recent !== undefined
   }
 
   /**
@@ -160,13 +193,14 @@ export class SessionsService {
   }
 
   private async issue(family: Family): Promise<SessionTokens> {
-    const { userId, familyId, device, parentId } = family
+    const { userId, familyId } = family
     const refreshToken = crypto.randomBytes(32).toString('hex')
     await this.db.db.insert(tokens).values({
       userId,
       familyId,
-      device,
-      parentId,
+      device: family.device,
+      parentId: family.parentId,
+      confirmedAt: family.confirmedAt,
       tokenHash: this.hash(refreshToken),
       expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
     })

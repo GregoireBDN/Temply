@@ -10,12 +10,12 @@ import {
 import { useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { PASSWORD_MIN, changePassword, sendPasswordCode } from '@/lib/account'
-import { useSession } from '@/lib/session'
+import { usePasswordSignIn } from '@/lib/use-password-sign-in'
 
 /** After `forgot-password`: the code of the email, then the new password. */
 export default function NewPasswordScreen() {
   const { email } = useLocalSearchParams<{ email: string }>()
-  const { signIn } = useSession()
+  const signIn = usePasswordSignIn()
   const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string>()

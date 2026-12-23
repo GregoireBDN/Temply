@@ -6,6 +6,7 @@ import {
   nativeAuthControllerLogout,
   nativeAuthControllerRefresh,
   nativeAuthControllerRegister,
+  nativeAuthControllerSecondStep,
   nativeOAuthControllerSignIn,
   oAuthControllerProviders,
 } from '@temply/api-client'
@@ -13,6 +14,7 @@ import type {
   LoginDto,
   NativeIdentityDto,
   RegisterDto,
+  SecondStepDto,
   SessionTokensDto,
   UserDto,
 } from '@temply/api-client'
@@ -30,6 +32,7 @@ function developmentUrl(): string {
 
 const baseUrl = process.env.EXPO_PUBLIC_API_URL || developmentUrl()
 
+const HTTP_BAD_REQUEST = 400
 const HTTP_UNAUTHORIZED = 401
 const HTTP_CONFLICT = 409
 const HTTP_TOO_MANY = 429
@@ -89,7 +92,7 @@ export function failure(
   const messages: Record<number, string> = {
     [HTTP_UNAUTHORIZED]: 'Email ou mot de passe incorrect.',
     [HTTP_CONFLICT]: 'Un compte existe déjà avec cet email.',
-    [HTTP_TOO_MANY]: 'Trop d’essais. Réessayez dans une minute.',
+    [HTTP_TOO_MANY]: 'Trop d’essais. Réessayez plus tard.',
     ...own,
   }
   const fallback = status
@@ -107,8 +110,20 @@ function open(
   return { ok: true }
 }
 
-export async function signIn(body: LoginDto): Promise<SignInResult> {
-  return open(await nativeAuthControllerLogin({ body }))
+/** `challenge`: the password is right, `finishSignIn` needs a code too. */
+export async function signIn(
+  body: LoginDto,
+): Promise<SignInResult | { ok: false; challenge: string }> {
+  const { data, response } = await nativeAuthControllerLogin({ body })
+  if (data?.challenge) return { ok: false, challenge: data.challenge }
+  return open({ data: data?.session, response })
+}
+
+export async function finishSignIn(body: SecondStepDto): Promise<SignInResult> {
+  return open(await nativeAuthControllerSecondStep({ body }), {
+    [HTTP_BAD_REQUEST]: 'Code incorrect.',
+    [HTTP_UNAUTHORIZED]: 'Trop de temps a passé. Reconnectez-vous.',
+  })
 }
 
 export async function signUp(body: RegisterDto): Promise<SignInResult> {

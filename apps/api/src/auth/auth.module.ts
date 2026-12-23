@@ -21,6 +21,12 @@ import {
   PasskeysController,
 } from '#/auth/passkeys/passkeys.controller'
 import { PasskeysService } from '#/auth/passkeys/passkeys.service'
+import { AttemptsService } from '#/auth/attempts.service'
+import { ConfirmController } from '#/auth/confirm/confirm.controller'
+import { ConfirmService } from '#/auth/confirm/confirm.service'
+import { ConfirmedGuard } from '#/auth/guards/confirmed.guard'
+import { SecondFactorController } from '#/auth/second-factor/second-factor.controller'
+import { SecondFactorService } from '#/auth/second-factor/second-factor.service'
 import { JwtGuard } from '#/auth/guards/jwt.guard'
 import { env } from '#/config/env'
 
@@ -32,6 +38,8 @@ import { env } from '#/config/env'
   ],
   controllers: [
     AuthController,
+    ConfirmController,
+    SecondFactorController,
     NativeAuthController,
     NativeOAuthController,
     OAuthController,
@@ -41,6 +49,10 @@ import { env } from '#/config/env'
   ],
   providers: [
     AuthService,
+    AttemptsService,
+    ConfirmService,
+    ConfirmedGuard,
+    SecondFactorService,
     SessionsService,
     PasskeysService,
     AccountEmailsService,
@@ -51,6 +63,6 @@ import { env } from '#/config/env'
     { provide: OAUTH_FETCH, useValue: fetch },
     JwtGuard,
   ],
-  exports: [AuthService, JwtGuard, JwtModule],
+  exports: [AuthService, ConfirmedGuard, JwtGuard, JwtModule, SessionsService],
 })
 export class AuthModule {}

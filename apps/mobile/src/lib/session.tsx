@@ -16,7 +16,9 @@ type State =
   | { status: 'signed-in'; user: UserDto }
 
 type Session = State & {
-  signIn: (...args: Parameters<typeof api.signIn>) => Promise<api.SignInResult>
+  signIn: typeof api.signIn
+  /** With the code asked after the password. */
+  finishSignIn: typeof api.finishSignIn
   signUp: (...args: Parameters<typeof api.signUp>) => Promise<api.SignInResult>
   /** With the phone's own Apple or Google sheet. */
   signInWithIdentity: (
@@ -60,7 +62,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [reload])
 
   const session = useMemo<Session>(() => {
-    const enter = async (attempt: Promise<api.SignInResult>) => {
+    const enter = async <T extends { ok: boolean }>(attempt: Promise<T>) => {
       const result = await attempt
       if (result.ok) await reload()
       return result
@@ -69,6 +71,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       ...state,
       reload,
       signIn: (body) => enter(api.signIn(body)),
+      finishSignIn: (body) => enter(api.finishSignIn(body)),
       signUp: (body) => enter(api.signUp(body)),
       signInWithIdentity: (body) => enter(api.signInWithIdentity(body)),
       signOut: async () => {

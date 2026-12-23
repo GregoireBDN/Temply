@@ -79,6 +79,35 @@ export const emailVerificationTokensTable = pgTable(
   ],
 )
 
+/** The code sent by email to confirm it is still you (`confirm/`). */
+export const confirmationTokensTable = pgTable(
+  'confirmation_tokens',
+  emailTokenColumns(),
+  (t) => [
+    index('confirmation_tokens_user_idx').on(t.userId, t.createdAt),
+    check(
+      'confirmation_tokens_attempts',
+      sql`${t.codeAttempts} ${attemptsRange}`,
+    ),
+    check(
+      'confirmation_tokens_code_expires',
+      sql`(${t.codeHash} is null) = (${t.codeExpiresAt} is null)`,
+    ),
+  ],
+)
+
+/** Guesses against one account, all addresses together (`AttemptsService`). */
+export const attemptsTable = pgTable(
+  'attempts',
+  {
+    ...coreColumns,
+    key: varchar('key', { length: 64 }).notNull().unique(),
+    count: integer('count').notNull().default(0),
+    lastAt: timestamp('last_at').notNull(),
+  },
+  (t) => [index('attempts_last_at_idx').on(t.lastAt)],
+)
+
 /**
  * Why a refresh token stopped working: renewed, dropped because its twin was
  * kept, presented twice (theft), or its session was ended.
@@ -111,6 +140,8 @@ export const refreshTokensTable = pgTable(
     }).$type<RevokedReason>(),
     /** The token this one renews; empty for a sign-in. */
     parentId: uuid('parent_id'),
+    /** When the session last proved who it is: sign-in, or `auth/confirm`. */
+    confirmedAt: timestamp('confirmed_at').notNull().defaultNow(),
     /** Coarse name of the device, never the raw User-Agent. */
     device: varchar('device', { length: 64 }),
   },
