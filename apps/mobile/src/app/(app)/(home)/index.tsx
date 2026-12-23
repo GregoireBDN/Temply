@@ -7,8 +7,9 @@ export default function HomeScreen() {
   return (
     <Screen>
       {user && !user.emailVerifiedAt ? (
-        <Notice tone="warning">
-          Vérifiez votre email : un lien vous a été envoyé.
+        <Notice>
+          Vous êtes bien connecté. Pensez à confirmer votre email avec le lien
+          reçu : l’app marche aussi sans.
         </Notice>
       ) : null}
       <EmptyState
