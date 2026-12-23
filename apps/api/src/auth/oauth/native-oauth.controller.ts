@@ -18,6 +18,7 @@ import { Throttle } from '@nestjs/throttler'
 import { AUTH_ERRORS } from '#/auth/auth.constants'
 import { Device } from '#/auth/decorators/device.decorator'
 import { SessionTokensDto } from '#/auth/dto/auth.dto'
+import { SessionsService } from '#/auth/sessions.service'
 import { NativeClientGuard } from '#/auth/guards/native-client.guard'
 import { THROTTLE_LIMITS, THROTTLE_TTL } from '#/throttle.config'
 import { IdentitiesService } from './identities.service'
@@ -32,6 +33,7 @@ export class NativeOAuthController {
   constructor(
     private readonly oauth: OAuthService,
     private readonly identities: IdentitiesService,
+    private readonly sessions: SessionsService,
   ) {}
 
   @Post('identity')
@@ -48,7 +50,8 @@ export class NativeOAuthController {
     try {
       const { provider, idToken, nonce, name } = dto
       const identity = await this.oauth.identify(provider, idToken, nonce)
-      return await this.identities.signIn(identity, device, name)
+      const userId = await this.identities.signIn(identity, name)
+      return await this.sessions.start(userId, device)
     } catch (error) {
       if (!(error instanceof OAuthError)) throw error
       if (error.failure === 'email_taken')

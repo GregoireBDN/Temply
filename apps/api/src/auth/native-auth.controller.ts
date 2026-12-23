@@ -9,6 +9,8 @@ import {
 import { Throttle } from '@nestjs/throttler'
 import { AuthService } from '#/auth/auth.service'
 import { Device } from '#/auth/decorators/device.decorator'
+import { HandoffDto } from '#/auth/handoff/handoffs.dto'
+import { HandoffsService } from '#/auth/handoff/handoffs.service'
 import { SecondStepDto } from '#/auth/second-factor/second-factor.dto'
 import { SessionsService } from '#/auth/sessions.service'
 import {
@@ -33,6 +35,7 @@ export class NativeAuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly sessions: SessionsService,
+    private readonly handoffs: HandoffsService,
   ) {}
 
   @Post('register')
@@ -68,6 +71,20 @@ export class NativeAuthController {
     @Device() device: string | null,
   ): Promise<SessionTokensDto> {
     return this.authService.secondStep(dto, device)
+  }
+
+  /** After a sign-in in the phone's browser. */
+  @Post('handoff')
+  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.login } })
+  @HttpCode(200)
+  @ApiOkResponse({ type: SessionTokensDto })
+  @ApiBody({ type: HandoffDto })
+  async handoff(
+    @Body() { code, verifier }: HandoffDto,
+    @Device() device: string | null,
+  ): Promise<SessionTokensDto> {
+    const userId = await this.handoffs.redeem(code, verifier)
+    return this.sessions.start(userId, device)
   }
 
   @Post('refresh')

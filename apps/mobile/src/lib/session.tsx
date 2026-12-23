@@ -25,6 +25,8 @@ type Session = State & {
   signInWithIdentity: (
     ...args: Parameters<typeof api.signInWithIdentity>
   ) => Promise<api.SignInResult>
+  /** With the code the phone's browser brought back. */
+  finishInBrowser: typeof api.finishInBrowser
   signOut: () => Promise<void>
   /** Reads the user again, e.g. after a change or once back online. */
   reload: () => Promise<void>
@@ -75,6 +77,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       finishSignIn: (body) => enter(api.finishSignIn(body)),
       signUp: (body) => enter(api.signUp(body)),
       signInWithIdentity: (body) => enter(api.signInWithIdentity(body)),
+      finishInBrowser: (body) => enter(api.finishInBrowser(body)),
       signOut: async () => {
         setState(signedOut)
         await silencePhone()

@@ -8,18 +8,14 @@ import {
   digestStringAsync,
   randomUUID,
 } from 'expo-crypto'
-import { nativeProviders } from './api'
 import type { signInWithIdentity } from './api'
 
 type Identity = Parameters<typeof signInWithIdentity>[0]
 
 const CANCELLED = 'ERR_REQUEST_CANCELED'
 
-/** On an iPhone or an iPad, and only when the server accepts Apple. */
-export async function appleAvailable(): Promise<boolean> {
-  if (!(await isAvailableAsync())) return false
-  return (await nativeProviders()).includes('apple')
-}
+/** On an iPhone or an iPad. */
+export const appleSheetAvailable = isAvailableAsync
 
 /**
  * Opens Apple's sheet; `null` when the person closed it. Apple gets the hash of

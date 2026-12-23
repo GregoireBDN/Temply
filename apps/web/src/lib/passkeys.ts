@@ -10,6 +10,7 @@ import type {
 import {
   passkeySignInControllerOptions,
   passkeySignInControllerSignIn,
+  passkeySignInControllerSignInApp,
   passkeysControllerCreate,
   passkeysControllerOptions,
 } from '@temply/api-client'
@@ -46,17 +47,36 @@ export function createPasskey(): Promise<PasskeyResult> {
   })
 }
 
-/** Signs in with a passkey: Face ID, a fingerprint or the device's code. */
+/** Face ID, a fingerprint or the device's code. */
+async function askPasskey() {
+  const { data } = await passkeySignInControllerOptions()
+  if (!data) return
+  const response = await startAuthentication({
+    optionsJSON:
+      data.options as unknown as PublicKeyCredentialRequestOptionsJSON,
+  })
+  return { ...response }
+}
+
 export function signInWithPasskey(): Promise<PasskeyResult> {
   return attempt(async () => {
-    const { data } = await passkeySignInControllerOptions()
-    if (!data) return
-    const response = await startAuthentication({
-      optionsJSON:
-        data.options as unknown as PublicKeyCredentialRequestOptionsJSON,
+    const response = await askPasskey()
+    return response && passkeySignInControllerSignIn({ body: { response } })
+  })
+}
+
+/**
+ * For the mobile app that opened this browser with its `app` secret's hash: the
+ * session is for the app, this page only leads back to it.
+ */
+export function signInAppWithPasskey(app: string): Promise<PasskeyResult> {
+  return attempt(async () => {
+    const response = await askPasskey()
+    if (!response) return
+    const answer = await passkeySignInControllerSignInApp({
+      body: { response, app },
     })
-    return passkeySignInControllerSignIn({
-      body: { response: { ...response } },
-    })
+    if (answer.data) window.location.assign(answer.data.url)
+    return answer
   })
 }

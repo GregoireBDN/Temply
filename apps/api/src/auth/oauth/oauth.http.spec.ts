@@ -9,7 +9,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AppModule } from '#/app.module'
 import { configureApp } from '#/config/configure-app'
 import { DatabaseService } from '#/database/database.service'
-import { oauthAccountsTable, usersTable } from '#/database/schema'
+import {
+  handoffsTable,
+  oauthAccountsTable,
+  usersTable,
+} from '#/database/schema'
 import { EmailService } from '#/email'
 import { FakeProvider, idToken, providers } from './fake-provider'
 import { OAUTH_FETCH, OAUTH_PROVIDERS } from './providers'
@@ -50,9 +54,9 @@ describe('Sign-in with Google and Apple', () => {
   const remoteAddress = () => `10.0.2.${++requests}`
 
   /** Leaves for the provider; what the browser keeps, and what the provider got. */
-  async function leave(id: ProviderId) {
+  async function leave(id: ProviderId, forApp?: string) {
     const res = await app.inject({
-      url: `/api/auth/${id}`,
+      url: `/api/auth/${id}${forApp ? `?app=${forApp}` : ''}`,
       remoteAddress: remoteAddress(),
     })
     const url = new URL(res.headers.location as string)
@@ -70,8 +74,9 @@ describe('Sign-in with Google and Apple', () => {
     id: ProviderId,
     claims: Record<string, unknown>,
     form: Record<string, string> = {},
+    forApp?: string,
   ) {
-    const { cookie, state, nonce } = await leave(id)
+    const { cookie, state, nonce } = await leave(id, forApp)
     const aud = `${id}-web`
     provider.token = idToken({ iss: ISSUERS[id], aud, nonce, ...claims })
     return comeBack(id, { code: 'code', state, ...form }, cookie.value)
@@ -167,6 +172,7 @@ describe('Sign-in with Google and Apple', () => {
     expect(res.json()).toEqual({
       web: ['google', 'apple'],
       native: ['google', 'apple'],
+      passkey: false,
     })
   })
 
@@ -312,6 +318,69 @@ describe('Sign-in with Google and Apple', () => {
       email_verified: true,
     })
     expect(res.headers.location).toBe(`${LANDING}/auth?error=email_taken`)
+  })
+
+  describe('in the browser a phone opened', () => {
+    const verifier = 'a-secret-the-app-kept-for-itself'
+    const challenge = createHash('sha256').update(verifier).digest('base64url')
+    const redeem = (code: string, secret = verifier) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/auth/native/handoff',
+        payload: { code, verifier: secret },
+        remoteAddress: remoteAddress(),
+      })
+    async function codeFor(name: string) {
+      const claims = {
+        sub: `${run}-${name}`,
+        email: mail(name),
+        email_verified: true,
+      }
+      const res = await signIn('google', claims, {}, challenge)
+      const link = res.headers.location as string
+      expect(link).toMatch(/^temply:\/\/signed-in\?code=/)
+      // The browser itself is not signed in.
+      expect(res.cookies.map((c) => c.name)).not.toContain('token')
+      return new URL(link).searchParams.get('code') ?? ''
+    }
+
+    it('gives the app a code that opens one session', async () => {
+      const code = await codeFor('handoff')
+      const res = await redeem(code)
+      expect(res.statusCode).toBe(200)
+      expect(res.json()).toMatchObject({ refreshToken: expect.any(String) })
+      expect((await redeem(code)).statusCode).toBe(401)
+    })
+
+    it('refuses who read the link without the secret, and burns the code', async () => {
+      const code = await codeFor('stolen')
+      expect((await redeem(code, 'a-guess')).statusCode).toBe(401)
+      expect((await redeem(code)).statusCode).toBe(401)
+    })
+
+    it('refuses a code a minute later', async () => {
+      const code = await codeFor('late')
+      await db.update(handoffsTable).set({ expiresAt: new Date(0) })
+      expect((await redeem(code)).statusCode).toBe(401)
+    })
+
+    it('goes back to the app when the person gave up', async () => {
+      const { cookie, state } = await leave('google', challenge)
+      const res = await comeBack(
+        'google',
+        { error: 'access_denied', state },
+        cookie.value,
+      )
+      expect(res.headers.location).toBe('temply://signed-in?error=cancelled')
+    })
+
+    it('refuses a badly made secret from the start', async () => {
+      const res = await app.inject({
+        url: '/api/auth/google?app=x',
+        remoteAddress: remoteAddress(),
+      })
+      expect(res.statusCode).toBe(400)
+    })
   })
 
   describe('on the phone', () => {

@@ -32,11 +32,14 @@ import { JwtGuard } from '#/auth/guards/jwt.guard'
 import type { SessionUser } from '#/auth/guards/jwt.guard'
 import { WithoutOwnerScope } from '#/database/owner-scope.interceptor'
 import { setSessionCookies } from '#/auth/session-cookies'
+import { HandoffsService } from '#/auth/handoff/handoffs.service'
 import { SessionsService } from '#/auth/sessions.service'
 import { THROTTLE_LIMITS, THROTTLE_TTL } from '#/throttle.config'
 import {
+  AppLinkDto,
   CreatePasskeyDto,
   PasskeyDto,
+  PasskeyForAppDto,
   PasskeyOptionsDto,
   PasskeySignInDto,
 } from './passkeys.dto'
@@ -104,6 +107,7 @@ export class PasskeySignInController {
     private readonly passkeys: PasskeysService,
     private readonly sessions: SessionsService,
     private readonly analytics: AnalyticsService,
+    private readonly handoffs: HandoffsService,
   ) {}
 
   @Post('options')
@@ -123,9 +127,24 @@ export class PasskeySignInController {
     @Device() device: string | null,
     @Res() reply: FastifyReply,
   ): Promise<void> {
-    const userId = await this.passkeys.signIn(dto.response)
-    this.analytics.capture(userId, 'user_logged_in', { method: 'passkey' })
+    const userId = await this.enter(dto)
     setSessionCookies(reply, await this.sessions.start(userId, device))
     await reply.send({ success: true })
+  }
+
+  /** For the mobile app that opened this browser: no session here, a link back. */
+  @Post('app')
+  @HttpCode(200)
+  @ApiBody({ type: PasskeyForAppDto })
+  @ApiOkResponse({ type: AppLinkDto })
+  @ApiUnauthorizedResponse()
+  async signInApp(@Body() dto: PasskeyForAppDto): Promise<AppLinkDto> {
+    return { url: await this.handoffs.toApp(await this.enter(dto), dto.app) }
+  }
+
+  private async enter({ response }: PasskeySignInDto): Promise<string> {
+    const userId = await this.passkeys.signIn(response)
+    this.analytics.capture(userId, 'user_logged_in', { method: 'passkey' })
+    return userId
   }
 }
