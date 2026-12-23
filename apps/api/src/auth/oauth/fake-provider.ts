@@ -14,9 +14,9 @@ const KID = 'test-key'
 
 export const providers: OAuthProviders = oauthProvidersFromEnv({
   isProduction: true,
+  APP_URL: 'https://app.test',
   GOOGLE_CLIENT_ID: 'google-web',
   GOOGLE_CLIENT_SECRET: 'google-secret',
-  GOOGLE_REDIRECT_URI: 'http://localhost:4000/api/auth/google/callback',
   GOOGLE_NATIVE_CLIENT_IDS: ['google-ios'],
   APPLE_CLIENT_ID: 'apple-web',
   APPLE_TEAM_ID: 'TEAM',
@@ -26,7 +26,6 @@ export const providers: OAuthProviders = oauthProvidersFromEnv({
     .export({ type: 'pkcs8', format: 'pem' })
     .toString()
     .replaceAll('\n', '\\n'),
-  APPLE_REDIRECT_URI: 'https://app.test/api/auth/apple/callback',
   APPLE_NATIVE_CLIENT_IDS: ['com.example.app'],
 })
 

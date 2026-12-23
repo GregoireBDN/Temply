@@ -106,6 +106,8 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 
 ## Web Architecture (TanStack Start)
 
+**One address**: the browser calls `/api/...` on the web origin, and `routes/api/$.ts` forwards it to `API_URL` (`lib/api-proxy.ts`). Never call the API's own address from the browser. `getMe` (`lib/auth.ts`) reads the session for a page rendered by the server and renews it when the access token has expired. The API believes `X-Forwarded-For` only from `TRUSTED_PROXIES`.
+
 File-based routing via TanStack Router — routes live in `apps/web/src/routes/`. `routeTree.gen.ts` is auto-generated; never edit it manually. The root layout is `routes/__root.tsx`.
 
 **UI components**: live in the shared `@temply/ui` package (`packages/ui/src/components/`), Radix UI primitives styled with Tailwind CSS v4. Import them from `@temply/ui`. Use the `cn()` helper (`@temply/ui/lib/utils`, clsx + tailwind-merge) for class merging. App-specific composite components stay under `apps/web/src/components/`.
@@ -157,8 +159,8 @@ Les Dockerfiles (`apps/api/Dockerfile`, `apps/web/Dockerfile`) utilisent un buil
 Copy `apps/api/.env.example` to `apps/api/.env` and fill in:
 
 - `DATABASE_URL` — PostgreSQL connection string
-- Google OAuth credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`)
-- Apple OAuth credentials (`APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_REDIRECT_URI`)
+- Google OAuth credentials (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`)
+- Apple OAuth credentials (`APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`)
 - `JWT_SECRET`
 - `APP_URL` — web app origin (default: `http://localhost:3000`)
 - SMTP config (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM`) — defaults target the dev Mailpit container

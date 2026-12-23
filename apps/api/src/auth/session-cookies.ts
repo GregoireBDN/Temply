@@ -16,24 +16,25 @@ const COOKIE_DEFAULTS = {
 /** Access token cookie: sent on every API request for the `JwtGuard`. */
 const ACCESS_COOKIE = 'token'
 /**
- * Refresh token cookie: scoped to /api/auth so it only travels to the refresh
- * and logout endpoints, never to ordinary API routes.
+ * Refresh token cookie: sent with the pages too, so the web server can renew an
+ * expired session while it renders one. `httpOnly`, like the other.
  */
 export const REFRESH_COOKIE = 'refresh_token'
-const REFRESH_COOKIE_PATH = '/api/auth'
+/** Where the cookie used to live: left there, the old token would win. */
+const OLD_REFRESH_PATH = '/api/auth'
 
 export function setSessionCookies(
   reply: FastifyReply,
   { accessToken, refreshToken }: SessionTokens,
 ): FastifyReply {
   return reply
+    .clearCookie(REFRESH_COOKIE, { path: OLD_REFRESH_PATH })
     .cookie(ACCESS_COOKIE, accessToken, {
       ...COOKIE_DEFAULTS,
       maxAge: ACCESS_TOKEN_TTL_SECONDS,
     })
     .cookie(REFRESH_COOKIE, refreshToken, {
       ...COOKIE_DEFAULTS,
-      path: REFRESH_COOKIE_PATH,
       maxAge: REFRESH_TOKEN_TTL_SECONDS,
     })
 }
@@ -41,5 +42,6 @@ export function setSessionCookies(
 export function clearSessionCookies(reply: FastifyReply): FastifyReply {
   return reply
     .clearCookie(ACCESS_COOKIE, { path: '/' })
-    .clearCookie(REFRESH_COOKIE, { path: REFRESH_COOKIE_PATH })
+    .clearCookie(REFRESH_COOKIE, { path: '/' })
+    .clearCookie(REFRESH_COOKIE, { path: OLD_REFRESH_PATH })
 }
