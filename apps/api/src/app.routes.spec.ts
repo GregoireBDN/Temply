@@ -31,6 +31,8 @@ const PUBLIC_ROUTES = [
   'GET /api/auth/google/callback',
   'GET /api/auth/apple',
   'POST /api/auth/apple/callback',
+  'POST /api/auth/passkey-sign-in',
+  'POST /api/auth/passkey-sign-in/options',
   'POST /api/auth/register',
   'POST /api/auth/login',
   'POST /api/auth/refresh',

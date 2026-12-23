@@ -1,5 +1,5 @@
 export { ForgotForm } from './ForgotForm'
 export { LoginForm } from './LoginForm'
-export { ProviderButtons } from './ProviderButtons'
+export { OtherWays } from './OtherWays'
 export { RegisterForm } from './RegisterForm'
 export { VerifyCodeForm } from './VerifyCodeForm'

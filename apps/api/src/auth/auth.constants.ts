@@ -27,4 +27,7 @@ export const AUTH_ERRORS = {
   INVALID_CODE: 'Invalid or expired code',
   SESSION_NOT_FOUND: 'Session not found',
   INVALID_REFRESH_TOKEN: 'Invalid or expired session',
+  INVALID_PASSKEY: 'Passkey refused',
+  TOO_MANY_PASSKEYS: 'Too many passkeys',
+  LAST_SIGN_IN_METHOD: 'This is the last way to sign in',
 } as const
