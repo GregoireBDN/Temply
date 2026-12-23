@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger'
 import { EmailField, NameField, PasswordField, TokenField } from './fields'
 
 export class RegisterDto {
@@ -35,4 +36,19 @@ export class ResetPasswordDto {
 
   @PasswordField()
   password!: string
+}
+
+/** The mobile app sends back the refresh token it keeps in the phone's keychain. */
+export class RefreshTokenDto {
+  @TokenField()
+  refreshToken!: string
+}
+
+/** A session for the mobile app. The web app never receives this: it has cookies. */
+export class SessionTokensDto {
+  @ApiProperty({ type: String })
+  accessToken!: string
+
+  @ApiProperty({ type: String })
+  refreshToken!: string
 }

@@ -6,14 +6,17 @@ import {
 } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import type { FastifyRequest } from 'fastify'
+import { bearerToken } from '../bearer'
 
+/** A session: the web app's cookie, or the mobile app's `Authorization: Bearer`. */
 @Injectable()
 export class JwtGuard implements CanActivate {
   constructor(private readonly jwt: JwtService) {}
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<FastifyRequest>()
-    const token = request.cookies?.['token']
+    const token =
+      bearerToken(request.headers?.authorization) ?? request.cookies?.['token']
     if (!token) throw new UnauthorizedException()
     try {
       const payload = this.jwt.verify<{ sub: string }>(token)

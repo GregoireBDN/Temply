@@ -100,6 +100,7 @@ async function bootstrap() {
       .setTitle('Temply API')
       .setVersion('1.0')
       .addCookieAuth('token')
+      .addBearerAuth()
       .build()
     const document = SwaggerModule.createDocument(app, swaggerConfig)
     SwaggerModule.setup('api/docs', app, document, {

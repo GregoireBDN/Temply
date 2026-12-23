@@ -325,6 +325,83 @@
         ]
       }
     },
+    "/api/auth/native/register": {
+      "post": {
+        "operationId": "NativeAuthController_register",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Native auth"
+        ]
+      }
+    },
+    "/api/auth/native/login": {
+      "post": {
+        "operationId": "NativeAuthController_login",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Native auth"
+        ]
+      }
+    },
+    "/api/auth/native/refresh": {
+      "post": {
+        "operationId": "NativeAuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Native auth"
+        ]
+      }
+    },
+    "/api/auth/native/logout": {
+      "post": {
+        "operationId": "NativeAuthController_logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Native auth"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -508,6 +585,11 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "token"
+      },
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
       }
     },
     "schemas": {
@@ -642,6 +724,21 @@
         },
         "required": [
           "token"
+        ]
+      },
+      "SessionTokensDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken"
         ]
       }
     }

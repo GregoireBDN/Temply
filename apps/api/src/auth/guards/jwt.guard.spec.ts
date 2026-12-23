@@ -3,9 +3,16 @@ import { JwtService } from '@nestjs/jwt'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { JwtGuard } from './jwt.guard'
 
-/** Builds a minimal ExecutionContext exposing the given cookies on the request. */
-function createContext(cookies?: Record<string, string>) {
-  const request: { cookies?: Record<string, string>; user?: unknown } = { cookies }
+/** Builds a minimal ExecutionContext exposing the given cookies and headers. */
+function createContext(
+  cookies?: Record<string, string>,
+  headers: Record<string, string> = {},
+) {
+  const request: {
+    cookies?: Record<string, string>
+    headers: Record<string, string>
+    user?: unknown
+  } = { cookies, headers }
   const context = {
     switchToHttp: () => ({ getRequest: () => request }),
   } as unknown as ExecutionContext
@@ -52,5 +59,24 @@ describe('JwtGuard', () => {
 
     expect(guard.canActivate(context)).toBe(true)
     expect(request.user).toEqual({ sub: 'user-123' })
+  })
+
+  it('accepts the mobile app token, before any cookie', () => {
+    verify.mockReturnValue({ sub: 'user-123' })
+    const { context } = createContext(
+      { token: 'from-cookie' },
+      { authorization: 'Bearer from-header' },
+    )
+
+    expect(guard.canActivate(context)).toBe(true)
+    expect(verify).toHaveBeenCalledWith('from-header')
+  })
+
+  it('ignores another kind of Authorization header', () => {
+    const { context } = createContext(undefined, {
+      authorization: 'Basic dXNlcjpwYXNz',
+    })
+
+    expect(() => guard.canActivate(context)).toThrow(UnauthorizedException)
   })
 })
