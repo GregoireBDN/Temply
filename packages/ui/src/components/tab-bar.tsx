@@ -21,7 +21,7 @@ function TabBar({ className, children, ...props }: TabBarProps) {
       )}
       {...props}
     >
-      <ul className="mx-auto grid max-w-md auto-cols-fr grid-flow-col">
+      <ul className="mx-auto grid max-w-[448px] auto-cols-fr grid-flow-col">
         {React.Children.toArray(children).map((child, index) => (
           <li key={index} className="min-w-0">
             {child}
@@ -51,7 +51,7 @@ const MAX_COUNT = 99
 
 function TabBarCount({ count, label }: { count: number; label?: string }) {
   return (
-    <span className="absolute -top-1 left-1/2 ml-1.5 min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] leading-4 font-semibold text-destructive-foreground tabular-nums">
+    <span className="absolute -top-[4px] left-1/2 ml-[6px] min-w-[16px] rounded-full bg-destructive px-[4px] text-center text-[10px] leading-[16px] font-semibold text-destructive-foreground tabular-nums">
       {count > MAX_COUNT ? `${MAX_COUNT}+` : count}
       {label ? <span className="sr-only"> {label}</span> : null}
     </span>
@@ -72,11 +72,11 @@ function TabBarLink({
   const Comp = asChild ? Slot.Root : 'a'
   const content = (
     <>
-      <span className="relative flex w-full justify-center [&_svg]:size-6">
+      <span className="relative flex w-full justify-center [&_svg]:size-[24px]">
         {icon}
         {count > 0 ? <TabBarCount count={count} label={countLabel} /> : null}
       </span>
-      <span className="w-full truncate text-center text-[11px] leading-4 font-medium">
+      <span className="w-full truncate text-center text-[11px] leading-[16px] font-medium">
         {label}
       </span>
     </>
@@ -86,7 +86,7 @@ function TabBarLink({
       data-slot="tab-bar-link"
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex h-14 w-full flex-col items-center justify-center gap-0.5 px-0.5 no-underline select-none',
+        'flex h-[56px] w-full flex-col items-center justify-center gap-0.5 px-0.5 no-underline select-none',
         'text-muted-foreground transition-colors aria-[current=page]:text-primary',
         'rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
         className,

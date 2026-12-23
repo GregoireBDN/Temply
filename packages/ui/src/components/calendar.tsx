@@ -75,7 +75,7 @@ function Calendar({
 
           // CSS variables for cell sizing
           "[--cell-radius:var(--radius-md)]",
-          "[--cell-size:--spacing(7)] pointer-coarse:[--cell-size:--spacing(9.5)]",
+          "[--cell-size:--spacing(7)] pointer-coarse:[--cell-size:38px]",
 
           // Transparent background in specific slots
           "in-data-[slot=card-content]:bg-transparent",

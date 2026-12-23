@@ -203,7 +203,7 @@ function DropdownMenuItem({
           "flex items-center gap-1.5",
 
           // Spacing
-          "px-1.5 py-1 pointer-coarse:min-h-11",
+          "px-1.5 py-1 pointer-coarse:min-h-[44px]",
 
           // Styling
           "rounded-md",
@@ -263,7 +263,7 @@ function DropdownMenuCheckboxItem({
           "relative flex items-center gap-1.5",
 
           // Spacing
-          "py-1 pr-8 pl-1.5 pointer-coarse:min-h-11",
+          "py-1 pr-8 pl-1.5 pointer-coarse:min-h-[44px]",
 
           // Styling
           "rounded-md",
@@ -347,7 +347,7 @@ function DropdownMenuRadioItem({
           "relative flex items-center gap-1.5",
 
           // Spacing
-          "py-1 pr-8 pl-1.5 pointer-coarse:min-h-11",
+          "py-1 pr-8 pl-1.5 pointer-coarse:min-h-[44px]",
 
           // Styling
           "rounded-md",
@@ -511,7 +511,7 @@ function DropdownMenuSubTrigger({
           "flex items-center gap-1.5",
 
           // Spacing
-          "px-1.5 py-1 pointer-coarse:min-h-11",
+          "px-1.5 py-1 pointer-coarse:min-h-[44px]",
 
           // Styling
           "rounded-md",

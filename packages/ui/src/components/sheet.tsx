@@ -232,7 +232,7 @@ function SheetHeader({ className, ...props }: SheetHeaderProps) {
 
           // Spacing, under the grabber of a bottom sheet
           "p-4 pr-12",
-          "group-data-grabbed/sheet:touch-none group-data-grabbed/sheet:pt-8 group-data-grabbed/sheet:pr-4 group-data-grabbed/sheet:select-none",
+          "group-data-grabbed/sheet:touch-none group-data-grabbed/sheet:pt-[32px] group-data-grabbed/sheet:pr-4 group-data-grabbed/sheet:select-none",
         ].join(" "),
         className,
       )}

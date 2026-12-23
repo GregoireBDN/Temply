@@ -37,7 +37,7 @@ const buttonGroupVariants = cva(
     "*:focus-visible:relative *:focus-visible:z-10",
 
     // Joined buttons grow for a finger, rather than overlap their hit areas
-    "pointer-coarse:[&>[data-slot=button]]:min-h-11 pointer-coarse:[&>[data-slot=button]]:min-w-11",
+    "pointer-coarse:[&>[data-slot=button]]:min-h-[44px] pointer-coarse:[&>[data-slot=button]]:min-w-[44px]",
     "pointer-coarse:[&>[data-slot=button]]:after:hidden",
 
     // Nested button group spacing

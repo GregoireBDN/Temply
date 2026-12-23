@@ -202,14 +202,14 @@ export function SheetGrabber() {
         data-slot="sheet-grabber"
         aria-label="Fermer"
         className={cn(
-          'absolute inset-x-0 top-0 z-10 mx-auto flex h-11 w-24 justify-center pt-2.5',
+          'absolute inset-x-0 top-0 z-10 mx-auto flex h-[44px] w-[96px] justify-center pt-[10px]',
           'cursor-grab touch-none outline-none select-none active:cursor-grabbing',
           'focus-visible:[&>span]:ring-3 focus-visible:[&>span]:ring-ring/50',
         )}
       >
         <span
           aria-hidden
-          className="h-[5px] w-10 rounded-full bg-foreground/25"
+          className="h-[5px] w-[40px] rounded-full bg-foreground/25"
         />
       </button>
     </SheetPrimitive.Close>

@@ -17,7 +17,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           data-slot="input"
           className={cn(
             [
-              'h-9 w-full min-w-0 pointer-coarse:h-11',
+              'h-9 w-full min-w-0 pointer-coarse:min-h-[44px]',
               'px-3 py-1 pr-9',
               'rounded-lg border border-input bg-transparent',
               'text-base md:text-sm',
