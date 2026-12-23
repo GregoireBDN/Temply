@@ -1,62 +1,105 @@
-// Draws the icons and the launch screens of the installed app from
-// `public/logo.svg` and the palette. Run it when either changes:
+// Draws the icons and the launch screens of the web and mobile apps from the
+// two parts of `public/logo.svg` (`#background` and `#mark`) and the palette.
+// Run it when either changes:
 //
 //   pnpm --filter @temply/web icons
+//
+// CHROMIUM_PATH points to another browser than Playwright's own.
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, rm } from 'node:fs/promises'
 import { colors } from '@temply/tokens'
 import { chromium } from '@playwright/test'
 import { startupImages } from '../src/lib/pwa/startup-images.ts'
 
 const publicDir = new URL('../public/', import.meta.url)
-const logo = await readFile(new URL('logo.svg', publicDir), 'base64')
+const mobileDir = new URL('../../mobile/assets/images/', import.meta.url)
+const logo = await readFile(new URL('logo.svg', publicDir), 'utf8')
 
-/** Share of the image the logo takes. */
-const ICON_SCALE = 0.72
-const MASKABLE_SCALE = 0.56 // Android cuts a circle of 80 %
+/** Size of the mark: Android cuts a circle of 80 %, or 61 % in a native app. */
+const MASKABLE_SCALE = 0.8
+const ADAPTIVE_SCALE = 0.62
+/** Share of a launch screen the logo takes. */
 const SPLASH_SCALE = 0.3
-/** Corner of an icon shown as it is, as a share of its side. */
-const CORNER = 0.22
 
-const icons = [
-  { file: 'icons/icon-192.png', size: 192, scale: ICON_SCALE, corner: CORNER },
-  { file: 'icons/icon-512.png', size: 512, scale: ICON_SCALE, corner: CORNER },
-  { file: 'icons/icon-maskable-512.png', size: 512, scale: MASKABLE_SCALE },
-  { file: 'icons/apple-touch-icon.png', size: 180, scale: ICON_SCALE },
-].map(({ size, ...icon }) => ({
-  ...icon,
+/** The logo as it is, with its round corners. */
+const rounded = ''
+/** The background up to the edges: the phone cuts the corners itself. */
+const square = '#background { rx: 0 }'
+const noBackground = '#background { display: none }'
+const noMark = '#mark { display: none }'
+const whiteMark = '#mark * { fill: #fff }'
+const markScale = (scale) =>
+  `#mark { transform: scale(${scale}); transform-origin: 50% 50% }`
+
+const icon = (file, size, css, options) => ({
+  file: new URL(file, publicDir),
   width: size,
   height: size,
-  background: colors.light.card,
-}))
+  css,
+  ...options,
+})
+const mobileIcon = (file, size, css, options) => ({
+  ...icon(file, size, css, options),
+  file: new URL(file, mobileDir),
+})
+
+const icons = [
+  icon('icons/icon-192.png', 192, rounded),
+  icon('icons/icon-512.png', 512, rounded),
+  icon('icons/icon-maskable-512.png', 512, square + markScale(MASKABLE_SCALE), {
+    opaque: true,
+  }),
+  icon('icons/apple-touch-icon.png', 180, square, { opaque: true }),
+]
+
+const adaptive = noBackground + markScale(ADAPTIVE_SCALE)
+// Absent from an app without mobile.
+const mobileIcons = existsSync(mobileDir)
+  ? [
+      // The App Store refuses an icon with transparency.
+      mobileIcon('icon.png', 1024, square, { opaque: true }),
+      mobileIcon('android-icon-background.png', 512, square + noMark),
+      mobileIcon('android-icon-foreground.png', 512, adaptive),
+      mobileIcon('android-icon-monochrome.png', 512, adaptive + whiteMark),
+      mobileIcon('splash-icon.png', 512, noBackground),
+    ]
+  : []
 
 const splashes = startupImages.map(({ file, width, height, theme }) => ({
-  file: `splash/${file}`,
+  file: new URL(`splash/${file}`, publicDir),
   width,
   height,
+  css: rounded,
   scale: SPLASH_SCALE,
-  background: colors[theme].background,
+  color: colors[theme].background,
+  opaque: true,
 }))
 
 for (const folder of ['icons/', 'splash/']) {
   await rm(new URL(folder, publicDir), { recursive: true, force: true })
   await mkdir(new URL(folder, publicDir))
 }
-const browser = await chromium.launch()
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+})
 const page = await browser.newPage()
-for (const image of [...icons, ...splashes]) {
-  const { file, width, height, scale, background, corner = 0 } = image
+for (const image of [...icons, ...mobileIcons, ...splashes]) {
+  const { file, width, height, css, opaque, scale = 1 } = image
   await page.setViewportSize({ width, height })
   await page.setContent(`
-    <body style="margin:0;height:100vh;display:grid;place-items:center;
-      background:${background};border-radius:${width * corner}px">
-      <img src="data:image/svg+xml;base64,${logo}" width="${width * scale}">
-    </body>
-    <style>html { background: transparent }</style>`)
-  await page.locator('img').evaluate((img) => img.decode())
-  await page.screenshot({
-    path: new URL(file, publicDir).pathname,
-    omitBackground: true,
-  })
+    <style>
+      html { background: ${image.color ?? 'transparent'} }
+      body { margin: 0; height: 100vh; display: grid; place-items: center }
+      svg { display: block; width: ${width * scale}px; height: auto }
+      ${css}
+    </style>
+    ${logo}`)
+  for (const part of ['background', 'mark'])
+    if ((await page.locator(`#${part}`).count()) !== 1)
+      throw new Error(`logo.svg needs one element with the id "${part}".`)
+  await page.screenshot({ path: file.pathname, omitBackground: !opaque })
 }
 await browser.close()
-console.log(`${icons.length} icons and ${splashes.length} launch screens.`)
+console.log(
+  `${icons.length + mobileIcons.length} icons and ${splashes.length} launch screens.`,
+)

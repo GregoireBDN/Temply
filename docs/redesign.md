@@ -29,6 +29,5 @@ Le premier niveau suffit pour une app qu'on ne confond plus avec une autre.
 
 ## Ce que `pnpm tokens` ne change pas
 
-- `apps/web/public/logo.svg`, qui sert aussi dans les emails. Puis `pnpm --filter @temply/web icons` redessine les icônes et les écrans de démarrage de l'app web, avec le logo et les couleurs.
-- Les icônes de l'app mobile, dans `apps/mobile/assets`, et leur fond Android dans `apps/mobile/app.json`.
+- Le logo, `apps/web/public/logo.svg`. Gardez ses deux parties, `background` (le fond) et `mark` (le signe), puis lancez `pnpm --filter @temply/web icons` : les icônes et les écrans de démarrage du web, du mobile et des emails sont redessinés avec le logo et les couleurs.
 - La police du mobile, qui est celle du téléphone.

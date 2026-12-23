@@ -34,7 +34,7 @@ export function EmailLayout(props: EmailLayoutProps) {
         <Table style={styles.container}>
           <Row style={styles.header}>
             <img
-              src={`${APP_URL}/logo.svg`}
+              src={`${APP_URL}/icons/icon-192.png`} // Gmail shows no SVG
               alt={APP_NAME}
               height={36}
               style={styles.logo}
