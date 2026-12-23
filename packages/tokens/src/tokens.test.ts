@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { contrast, toHex } from './color.ts'
 import { withDesignTokens } from './design-md.ts'
 import { colors } from './index.ts'
+import { withLogoColors } from './logo.ts'
 import { emailTokens, withSplashColor } from './outside.ts'
 import { palettes } from './palette.ts'
 import type { ColorName } from './palette.ts'
@@ -80,4 +81,21 @@ it('changes only the splash screen of app.json', () => {
   expect(withSplashColor(appJson('#000000'))).toBe(
     appJson(toHex(palettes.light.primary)),
   )
+})
+
+describe('withLogoColors', () => {
+  const svg = '<svg><style>:root { --old: 1 }</style><path/></svg>'
+
+  it.each(['light', 'dark'] as const)('takes the %s palette', (scheme) => {
+    const { primary, 'primary-foreground': front } = palettes[scheme]
+    const logo = withLogoColors(svg, scheme)
+    expect(logo).toContain(`--background: ${toHex(primary)}`)
+    expect(logo).toContain(`--front: ${toHex(front)}`)
+    expect(logo).not.toContain('--old')
+  })
+
+  it('leaves alone a logo that has its own colours', () => {
+    const own = '<svg><path fill="#123456"/></svg>'
+    expect(withLogoColors(own, 'dark')).toBe(own)
+  })
 })

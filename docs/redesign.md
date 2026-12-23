@@ -23,11 +23,11 @@ Le premier niveau suffit pour une app qu'on ne confond plus avec une autre.
 ## Le faire à la main
 
 1. Modifiez `packages/tokens/src/palette.ts`. `background`, `foreground`, `primary` et `radius` changent presque tout.
-2. Lancez `pnpm tokens` : le web, les emails, l'écran de démarrage du mobile et les valeurs de `DESIGN.md` suivent.
+2. Lancez `pnpm tokens` : le web, les emails, le logo, l'écran de démarrage du mobile et les valeurs de `DESIGN.md` suivent. Puis `pnpm --filter @temply/web icons` redessine les icônes du web, du mobile et des emails.
 3. Lancez `pnpm look essai` : des captures en clair et en sombre arrivent dans `.look/essai/`.
 4. Lancez `pnpm --filter @temply/tokens test` : il dit si un texte se lit mal sur son fond.
 
 ## Ce que `pnpm tokens` ne change pas
 
-- Le logo, `apps/web/public/logo.svg`. Gardez ses deux parties, `background` (le fond) et `mark` (le signe), puis lancez `pnpm --filter @temply/web icons` : les icônes et les écrans de démarrage du web, du mobile et des emails sont redessinés avec le logo et les couleurs.
+- Le dessin du logo, `apps/web/public/logo.svg`. Gardez ses deux parties, `background` (le fond) et `mark` (le signe). Il prend les couleurs de l'app par les variables de son `<style>` : `--background` est `primary`, `--front` est le texte posé dessus, `--middle` et `--back` en sont déduites. Un logo qui a ses propres couleurs s'écrit sans `<style>`, et `logo-dark.svg` en devient une copie.
 - La police du mobile, qui est celle du téléphone.

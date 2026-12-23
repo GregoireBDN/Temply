@@ -1,5 +1,6 @@
 // Draws the icons and the launch screens of the web and mobile apps from the
-// two parts of `public/logo.svg` (`#background` and `#mark`) and the palette.
+// two parts of `public/logo.svg` (`#background` and `#mark`), in the colours
+// that `pnpm tokens` gives it.
 // Run it when either changes:
 //
 //   pnpm --filter @temply/web icons
@@ -13,7 +14,10 @@ import { startupImages } from '../src/lib/pwa/startup-images.ts'
 
 const publicDir = new URL('../public/', import.meta.url)
 const mobileDir = new URL('../../mobile/assets/images/', import.meta.url)
-const logo = await readFile(new URL('logo.svg', publicDir), 'utf8')
+const logos = {
+  light: await readFile(new URL('logo.svg', publicDir), 'utf8'),
+  dark: await readFile(new URL('logo-dark.svg', publicDir), 'utf8'),
+}
 
 /** Size of the mark: Android cuts a circle of 80 %, or 61 % in a native app. */
 const MASKABLE_SCALE = 0.8
@@ -58,6 +62,10 @@ const mobileIcons = existsSync(mobileDir)
   ? [
       // The App Store refuses an icon with transparency.
       mobileIcon('icon.png', 1024, square, { opaque: true }),
+      mobileIcon('icon-dark.png', 1024, square, {
+        opaque: true,
+        theme: 'dark',
+      }),
       mobileIcon('android-icon-background.png', 512, square + noMark),
       mobileIcon('android-icon-foreground.png', 512, adaptive),
       mobileIcon('android-icon-monochrome.png', 512, adaptive + whiteMark),
@@ -69,6 +77,7 @@ const splashes = startupImages.map(({ file, width, height, theme }) => ({
   file: new URL(`splash/${file}`, publicDir),
   width,
   height,
+  theme,
   css: rounded,
   scale: SPLASH_SCALE,
   color: colors[theme].background,
@@ -93,7 +102,7 @@ for (const image of [...icons, ...mobileIcons, ...splashes]) {
       svg { display: block; width: ${width * scale}px; height: auto }
       ${css}
     </style>
-    ${logo}`)
+    ${logos[image.theme ?? 'light']}`)
   for (const part of ['background', 'mark'])
     if ((await page.locator(`#${part}`).count()) !== 1)
       throw new Error(`logo.svg needs one element with the id "${part}".`)

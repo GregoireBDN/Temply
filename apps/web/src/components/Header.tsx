@@ -19,7 +19,16 @@ export default function Header() {
             to={ROUTES.home}
             className="inline-flex items-center no-underline"
           >
-            <img src="/logo.svg" alt="Temply" className="h-8 w-auto" />
+            <img
+              src="/logo.svg"
+              alt="Temply"
+              className="h-8 w-auto dark:hidden"
+            />
+            <img
+              src="/logo-dark.svg"
+              alt="Temply"
+              className="hidden h-8 w-auto dark:block"
+            />
           </Link>
         </h2>
 

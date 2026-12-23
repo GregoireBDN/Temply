@@ -31,6 +31,8 @@
         "$TURBO_ROOT$/packages/ui/src/tokens.css",
         "$TURBO_ROOT$/packages/ui/src/font.css",
         "$TURBO_ROOT$/apps/api/src/email/tokens.ts",
+        "$TURBO_ROOT$/apps/web/public/logo.svg",
+        "$TURBO_ROOT$/apps/web/public/logo-dark.svg",
         "$TURBO_ROOT$/apps/mobile/app.json"
       ]
     },

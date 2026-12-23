@@ -141,7 +141,7 @@ Screens live in `apps/mobile/src/app/` (Expo Router): `(auth)` when signed out, 
 
 ## Design tokens (`@temply/tokens`)
 
-`packages/tokens/src/palette.ts` is the file to edit to give an app its look (colours, corner, web font); `scale.ts` holds the mobile spacing and text styles. The mobile app reads them directly; `pnpm tokens` writes the web's CSS (`tokens.css` and `font.css` of `packages/ui/src`), the emails' colours (`apps/api/src/email/tokens.ts`), the mobile splash colour and the values at the top of `DESIGN.md`, and `pnpm lint` fails when one is out of date. `pnpm look <name>` takes pictures of the main components with the current look, in `.look/<name>/`. A test checks the contrast of every text and surface pair.
+`packages/tokens/src/palette.ts` is the file to edit to give an app its look (colours, corner, web font); `scale.ts` holds the mobile spacing and text styles. The mobile app reads them directly; `pnpm tokens` writes the web's CSS (`tokens.css` and `font.css` of `packages/ui/src`), the emails' colours (`apps/api/src/email/tokens.ts`), the logo's (`logo.svg`, and `logo-dark.svg` for the dark theme; then run `icons`), the mobile splash colour and the values at the top of `DESIGN.md`, and `pnpm lint` fails when one is out of date. `pnpm look <name>` takes pictures of the main components with the current look, in `.look/<name>/`. A test checks the contrast of every text and surface pair.
 
 ## Component Library (`@temply/ui` + `apps/ui-docs`)
 
