@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { X } from 'lucide-react'
-import { authControllerLogin } from '#/api'
+import { authControllerLogin } from '@temply/api-client'
 import {
   isRateLimited,
   rateLimitMessage,

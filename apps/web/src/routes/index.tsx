@@ -12,8 +12,8 @@ import {
   SparklesIcon,
   ZapIcon,
 } from 'lucide-react'
-import { authControllerResendVerification } from '#/api'
-import type { UserDto } from '#/api/types.gen'
+import { authControllerResendVerification } from '@temply/api-client'
+import type { UserDto } from '@temply/api-client'
 import { isRateLimited, rateLimitMessage } from '#/lib/api-errors'
 import {
   Button,

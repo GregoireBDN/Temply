@@ -1,4 +1,4 @@
-import { profileControllerRemove, profileControllerUpdate } from '#/api'
+import { profileControllerRemove, profileControllerUpdate } from '@temply/api-client'
 import { getMe } from '#/lib/auth'
 import { useAuth } from '#/lib/auth-context'
 import { ROUTES } from '#/lib/routes'

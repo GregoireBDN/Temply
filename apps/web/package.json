@@ -14,8 +14,7 @@
     "lint": "eslint",
     "format": "prettier --write . && eslint --fix",
     "check": "prettier --check .",
-    "check-types": "tsc --noEmit",
-    "generate": "openapi-ts"
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -24,6 +23,7 @@
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-start": "1.169.5",
     "@tanstack/router-plugin": "^1.132.0",
+    "@temply/api-client": "workspace:*",
     "@temply/shared": "workspace:*",
     "@temply/ui": "workspace:*",
     "clsx": "^2.1.1",
@@ -41,7 +41,6 @@
     "zod": "4.6.6"
   },
   "devDependencies": {
-    "@hey-api/openapi-ts": "^0.97.3",
     "@playwright/test": "^1.61.1",
     "@tanstack/devtools-vite": "0.8.1",
     "@tanstack/eslint-config": "0.4.0",

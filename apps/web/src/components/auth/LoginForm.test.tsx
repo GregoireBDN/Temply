@@ -11,7 +11,7 @@ const { authControllerLogin, navigate, refresh } = vi.hoisted(() => ({
   refresh: vi.fn(),
 }))
 
-vi.mock('#/api', () => ({ authControllerLogin }))
+vi.mock('@temply/api-client', () => ({ authControllerLogin }))
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }))
 vi.mock('#/lib/auth-context', () => ({ useAuth: () => ({ refresh }) }))
 

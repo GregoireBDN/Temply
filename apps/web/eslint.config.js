@@ -23,7 +23,6 @@ export default [
       '.output/**',
       '.nitro/**',
       'dist/**',
-      'src/api/**',
       'src/routeTree.gen.ts',
     ],
   },

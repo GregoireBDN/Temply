@@ -1,7 +1,7 @@
 import { usePostHog } from '@posthog/react'
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { authControllerLogout, authControllerMe } from '#/api'
-import type { UserDto } from '#/api/types.gen'
+import { authControllerLogout, authControllerMe } from '@temply/api-client'
+import type { UserDto } from '@temply/api-client'
 import { analyticsEnabled } from '#/lib/analytics'
 import { applyThemeMode } from '#/lib/use-theme'
 
