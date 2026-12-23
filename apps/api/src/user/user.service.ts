@@ -1,39 +1,22 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { eq } from 'drizzle-orm'
 import { DatabaseService } from '#/database/database.service'
-import { type InsertUser, type SelectUser, usersTable } from '#/user/user.schema'
+import { type PublicUser, publicUserColumns, usersTable } from '#/user/user.schema'
+import type { UpdateProfileDto } from '#/user/user.dto'
 
 @Injectable()
 export class UserService {
   constructor(private readonly db: DatabaseService) {}
 
-  async findAll(): Promise<SelectUser[]> {
-    return this.db.db.select().from(usersTable)
-  }
-
-  async findOne(id: string): Promise<SelectUser> {
-    const [user] = await this.db.db
-      .select()
-      .from(usersTable)
-      .where(eq(usersTable.id, id))
-
-    if (!user) throw new NotFoundException(`User ${id} not found`)
-    return user
-  }
-
-  async create(data: InsertUser): Promise<SelectUser> {
-    const [user] = await this.db.db.insert(usersTable).values(data).returning()
-    return user
-  }
-
-  async update(id: string, data: Partial<InsertUser>): Promise<SelectUser> {
+  async update(id: string, { name, theme }: UpdateProfileDto): Promise<PublicUser> {
     const [user] = await this.db.db
       .update(usersTable)
-      .set(data)
+      // Named fields only: a new column never becomes writable by accident.
+      .set({ name, theme, updatedAt: new Date() })
       .where(eq(usersTable.id, id))
-      .returning()
+      .returning(publicUserColumns)
 
-    if (!user) throw new NotFoundException(`User ${id} not found`)
+    if (!user) throw new NotFoundException('User not found')
     return user
   }
 
@@ -41,8 +24,8 @@ export class UserService {
     const [user] = await this.db.db
       .delete(usersTable)
       .where(eq(usersTable.id, id))
-      .returning()
+      .returning({ id: usersTable.id })
 
-    if (!user) throw new NotFoundException(`User ${id} not found`)
+    if (!user) throw new NotFoundException('User not found')
   }
 }

@@ -19,7 +19,7 @@ import {
 } from '#/auth/auth.schema'
 import { EmailService } from '#/email/email.service'
 import { env } from '#/config/env'
-import { usersTable } from '#/user/user.schema'
+import { publicUserColumns, usersTable } from '#/user/user.schema'
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   AUTH_ERRORS,
@@ -331,7 +331,7 @@ export class AuthService implements OnModuleInit {
 
   async getUser(userId: string) {
     const [user] = await this.db.db
-      .select()
+      .select(publicUserColumns)
       .from(usersTable)
       .where(eq(usersTable.id, userId))
     return user
