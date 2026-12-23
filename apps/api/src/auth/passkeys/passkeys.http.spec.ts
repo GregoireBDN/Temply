@@ -13,6 +13,7 @@ import { AppModule } from '#/app.module'
 import { configureApp } from '#/config/configure-app'
 import { DatabaseService } from '#/database/database.service'
 import {
+  notificationQueueTable,
   oauthAccountsTable,
   passkeyChallengesTable,
   usersTable,
@@ -37,6 +38,7 @@ interface Person {
 
 describe('Passkeys', () => {
   let app: NestFastifyApplication
+  let database: DatabaseService
   let db: DatabaseService['db']
   let requests = 0
 
@@ -104,7 +106,8 @@ describe('Passkeys', () => {
     await configureApp(app)
     await app.init()
     await app.getHttpAdapter().getInstance().ready()
-    db = module.get(DatabaseService).db
+    database = module.get(DatabaseService)
+    db = database.db
   })
 
   afterAll(async () => {
@@ -179,6 +182,26 @@ describe('Passkeys', () => {
     expect((await remove(ada)).statusCode).toBe(204)
     const answer = phone.authenticate(await askSignIn())
     expect((await signIn(answer)).statusCode).toBe(401)
+  })
+
+  it('tells the owner when a passkey is added or deleted', async () => {
+    const ada = await person()
+    const { id } = await withPasskey(ada)
+    await send('DELETE', `passkeys/${id}`, { token: ada.token })
+    const [user] = await db
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.email, ada.email))
+    const told = await database.asOwner(user.id, async () =>
+      database.db
+        .select({ title: notificationQueueTable.title })
+        .from(notificationQueueTable)
+        .orderBy(notificationQueueTable.createdAt),
+    )
+    expect(told.map(({ title }) => title)).toEqual([
+      'Passkey ajoutée',
+      'Passkey supprimée',
+    ])
   })
 
   it('keeps the last way to sign in, even against two deletions at once', async () => {

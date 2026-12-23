@@ -13,6 +13,7 @@ import { configureApp } from '#/config/configure-app'
 import { DatabaseService } from '#/database/database.service'
 import {
   attemptsTable,
+  notificationQueueTable,
   recoveryCodesTable,
   refreshTokensTable,
   totpFactorsTable,
@@ -40,6 +41,7 @@ interface Person {
 
 describe('Second factor', () => {
   let app: NestFastifyApplication
+  let database: DatabaseService
   let db: DatabaseService['db']
   let requests = 0
   const sendConfirmation = vi.fn()
@@ -122,7 +124,8 @@ describe('Second factor', () => {
     await configureApp(app)
     await app.init()
     await app.getHttpAdapter().getInstance().ready()
-    db = module.get(DatabaseService).db
+    database = module.get(DatabaseService)
+    db = database.db
   })
 
   afterAll(async () => {
@@ -192,6 +195,24 @@ describe('Second factor', () => {
   })
 
   describe('setting it up', () => {
+    it('tells the owner when it is turned on, then off', async () => {
+      const ada = await person()
+      await withApp(ada)
+      await send('DELETE', 'auth/second-factor', { token: ada.token })
+      // Already off: nothing to tell.
+      await send('DELETE', 'auth/second-factor', { token: ada.token })
+      const told = await database.asOwner(ada.id, async () =>
+        database.db
+          .select({ title: notificationQueueTable.title })
+          .from(notificationQueueTable)
+          .orderBy(notificationQueueTable.createdAt),
+      )
+      expect(told.map(({ title }) => title)).toEqual([
+        'Double vérification activée',
+        'Double vérification désactivée',
+      ])
+    })
+
     it('is on only once a code was typed', async () => {
       const ada = await person()
       await send('POST', 'auth/second-factor/setup', { token: ada.token })

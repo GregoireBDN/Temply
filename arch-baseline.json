@@ -2,21 +2,22 @@
   "version": 2,
   "measuredOn": "2026-12-23",
   "commit": "6d20657",
-  "sources": { "files": 258, "lines": 21371 },
+  "sources": { "files": 280, "lines": 22962 },
   "api": {
-    "domains": 9,
+    "domains": 10,
     "mutualPairs": ["auth ↔ user"],
     "kernelPairs": [],
     "tablePairs": [],
     "fan": {
       "analytics": { "in": 2, "out": 1 },
-      "auth": { "in": 2, "out": 6 },
+      "auth": { "in": 3, "out": 6 },
       "common": { "in": 2, "out": 1 },
-      "config": { "in": 4, "out": 1 },
-      "database": { "in": 4, "out": 1 },
-      "email": { "in": 2, "out": 1 },
+      "config": { "in": 5, "out": 1 },
+      "database": { "in": 5, "out": 1 },
+      "email": { "in": 3, "out": 1 },
       "health": { "in": 0, "out": 2 },
       "note": { "in": 0, "out": 2 },
+      "notification": { "in": 0, "out": 4 },
       "user": { "in": 1, "out": 2 }
     },
     "fileCycles": [],
@@ -34,13 +35,14 @@
     ]
   },
   "web": {
-    "domains": 3,
+    "domains": 4,
     "mutualPairs": [],
     "kernelPairs": [],
     "tablePairs": [],
     "fan": {
       "app-nav": { "in": 0, "out": 0 },
       "auth": { "in": 1, "out": 0 },
+      "notifications": { "in": 0, "out": 0 },
       "profile": { "in": 0, "out": 1 }
     },
     "fileCycles": [],
@@ -57,7 +59,7 @@
     }
   },
   "functions": {
-    "long": { "count": 1, "items": { "apps/api/src/main.ts bootstrap": [82] } },
+    "long": { "count": 0, "items": {} },
     "manyParams": {
       "count": 2,
       "items": {
@@ -143,5 +145,5 @@
     }
   },
   "updatedOn": "2026-12-23",
-  "updatedAt": "0e5f9cb"
+  "updatedAt": "6c5fb6d"
 }

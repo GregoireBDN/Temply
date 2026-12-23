@@ -77,7 +77,7 @@ Run it after changing API DTOs or controllers. Annotate every endpoint with `@ne
 
 ## API Architecture (NestJS)
 
-Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller.ts`, `*.service.ts`, and `*.schema.ts`. Current modules: `Auth`, `User`, `Email`, `Database`, `Analytics`, `Health`, and `Note`, the example of a private resource.
+Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller.ts`, `*.service.ts`, and `*.schema.ts`. Current modules: `Auth`, `User`, `Email`, `Database`, `Analytics`, `Health`, `Notification`, and `Note`, the example of a private resource.
 
 **Database**: `DatabaseService` exposes `db` (a Drizzle `PostgresJsDatabase`). All tables extend `coreColumns` from `apps/api/src/database/schema/core.schema.ts` which adds `id` (UUID PK), `createdAt`, `updatedAt`. Import schemas via `apps/api/src/database/schema/index.ts`.
 
@@ -107,6 +107,8 @@ The password alone has two more protections, which the other paths do not need: 
 
 **Email**: `EmailModule` renders React Email templates (`apps/api/src/email/templates/*.tsx`) to HTML via `react-email` and sends them with `nodemailer` over SMTP. In dev, SMTP points at **Mailpit** (`localhost:1025`, web UI at `localhost:8025`) started by `docker compose`.
 
+**Notifications** (`src/notification/`, [`docs/notifications.md`](docs/notifications.md)): `NotificationService.notify(kind, message)`, as the current user, is the only way to send one. It writes a row in the user's transaction; `NotificationSender`, started by `main.ts`, sends it by push and email, and reads the user's choices and quiet hours at that moment. A new kind goes in `notification-kinds.ts`, without a migration. A device belongs to a session and stops with it. The text shows on a locked screen: never put anything private in it.
+
 **Path alias**: `#/*` resolves to `./src/*` in both the API and web apps.
 
 ## Web Architecture (TanStack Start)
@@ -119,7 +121,7 @@ File-based routing via TanStack Router — routes live in `apps/web/src/routes/`
 
 **States**: `defaultPendingComponent` (`PagePending`) and `defaultErrorComponent` (`RouteError`) cover every route; a card that loads or fails by itself uses `SkeletonList` and `ErrorState`.
 
-**Installed app** (`src/lib/pwa/`): `/manifest.json` and `/sw.js` are server routes, coloured from `@temply/tokens`. The service worker opens no cache: it only answers a failed page load with the offline page it carries. Pages answer `no-store`. Never make it store a page or an API answer. `pnpm --filter @temply/web icons` redraws the icons and the iPhone launch screens from `public/logo.svg` and the palette. On a phone, the navigation is `AppTabBar` (`src/components/app-nav/`).
+**Installed app** (`src/lib/pwa/`): `/manifest.json` and `/sw.js` are server routes, coloured from `@temply/tokens`. The service worker opens no cache: it answers a failed page load with the offline page it carries, and shows the notifications. Pages answer `no-store`. Never make it store a page or an API answer. `pnpm --filter @temply/web icons` redraws the icons and the iPhone launch screens from `public/logo.svg` and the palette. On a phone, the navigation is `AppTabBar` (`src/components/app-nav/`).
 
 **Auth state**: client auth context in `apps/web/src/lib/auth-context.tsx`; theme via `apps/web/src/lib/use-theme.ts`.
 

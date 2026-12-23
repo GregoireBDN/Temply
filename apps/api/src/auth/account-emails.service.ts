@@ -7,6 +7,7 @@ import {
 import * as bcrypt from 'bcryptjs'
 import { eq } from 'drizzle-orm'
 import { usersTable } from '#/database/schema'
+import { AccountEvents } from '#/auth/account-events'
 import { AttemptsService } from '#/auth/attempts.service'
 import { EmailTokensService } from '#/auth/email-tokens.service'
 import { SessionsService } from '#/auth/sessions.service'
@@ -26,6 +27,7 @@ export class AccountEmailsService {
     private readonly tokens: EmailTokensService,
     private readonly sessions: SessionsService,
     private readonly email: EmailService,
+    private readonly events: AccountEvents,
     private readonly attempts: AttemptsService,
   ) {}
 
@@ -135,5 +137,6 @@ export class AccountEmailsService {
       return changed
     })
     await this.attempts.clear('password', user.email)
+    await this.events.emit(userId, { type: 'password_changed' })
   }
 }

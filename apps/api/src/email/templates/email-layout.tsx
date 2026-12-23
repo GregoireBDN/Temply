@@ -11,9 +11,11 @@ interface EmailLayoutProps {
   /** The one button of the email, when it has a page to open. */
   action?: { label: string; url: string }
   /** The same thing without the button, for an email read on another device. */
-  code: string
+  code?: string
+  /** Above the button. */
+  text?: string
   /** What to do when the email was not expected. */
-  unexpected: string
+  unexpected: ReactNode
 }
 
 /**
@@ -21,7 +23,7 @@ interface EmailLayoutProps {
  * ignore everything else.
  */
 export function EmailLayout(props: EmailLayoutProps) {
-  const { title, preview, action, code, unexpected } = props
+  const { title, preview, action, code, text, unexpected } = props
   return (
     <html lang="fr">
       <head>
@@ -42,6 +44,7 @@ export function EmailLayout(props: EmailLayoutProps) {
           </Row>
           <Row style={styles.content}>
             <h1 style={styles.title}>{title}</h1>
+            {text ? <p style={styles.text}>{text}</p> : null}
             {action ? (
               <p style={styles.action}>
                 <a href={action.url} style={styles.button}>
@@ -51,13 +54,7 @@ export function EmailLayout(props: EmailLayoutProps) {
             ) : (
               <br />
             )}
-            <Table>
-              <Row style={styles.codeBox}>
-                {action && <p style={styles.caption}>Ou entrez ce code :</p>}
-                <p style={styles.code}>{code}</p>
-                <p style={styles.caption}>Valable 15 minutes.</p>
-              </Row>
-            </Table>
+            {code ? <Code value={code} alone={!action} /> : null}
             <p style={styles.note}>{unexpected}</p>
             {action && (
               <p style={styles.note}>
@@ -76,6 +73,19 @@ export function EmailLayout(props: EmailLayoutProps) {
         </Table>
       </body>
     </html>
+  )
+}
+
+/** `alone`: the email has no button, only this code. */
+function Code({ value, alone }: { value: string; alone: boolean }) {
+  return (
+    <Table>
+      <Row style={styles.codeBox}>
+        {!alone && <p style={styles.caption}>Ou entrez ce code :</p>}
+        <p style={styles.code}>{value}</p>
+        <p style={styles.caption}>Valable 15 minutes.</p>
+      </Row>
+    </Table>
   )
 }
 
@@ -107,7 +117,7 @@ function Row({ children, style }: BoxProps) {
   )
 }
 
-const styles = {
+export const styles = {
   body: {
     backgroundColor: t.background,
     fontFamily: t.fontFamily,
@@ -135,6 +145,13 @@ const styles = {
     fontWeight: '700',
     lineHeight: '1.3',
     margin: 0,
+    textAlign: 'center',
+  },
+  text: {
+    color: t.foreground,
+    fontSize: '15px',
+    lineHeight: '1.5',
+    margin: '12px 0 0',
     textAlign: 'center',
   },
   action: { margin: '28px 0', textAlign: 'center' },

@@ -4,7 +4,11 @@ import { AnalyticsService } from '#/analytics'
 import { SessionsService } from '#/auth/sessions.service'
 import type { SessionTokens } from '#/auth/sessions.service'
 import { DatabaseService } from '#/database/database.service'
-import { oauthAccountsTable, passkeysTable, usersTable } from '#/database/schema'
+import {
+  oauthAccountsTable,
+  passkeysTable,
+  usersTable,
+} from '#/database/schema'
 import type { Identity } from './id-token'
 import { OAuthError } from './oauth.service'
 
