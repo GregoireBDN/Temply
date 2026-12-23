@@ -264,6 +264,39 @@
         ]
       }
     },
+    "/api/auth/reset-password/code": {
+      "post": {
+        "operationId": "AuthController_resetPasswordWithCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "success": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/auth/verify-email": {
       "post": {
         "operationId": "AuthController_verifyEmail",
@@ -292,6 +325,44 @@
             }
           }
         },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/verify-email/code": {
+      "post": {
+        "operationId": "AuthController_verifyEmailWithCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "example": {
+                    "success": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
         "tags": [
           "Auth"
         ]
@@ -755,6 +826,25 @@
           "password"
         ]
       },
+      "ResetPasswordCodeDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "code",
+          "password"
+        ]
+      },
       "VerifyEmailDto": {
         "type": "object",
         "properties": {
@@ -764,6 +854,17 @@
         },
         "required": [
           "token"
+        ]
+      },
+      "VerifyEmailCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
         ]
       },
       "SessionTokensDto": {

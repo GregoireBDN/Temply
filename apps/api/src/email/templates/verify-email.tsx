@@ -12,15 +12,17 @@ import {
   Text,
 } from '@react-email/components'
 import { emailTokens as t } from '#/email/tokens'
+import { EmailCode } from './email-code'
 
 interface VerifyEmailProps {
   verifyUrl: string
+  code: string
 }
 
 const APP_NAME = 'Temply'
 const APP_URL = process.env['APP_URL'] ?? 'http://localhost:3000'
 
-export function VerifyEmail({ verifyUrl }: VerifyEmailProps) {
+export function VerifyEmail({ verifyUrl, code }: VerifyEmailProps) {
   return (
     <Html lang="fr">
       <Head />
@@ -54,6 +56,8 @@ export function VerifyEmail({ verifyUrl }: VerifyEmailProps) {
                 Vérifier mon adresse email
               </Button>
             </Section>
+
+            <EmailCode code={code} />
 
             <Hr style={divider} />
 

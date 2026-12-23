@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   OnModuleInit,
@@ -12,23 +11,19 @@ import { and, eq, isNull } from 'drizzle-orm'
 import { AnalyticsService } from '#/analytics/analytics.service'
 import { DatabaseService } from '#/database/database.service'
 import {
-  emailVerificationTokensTable,
   oauthAccountsTable,
-  passwordResetTokensTable,
   refreshTokensTable,
 } from '#/auth/auth.schema'
-import { EmailService } from '#/email/email.service'
+import { AccountEmailsService } from '#/auth/account-emails.service'
 import { env } from '#/config/env'
 import { publicUserColumns, usersTable } from '#/user/user.schema'
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   AUTH_ERRORS,
   BCRYPT_SALT_ROUNDS,
-  EMAIL_VERIFICATION_TTL_MS,
-  PASSWORD_RESET_TTL_MS,
   REFRESH_TOKEN_TTL_MS,
 } from './auth.constants'
-import type { ForgotPasswordDto, LoginDto, RegisterDto } from './dto/auth.dto'
+import type { LoginDto, RegisterDto } from './dto/auth.dto'
 
 /** A freshly minted access token + refresh token pair for one session. */
 export interface SessionTokens {
@@ -60,7 +55,7 @@ export class AuthService implements OnModuleInit {
   constructor(
     private readonly db: DatabaseService,
     private readonly jwt: JwtService,
-    private readonly email: EmailService,
+    private readonly accountEmails: AccountEmailsService,
     private readonly analytics: AnalyticsService,
   ) {}
 
@@ -171,65 +166,9 @@ export class AuthService implements OnModuleInit {
       .values({ email: dto.email, name: dto.name, passwordHash })
       .returning()
 
-    await this.sendVerificationEmail(user.id, user.email)
+    await this.accountEmails.sendVerification(user)
     this.analytics.capture(user.id, 'user_signed_up', { method: 'password' })
     return this.createSession(user.id)
-  }
-
-  private async sendVerificationEmail(userId: string, email: string): Promise<void> {
-    const token = crypto.randomBytes(32).toString('hex')
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
-    const expiresAt = new Date(Date.now() + EMAIL_VERIFICATION_TTL_MS)
-
-    await this.db.db.insert(emailVerificationTokensTable).values({
-      userId,
-      tokenHash,
-      expiresAt,
-    })
-
-    const verifyUrl = `${env.APP_URL}/verify-email?token=${token}`
-    await this.email.sendEmailVerification(email, verifyUrl)
-  }
-
-  async verifyEmail(token: string): Promise<void> {
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
-    const [record] = await this.db.db
-      .select()
-      .from(emailVerificationTokensTable)
-      .where(
-        and(
-          eq(emailVerificationTokensTable.tokenHash, tokenHash),
-          isNull(emailVerificationTokensTable.usedAt),
-        ),
-      )
-
-    if (!record || record.expiresAt < new Date()) {
-      throw new BadRequestException(AUTH_ERRORS.INVALID_VERIFICATION_LINK)
-    }
-
-    const now = new Date()
-    await this.db.db
-      .update(usersTable)
-      .set({ emailVerifiedAt: now })
-      .where(eq(usersTable.id, record.userId))
-    await this.db.db
-      .update(emailVerificationTokensTable)
-      .set({ usedAt: now })
-      .where(eq(emailVerificationTokensTable.id, record.id))
-  }
-
-  async resendVerification(userId: string): Promise<void> {
-    const [user] = await this.db.db
-      .select()
-      .from(usersTable)
-      .where(eq(usersTable.id, userId))
-
-    if (!user) throw new UnauthorizedException(AUTH_ERRORS.USER_NOT_FOUND)
-    if (user.emailVerifiedAt) {
-      throw new BadRequestException(AUTH_ERRORS.EMAIL_ALREADY_VERIFIED)
-    }
-
-    await this.sendVerificationEmail(user.id, user.email)
   }
 
   async login(dto: LoginDto): Promise<SessionTokens> {
@@ -335,55 +274,5 @@ export class AuthService implements OnModuleInit {
       .from(usersTable)
       .where(eq(usersTable.id, userId))
     return user
-  }
-
-  async forgotPassword(dto: ForgotPasswordDto): Promise<void> {
-    const [user] = await this.db.db
-      .select()
-      .from(usersTable)
-      .where(eq(usersTable.email, dto.email))
-
-    if (!user || !user.passwordHash) return
-
-    const token = crypto.randomBytes(32).toString('hex')
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
-    const expiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS)
-
-    await this.db.db.insert(passwordResetTokensTable).values({
-      userId: user.id,
-      tokenHash,
-      expiresAt,
-    })
-
-    const resetUrl = `${env.APP_URL}/reset-password?token=${token}`
-    await this.email.sendPasswordReset(user.email, resetUrl)
-  }
-
-  async resetPassword(token: string, password: string): Promise<void> {
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
-    const [record] = await this.db.db
-      .select()
-      .from(passwordResetTokensTable)
-      .where(
-        and(
-          eq(passwordResetTokensTable.tokenHash, tokenHash),
-          isNull(passwordResetTokensTable.usedAt),
-        ),
-      )
-
-    if (!record || record.expiresAt < new Date()) {
-      throw new BadRequestException(AUTH_ERRORS.INVALID_RESET_TOKEN)
-    }
-
-    const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS)
-    const now = new Date()
-    await this.db.db
-      .update(usersTable)
-      .set({ passwordHash })
-      .where(eq(usersTable.id, record.userId))
-    await this.db.db
-      .update(passwordResetTokensTable)
-      .set({ usedAt: now })
-      .where(eq(passwordResetTokensTable.id, record.id))
   }
 }

@@ -1,4 +1,15 @@
-import { pgTable, timestamp, unique, uuid, varchar } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import {
+  check,
+  index,
+  integer,
+  pgTable,
+  timestamp,
+  unique,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core'
+import { CODE_MAX_ATTEMPTS } from '#/auth/auth.constants'
 import { coreColumns } from '#/database/schema/core.schema'
 import { usersTable } from '#/user/user.schema'
 
@@ -15,7 +26,12 @@ export const oauthAccountsTable = pgTable(
   (t) => [unique().on(t.provider, t.providerId)],
 )
 
-export const passwordResetTokensTable = pgTable('password_reset_tokens', {
+/**
+ * One email sent to an account. It carries a link (`tokenHash`) and a short code
+ * to type in the app (`codeHash`): using one uses up the other. Neither is ever
+ * stored in clear, and `codeAttempts` counts every try of the code.
+ */
+const emailTokenColumns = () => ({
   ...coreColumns,
   userId: uuid('user_id')
     .notNull()
@@ -23,17 +39,39 @@ export const passwordResetTokensTable = pgTable('password_reset_tokens', {
   tokenHash: varchar('token_hash', { length: 255 }).notNull().unique(),
   expiresAt: timestamp('expires_at').notNull(),
   usedAt: timestamp('used_at'),
+  /** Empty for an email sent before the codes existed: only its link works. */
+  codeHash: varchar('code_hash', { length: 64 }),
+  codeExpiresAt: timestamp('code_expires_at'),
+  codeAttempts: integer('code_attempts').notNull().default(0),
 })
 
-export const emailVerificationTokensTable = pgTable('email_verification_tokens', {
-  ...coreColumns,
-  userId: uuid('user_id')
-    .notNull()
-    .references(() => usersTable.id, { onDelete: 'cascade' }),
-  tokenHash: varchar('token_hash', { length: 255 }).notNull().unique(),
-  expiresAt: timestamp('expires_at').notNull(),
-  usedAt: timestamp('used_at'),
-})
+const attemptsRange = sql.raw(`between 0 and ${CODE_MAX_ATTEMPTS}`)
+
+export const passwordResetTokensTable = pgTable(
+  'password_reset_tokens',
+  emailTokenColumns(),
+  (t) => [
+    index('password_reset_tokens_user_idx').on(t.userId, t.createdAt),
+    check('password_reset_tokens_attempts', sql`${t.codeAttempts} ${attemptsRange}`),
+    check(
+      'password_reset_tokens_code_expires',
+      sql`(${t.codeHash} is null) = (${t.codeExpiresAt} is null)`,
+    ),
+  ],
+)
+
+export const emailVerificationTokensTable = pgTable(
+  'email_verification_tokens',
+  emailTokenColumns(),
+  (t) => [
+    index('email_verification_tokens_user_idx').on(t.userId, t.createdAt),
+    check('email_verification_tokens_attempts', sql`${t.codeAttempts} ${attemptsRange}`),
+    check(
+      'email_verification_tokens_code_expires',
+      sql`(${t.codeHash} is null) = (${t.codeExpiresAt} is null)`,
+    ),
+  ],
+)
 
 /**
  * Rotating refresh tokens. Each row is one refresh token in a session:

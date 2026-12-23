@@ -13,14 +13,18 @@ import { ApiBody, ApiCookieAuth, ApiCreatedResponse, ApiExcludeEndpoint, ApiOkRe
 import { Throttle } from '@nestjs/throttler'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { THROTTLE_LIMITS, THROTTLE_TTL } from '#/throttle.config'
+import { AccountEmailsService } from '#/auth/account-emails.service'
 import { AuthService } from '#/auth/auth.service'
 import {
   ForgotPasswordDto,
   LoginDto,
   RegisterDto,
+  ResetPasswordCodeDto,
   ResetPasswordDto,
+  VerifyEmailCodeDto,
   VerifyEmailDto,
 } from '#/auth/dto/auth.dto'
+import { CurrentUser } from '#/auth/decorators/current-user.decorator'
 import { JwtGuard } from '#/auth/guards/jwt.guard'
 import {
   ACCESS_TOKEN_TTL_SECONDS,
@@ -51,7 +55,10 @@ const REFRESH_COOKIE_PATH = '/api/auth'
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly accountEmails: AccountEmailsService,
+  ) {}
 
   @Get('google')
   @ApiExcludeEndpoint()
@@ -204,7 +211,7 @@ export class AuthController {
   @ApiBody({ type: ForgotPasswordDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
-    await this.authService.forgotPassword(dto)
+    await this.accountEmails.forgotPassword(dto)
     return { success: true }
   }
 
@@ -214,7 +221,17 @@ export class AuthController {
   @ApiBody({ type: ResetPasswordDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
   async resetPassword(@Body() dto: ResetPasswordDto) {
-    await this.authService.resetPassword(dto.token, dto.password)
+    await this.accountEmails.resetPassword(dto.token, dto.password)
+    return { success: true }
+  }
+
+  @Post('reset-password/code')
+  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink } })
+  @HttpCode(200)
+  @ApiBody({ type: ResetPasswordCodeDto })
+  @ApiOkResponse({ schema: { example: { success: true } } })
+  async resetPasswordWithCode(@Body() dto: ResetPasswordCodeDto) {
+    await this.accountEmails.resetPasswordWithCode(dto)
     return { success: true }
   }
 
@@ -224,7 +241,19 @@ export class AuthController {
   @ApiBody({ type: VerifyEmailDto })
   @ApiOkResponse({ schema: { example: { success: true } } })
   async verifyEmail(@Body() dto: VerifyEmailDto) {
-    await this.authService.verifyEmail(dto.token)
+    await this.accountEmails.verifyEmail(dto.token)
+    return { success: true }
+  }
+
+  @Post('verify-email/code')
+  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.singleUseLink } })
+  @HttpCode(200)
+  @UseGuards(JwtGuard)
+  @ApiCookieAuth('token')
+  @ApiBody({ type: VerifyEmailCodeDto })
+  @ApiOkResponse({ schema: { example: { success: true } } })
+  async verifyEmailWithCode(@CurrentUser() user: { sub: string }, @Body() dto: VerifyEmailCodeDto) {
+    await this.accountEmails.verifyEmailWithCode(user.sub, dto.code)
     return { success: true }
   }
 
@@ -236,7 +265,7 @@ export class AuthController {
   @ApiOkResponse({ schema: { example: { success: true } } })
   async resendVerification(@Req() req: FastifyRequest) {
     const { sub } = (req as FastifyRequest & { user: { sub: string } }).user
-    await this.authService.resendVerification(sub)
+    await this.accountEmails.resendVerification(sub)
     return { success: true }
   }
 }

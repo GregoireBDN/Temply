@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { EmailField, NameField, PasswordField, TokenField } from './fields'
+import { CodeField, EmailField, NameField, PasswordField, TokenField } from './fields'
 
 export class RegisterDto {
   @EmailField()
@@ -33,6 +33,22 @@ export class VerifyEmailDto {
 export class ResetPasswordDto {
   @TokenField()
   token!: string
+
+  @PasswordField()
+  password!: string
+}
+
+export class VerifyEmailCodeDto {
+  @CodeField()
+  code!: string
+}
+
+export class ResetPasswordCodeDto {
+  @EmailField()
+  email!: string
+
+  @CodeField()
+  code!: string
 
   @PasswordField()
   password!: string

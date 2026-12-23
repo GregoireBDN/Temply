@@ -7,6 +7,14 @@ export const REFRESH_TOKEN_TTL_MS = REFRESH_TOKEN_TTL_SECONDS * 1000
 export const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000
 export const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000
 
+/** Code typed in the app instead of opening the email's link. */
+export const CODE_LENGTH = 6
+export const CODE_TTL_MS = 15 * 60 * 1000
+/** Tries of one code. Also a database rule: changing it needs a migration. */
+export const CODE_MAX_ATTEMPTS = 5
+/** Tries over 24 hours, all codes of an account together: a new code is not a new chance. */
+export const CODE_MAX_DAILY_ATTEMPTS = 20
+
 export const AUTH_ERRORS = {
   EMAIL_IN_USE: 'Email already in use',
   INVALID_CREDENTIALS: 'Invalid credentials',
@@ -15,5 +23,6 @@ export const AUTH_ERRORS = {
   USER_NOT_FOUND: 'User not found',
   EMAIL_ALREADY_VERIFIED: 'Email already verified',
   INVALID_RESET_TOKEN: 'Invalid or expired token',
+  INVALID_CODE: 'Invalid or expired code',
   INVALID_REFRESH_TOKEN: 'Invalid or expired session',
 } as const

@@ -13,15 +13,17 @@ import {
 } from '@react-email/components'
 
 import { emailTokens as t } from '#/email/tokens'
+import { EmailCode } from './email-code'
 
 interface ResetPasswordEmailProps {
   resetUrl: string
+  code: string
 }
 
 const APP_NAME = 'Temply'
 const APP_URL = process.env['APP_URL'] ?? 'http://localhost:3000'
 
-export function ResetPasswordEmail({ resetUrl }: ResetPasswordEmailProps) {
+export function ResetPasswordEmail({ resetUrl, code }: ResetPasswordEmailProps) {
   return (
     <Html lang="fr">
       <Head />
@@ -55,6 +57,8 @@ export function ResetPasswordEmail({ resetUrl }: ResetPasswordEmailProps) {
                 Réinitialiser mon mot de passe
               </Button>
             </Section>
+
+            <EmailCode code={code} />
 
             <Hr style={divider} />
 
