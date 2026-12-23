@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, screen, within } from 'storybook/test'
+import { expect, screen, waitFor, within } from 'storybook/test'
 import { toast } from 'sonner'
 
 import { Button } from './button'
@@ -34,19 +34,39 @@ type Story = StoryObj<typeof meta>
 export const Variants: Story = {
   render: () => (
     <div className="flex flex-wrap gap-3">
-      <Button onClick={() => toast('Event has been created', { description: 'Sunday, December 03, 2023 at 9:00 AM' })}>
+      <Button
+        onClick={() =>
+          toast('Event has been created', {
+            description: 'Sunday, December 03, 2023 at 9:00 AM',
+          })
+        }
+      >
         Default Toast
       </Button>
-      <Button variant="success" onClick={() => toast.success('Operation completed successfully!')}>
+      <Button
+        variant="success"
+        onClick={() => toast.success('Operation completed successfully!')}
+      >
         Success Toast
       </Button>
-      <Button variant="danger" onClick={() => toast.error('Something went wrong. Please try again.')}>
+      <Button
+        variant="danger"
+        onClick={() => toast.error('Something went wrong. Please try again.')}
+      >
         Error Toast
       </Button>
-      <Button variant="warning" onClick={() => toast.warning('Be careful, this action is irreversible.')}>
+      <Button
+        variant="warning"
+        onClick={() =>
+          toast.warning('Be careful, this action is irreversible.')
+        }
+      >
         Warning Toast
       </Button>
-      <Button variant="info" onClick={() => toast.info('A new version is available.')}>
+      <Button
+        variant="info"
+        onClick={() => toast.info('A new version is available.')}
+      >
         Info Toast
       </Button>
       <Button
@@ -73,7 +93,11 @@ export const ClickShowsToast: Story = {
   ),
   play: async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByRole('button', { name: /trigger toast/i }))
-    await expect(await screen.findByText(/saved!/i)).toBeVisible()
+    await userEvent.click(
+      canvas.getByRole('button', { name: /trigger toast/i }),
+    )
+    // The toast fades in (opacity 0 on its first frame): wait for it.
+    const title = await screen.findByText(/saved!/i)
+    await waitFor(() => expect(title).toBeVisible())
   },
 }
