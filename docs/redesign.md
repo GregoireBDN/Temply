@@ -30,4 +30,5 @@ Le premier niveau suffit pour une app qu'on ne confond plus avec une autre.
 ## Ce que `pnpm tokens` ne change pas
 
 - Le dessin du logo, `apps/web/public/logo.svg`. Gardez ses deux parties, `background` (le fond) et `mark` (le signe). Il prend les couleurs de l'app par les variables de son `<style>` : `--background` est `primary`, `--front` est le texte posé dessus, `--middle` et `--back` en sont déduites. Un logo qui a ses propres couleurs s'écrit sans `<style>`, et `logo-dark.svg` en devient une copie.
+- Le nom de l'app dans l'en-tête du site, `apps/web/src/components/Wordmark.tsx`, écrit en trois exemplaires décalés comme le logo. Il suit le nom, la police et la couleur de l'app ; changez son effet si le nouveau logo n'est plus une série.
 - La police du mobile, qui est celle du téléphone.

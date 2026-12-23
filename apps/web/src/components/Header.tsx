@@ -4,6 +4,7 @@ import { Link, useLocation } from '@tanstack/react-router'
 import { Button } from '@temply/ui'
 import { LogOutIcon, SettingsIcon } from 'lucide-react'
 import { LogoutButton } from './app-nav'
+import { Wordmark } from './Wordmark'
 
 export default function Header() {
   const { pathname } = useLocation()
@@ -19,16 +20,7 @@ export default function Header() {
             to={ROUTES.home}
             className="inline-flex items-center no-underline"
           >
-            <img
-              src="/logo.svg"
-              alt="Temply"
-              className="h-8 w-auto dark:hidden"
-            />
-            <img
-              src="/logo-dark.svg"
-              alt="Temply"
-              className="hidden h-8 w-auto dark:block"
-            />
+            <Wordmark className="text-[30px]" />
           </Link>
         </h2>
 
