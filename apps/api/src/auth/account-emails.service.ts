@@ -4,9 +4,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common'
 import * as bcrypt from 'bcryptjs'
-import { and, eq, isNull } from 'drizzle-orm'
-import { refreshTokensTable, usersTable } from '#/database/schema'
+import { eq } from 'drizzle-orm'
+import { usersTable } from '#/database/schema'
 import { EmailTokensService } from '#/auth/email-tokens.service'
+import { SessionsService } from '#/auth/sessions.service'
 import { env } from '#/config/env'
 import { DatabaseService } from '#/database/database.service'
 import { EmailService } from '#/email'
@@ -19,6 +20,7 @@ export class AccountEmailsService {
   constructor(
     private readonly db: DatabaseService,
     private readonly tokens: EmailTokensService,
+    private readonly sessions: SessionsService,
     private readonly email: EmailService,
   ) {}
 
@@ -106,15 +108,7 @@ export class AccountEmailsService {
         .update(usersTable)
         .set({ passwordHash })
         .where(eq(usersTable.id, userId))
-      await tx
-        .update(refreshTokensTable)
-        .set({ revokedAt: new Date(), revokedReason: 'ended' })
-        .where(
-          and(
-            eq(refreshTokensTable.userId, userId),
-            isNull(refreshTokensTable.revokedAt),
-          ),
-        )
+      await this.sessions.endAll(userId, tx)
     })
   }
 }

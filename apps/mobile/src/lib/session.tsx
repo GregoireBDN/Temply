@@ -18,6 +18,10 @@ type State =
 type Session = State & {
   signIn: (...args: Parameters<typeof api.signIn>) => Promise<api.SignInResult>
   signUp: (...args: Parameters<typeof api.signUp>) => Promise<api.SignInResult>
+  /** With the phone's own Apple or Google sheet. */
+  signInWithIdentity: (
+    ...args: Parameters<typeof api.signInWithIdentity>
+  ) => Promise<api.SignInResult>
   signOut: () => Promise<void>
   /** Reads the user again, e.g. after a change or once back online. */
   reload: () => Promise<void>
@@ -66,6 +70,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       reload,
       signIn: (body) => enter(api.signIn(body)),
       signUp: (body) => enter(api.signUp(body)),
+      signInWithIdentity: (body) => enter(api.signInWithIdentity(body)),
       signOut: async () => {
         setState(signedOut)
         await api.signOut()

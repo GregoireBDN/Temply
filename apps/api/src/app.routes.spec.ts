@@ -26,6 +26,7 @@ vi.mock('./config/logger', async (importOriginal) => ({
 /** The only routes reachable without a session. Keep this list short. */
 const PUBLIC_ROUTES = [
   'GET /api/health',
+  'GET /api/auth/providers',
   'GET /api/auth/google',
   'GET /api/auth/google/callback',
   'GET /api/auth/apple',
@@ -38,6 +39,7 @@ const PUBLIC_ROUTES = [
   'POST /api/auth/native/login',
   'POST /api/auth/native/refresh',
   'POST /api/auth/native/logout',
+  'POST /api/auth/native/identity',
   'POST /api/auth/forgot-password',
   'POST /api/auth/reset-password',
   'POST /api/auth/reset-password/code',

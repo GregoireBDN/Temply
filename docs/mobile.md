@@ -24,6 +24,15 @@ L'app trouve l'API toute seule : elle appelle l'ordinateur qui la sert, sur le p
 
 `pnpm --filter @temply/mobile ios` compile l'app avec Xcode sur un Mac et l'installe sur le simulateur, ou sur l'iPhone avec `--device`. Un compte Apple gratuit suffit, mais l'app expire au bout de 7 jours. Il faudra cette voie dès qu'une librairie avec son propre code natif sera ajoutée.
 
+## Se connecter avec Apple
+
+Le bouton apparaît sur iPhone et iPad, et marche dans Expo Go sans réglage tant que l'API tourne en développement. Pour une app compilée :
+
+1. Il faut un compte Apple Developer payant : `usesAppleSignIn` dans `app.json` demande une autorisation que le compte gratuit n'a pas. Avec un compte gratuit, retirez cette ligne.
+2. Mettez l'identifiant de l'app dans `APPLE_NATIVE_CLIENT_IDS`, côté API.
+
+L'App Store impose la connexion Apple à une app qui propose celle de Google.
+
 ## Les vibrations
 
 Elles sont dans les composants de `@temply/ui-native` : un écran n'a rien à faire.

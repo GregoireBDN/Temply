@@ -9,6 +9,7 @@ import {
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
+import { AppleButton } from '@/components/apple-button'
 import { useSession } from '@/lib/session'
 
 export default function SignInScreen() {
@@ -27,12 +28,9 @@ export default function SignInScreen() {
 
   return (
     <Screen withoutHeader centered>
-      <View style={{ gap: space.sm }}>
-        <Text variant="title" accessibilityRole="header">
-          Bon retour
-        </Text>
-        <Text tone="muted">Connectez-vous pour continuer.</Text>
-      </View>
+      <Text variant="title" accessibilityRole="header">
+        Connexion
+      </Text>
       {error ? <Notice tone="error">{error}</Notice> : null}
       <View style={{ gap: space.lg }}>
         <TextField
@@ -58,6 +56,7 @@ export default function SignInScreen() {
         <Button disabled={!email || !password} onPress={submit}>
           Se connecter
         </Button>
+        <AppleButton onError={setError} />
         <Button variant="ghost" onPress={() => router.push('/forgot-password')}>
           Mot de passe oublié ?
         </Button>
