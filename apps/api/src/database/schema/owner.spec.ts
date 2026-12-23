@@ -30,6 +30,7 @@ const WITHOUT_OWNER = [
   'attempts',
   'totp_factors',
   'recovery_codes',
+  'handoffs',
 ]
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0]

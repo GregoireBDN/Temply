@@ -60,7 +60,7 @@ export function rename(text, app) {
     .replaceAll('com.example.temply', app.appId)
     .replaceAll('noreply@temply.app', 'noreply@example.com')
     .replace(
-      /(5432\/|POSTGRES_DB(?:: |:-)|-d |password\/|`)temply(?![a-z-])/g,
+      /(5432\/|POSTGRES_DB(?:: |:-)|-d |password\/|`)temply(?![a-z-]|:\/\/)/g,
       `$1${app.database}`,
     )
     .replaceAll('temply_app', `${app.database}_app`)

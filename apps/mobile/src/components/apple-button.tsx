@@ -4,8 +4,8 @@ import {
   AppleAuthenticationButtonStyle,
   AppleAuthenticationButtonType,
 } from 'expo-apple-authentication'
-import { useEffect, useRef, useState } from 'react'
-import { appleAvailable, askApple } from '@/lib/apple'
+import { useRef } from 'react'
+import { askApple } from '@/lib/apple'
 import { useSession } from '@/lib/session'
 
 interface AppleButtonProps {
@@ -16,12 +16,7 @@ interface AppleButtonProps {
 export function AppleButton({ onError }: AppleButtonProps) {
   const { signInWithIdentity } = useSession()
   const { scheme } = useTheme()
-  const [available, setAvailable] = useState(false)
   const busy = useRef(false)
-
-  useEffect(() => {
-    appleAvailable().then(setAvailable, () => setAvailable(false))
-  }, [])
 
   async function signIn() {
     if (busy.current) return
@@ -42,7 +37,6 @@ export function AppleButton({ onError }: AppleButtonProps) {
     }
   }
 
-  if (!available) return null
   return (
     <AppleAuthenticationButton
       buttonType={AppleAuthenticationButtonType.CONTINUE}

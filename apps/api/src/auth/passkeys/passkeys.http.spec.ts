@@ -7,6 +7,7 @@ import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
 } from '@simplewebauthn/server'
+import { createHash } from 'node:crypto'
 import { eq, like } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { AppModule } from '#/app.module'
@@ -134,6 +135,26 @@ describe('Passkeys', () => {
         lastUsedAt: expect.any(String),
       },
     ])
+  })
+
+  it('gives the mobile app a code, and the browser no session', async () => {
+    const { phone } = await withPasskey(await person())
+    const verifier = 'kept-by-the-app'
+    const res = await send('POST', 'passkey-sign-in/app', {
+      body: {
+        response: phone.authenticate(await askSignIn()),
+        app: createHash('sha256').update(verifier).digest('base64url'),
+      },
+    })
+    expect(res.statusCode).toBe(200)
+    expect(res.cookies).toEqual([])
+    const code = new URL(res.json<{ url: string }>().url).searchParams.get(
+      'code',
+    )
+    const opened = await send('POST', 'native/handoff', {
+      body: { code, verifier },
+    })
+    expect(opened.json()).toHaveProperty('accessToken')
   })
 
   it('takes an answer once', async () => {

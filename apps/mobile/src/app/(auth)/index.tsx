@@ -9,7 +9,7 @@ import {
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { AppleButton } from '@/components/apple-button'
+import { OtherWays } from '@/components/other-ways'
 import { usePasswordSignIn } from '@/lib/use-password-sign-in'
 
 export default function SignInScreen() {
@@ -56,7 +56,7 @@ export default function SignInScreen() {
         <Button disabled={!email || !password} onPress={submit}>
           Se connecter
         </Button>
-        <AppleButton onError={setError} />
+        <OtherWays onError={setError} />
         <Button variant="ghost" onPress={() => router.push('/forgot-password')}>
           Mot de passe oublié ?
         </Button>

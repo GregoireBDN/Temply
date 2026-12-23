@@ -31,6 +31,10 @@ Le bouton apparaît sur iPhone et iPad, et marche dans Expo Go sans réglage tan
 1. Il faut un compte Apple Developer payant : `usesAppleSignIn` dans `app.json` demande une autorisation que le compte gratuit n'a pas. Avec un compte gratuit, retirez cette ligne.
 2. Mettez l'identifiant de l'app dans `APPLE_NATIVE_CLIENT_IDS`, côté API.
 
+## Se connecter avec Google ou une passkey
+
+L'app ouvre la page du site dans le navigateur du téléphone, puis revient seule : aucun identifiant de plus à créer chez Google, aucun domaine à associer, et cela marche dans Expo Go sur iPhone. Il faut que l'app et le site aient la même adresse, en HTTPS (`EXPO_PUBLIC_API_URL` et `APP_URL`), et que `scheme` dans `app.json` soit égal à `APP_SCHEME` côté API. Les passkeys s'ajoutent sur le site, dans le profil.
+
 L'App Store impose la connexion Apple à une app qui propose celle de Google.
 
 ## Les vibrations

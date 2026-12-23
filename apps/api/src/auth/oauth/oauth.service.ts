@@ -26,6 +26,8 @@ interface Flow {
   state: string
   nonce: string
   verifier: string
+  /** The mobile app that opened this browser (`handoff/`), if any. */
+  app?: string
 }
 
 /** A provider set up for the browser. */
@@ -89,13 +91,14 @@ export class OAuthService {
   }
 
   /** The provider's page, and the signed cookie that lets this browser return. */
-  start(id: ProviderId): { url: string; flow: string } {
+  start(id: ProviderId, app?: string): { url: string; flow: string } {
     const { provider, web } = this.webClient(id)
     const flow: Flow = {
       provider: id,
       state: randomToken(),
       nonce: randomToken(),
       verifier: randomToken(),
+      app,
     }
     const url = new URL(provider.authorizationEndpoint)
     url.search = new URLSearchParams({
@@ -117,6 +120,11 @@ export class OAuthService {
         expiresIn: OAUTH_FLOW_TTL_SECONDS,
       }),
     }
+  }
+
+  /** The mobile app waiting behind this browser, if any. */
+  appOf(flowCookie: string | undefined): string | undefined {
+    return this.readFlow(flowCookie)?.app
   }
 
   /** Back from the provider: who signed in, or an `OAuthError`. */
