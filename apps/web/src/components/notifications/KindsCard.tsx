@@ -1,6 +1,5 @@
 import type { KindSettingDto } from '@temply/api-client'
 import { Card, CardContent, Switch } from '@temply/ui'
-import { KIND_LABELS } from './kinds'
 
 const CHANNELS = [
   { key: 'push', label: 'Appareils' },
@@ -25,7 +24,7 @@ export function KindsCard({
               className="flex flex-wrap items-center gap-x-6 py-3 first:pt-0 last:pb-0"
             >
               <span className="w-full text-base font-medium sm:w-auto sm:flex-1">
-                {KIND_LABELS[setting.kind]}
+                {setting.label}
               </span>
               {CHANNELS.map(({ key, label }) => (
                 <label
@@ -33,7 +32,7 @@ export function KindsCard({
                   className="text-muted-foreground flex min-h-11 items-center gap-2"
                 >
                   <Switch
-                    aria-label={`${KIND_LABELS[setting.kind]} : ${label}`}
+                    aria-label={`${setting.label} : ${label}`}
                     checked={setting[key]}
                     disabled={key === 'email' && setting.emailLocked}
                     onCheckedChange={(on) =>

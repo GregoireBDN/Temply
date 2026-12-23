@@ -1,9 +1,10 @@
 /**
- * Every kind of notification the app sends. To add one: a line here, its name
- * in `apps/web/src/components/notifications/kinds.ts`, then
+ * Every kind of notification the app sends. To add one: a line here, then
  * `NotificationService.notify(...)` where it happens. No migration needed.
  */
 interface KindDefinition {
+  /** Its name in the settings. */
+  label: string
   /** Until the user chooses: to their devices, by email. */
   push: boolean
   email: boolean
@@ -12,8 +13,13 @@ interface KindDefinition {
 }
 
 export const NOTIFICATION_KINDS = {
-  new_sign_in: { push: true, email: true },
-  account_security: { push: true, email: true, emailLocked: true },
+  new_sign_in: { label: 'Nouvelle connexion', push: true, email: true },
+  account_security: {
+    label: 'Sécurité du compte',
+    push: true,
+    email: true,
+    emailLocked: true,
+  },
 } as const satisfies Record<string, KindDefinition>
 
 export type NotificationKind = keyof typeof NOTIFICATION_KINDS

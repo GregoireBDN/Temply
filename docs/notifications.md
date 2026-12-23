@@ -20,9 +20,8 @@ Le texte s'affiche sur un écran verrouillé : n'y mettez rien de privé.
 
 ## Ajouter un type
 
-1. Une ligne dans `apps/api/src/notification/notification-kinds.ts`, avec ses réglages de départ.
-2. Son nom dans `apps/web/src/components/notifications/kinds.ts`.
-3. L'appel à `notify` là où la chose arrive.
+1. Une ligne dans `apps/api/src/notification/notification-kinds.ts`, avec son nom et ses réglages de départ.
+2. L'appel à `notify` là où la chose arrive.
 
 Aucune migration n'est nécessaire. Le type apparaît seul dans les réglages.
 

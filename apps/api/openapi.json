@@ -1576,6 +1576,10 @@
               "account_security"
             ]
           },
+          "label": {
+            "type": "string",
+            "description": "Its name, to show."
+          },
           "emailLocked": {
             "type": "boolean",
             "description": "This email always goes."
@@ -1585,6 +1589,7 @@
           "push",
           "email",
           "kind",
+          "label",
           "emailLocked"
         ]
       },

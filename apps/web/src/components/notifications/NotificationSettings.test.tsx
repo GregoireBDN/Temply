@@ -21,8 +21,20 @@ vi.mock('sonner', () => ({ toast }))
 
 const settings = {
   kinds: [
-    { kind: 'new_sign_in', push: true, email: true, emailLocked: false },
-    { kind: 'account_security', push: true, email: true, emailLocked: true },
+    {
+      kind: 'new_sign_in',
+      label: 'Nouvelle connexion',
+      push: true,
+      email: true,
+      emailLocked: false,
+    },
+    {
+      kind: 'account_security',
+      label: 'Sécurité du compte',
+      push: true,
+      email: true,
+      emailLocked: true,
+    },
   ],
   quietHours: {
     enabled: true,

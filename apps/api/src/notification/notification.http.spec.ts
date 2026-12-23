@@ -198,6 +198,7 @@ describe('Notifications', () => {
     expect(sendNotification).not.toHaveBeenCalled()
     expect((await settings()).kinds).toContainEqual({
       kind: 'new_sign_in',
+      label: 'Nouvelle connexion',
       push: false,
       email: false,
       emailLocked: false,

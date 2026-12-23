@@ -28,6 +28,9 @@ export class KindSettingDto extends KindChoiceDto {
   @ApiProperty({ enum: KIND_NAMES })
   kind!: NotificationKind
 
+  @ApiProperty({ type: String, description: 'Its name, to show.' })
+  label!: string
+
   @ApiProperty({ type: Boolean, description: 'This email always goes.' })
   emailLocked!: boolean
 }

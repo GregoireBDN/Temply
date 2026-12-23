@@ -48,8 +48,9 @@ export class NotificationService {
       .from(notificationSettingsTable)
     const chosen = new Map(rows.map((row) => [row.kind, row]))
     return KIND_NAMES.map((kind) => {
-      const { push, email } = chosen.get(kind) ?? NOTIFICATION_KINDS[kind]
-      return { kind, push, email, emailLocked: isEmailLocked(kind) }
+      const { label, ...defaults } = NOTIFICATION_KINDS[kind]
+      const { push, email } = chosen.get(kind) ?? defaults
+      return { kind, label, push, email, emailLocked: isEmailLocked(kind) }
     })
   }
 
