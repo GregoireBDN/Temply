@@ -38,7 +38,7 @@ type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {
   render: (args) => (
-    <Card {...args} className="w-96">
+    <Card {...args} className="w-96 max-w-[calc(100vw-2rem)]">
       <CardHeader>
         <CardTitle>Card Playground</CardTitle>
         <CardDescription>Try changing the `size` Control.</CardDescription>
@@ -55,7 +55,7 @@ export const Playground: Story = {
 
 export const Default: Story = {
   render: () => (
-    <Card className="w-96">
+    <Card className="w-96 max-w-[calc(100vw-2rem)]">
       <CardHeader>
         <CardTitle>Default Card</CardTitle>
         <CardDescription>This is a card with header, content, and footer.</CardDescription>
@@ -72,7 +72,7 @@ export const Default: Story = {
 
 export const Small: Story = {
   render: () => (
-    <Card size="sm" className="w-80">
+    <Card size="sm" className="w-80 max-w-[calc(100vw-2rem)]">
       <CardHeader>
         <CardTitle>Small Card</CardTitle>
         <CardDescription>Compact variant.</CardDescription>

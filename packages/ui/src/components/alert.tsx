@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { touchTarget } from "../lib/touch"
 import { cn } from "../lib/utils"
 
 const alertVariants = cva(
@@ -79,6 +80,7 @@ function AlertAction({ className, ...props }: React.ComponentProps<"button">) {
       type="button"
       data-slot="alert-action"
       className={cn(
+        touchTarget,
         "absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 opacity-60 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current",
         className
       )}

@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { expect, screen, within } from 'storybook/test'
+import { expect, screen, waitFor, within } from 'storybook/test'
 
 import { Button } from './button'
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
   SheetFooter,
@@ -21,7 +22,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Side panel ("drawer") built on Radix `Dialog`. Slide-in from `top`, `right`, `bottom`, or `left` via `side` on `SheetContent`.',
+          'Side panel ("drawer") built on Radix `Dialog`. Slide-in from `top`, `right`, `bottom`, or `left` via `side` on `SheetContent`. On a phone, prefer `bottom`: the finger slides it down to close it.',
       },
     },
   },
@@ -75,20 +76,92 @@ export const Left: Story = {
   ),
 }
 
-export const Bottom: Story = {
-  render: () => (
+function BottomSheet({ rows = 3 }: { rows?: number }) {
+  return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="secondary" outline>Bottom Sheet</Button>
+        <Button>Trier</Button>
       </SheetTrigger>
       <SheetContent side="bottom">
         <SheetHeader>
-          <SheetTitle>Bottom Sheet</SheetTitle>
-          <SheetDescription>Content slides up from the bottom.</SheetDescription>
+          <SheetTitle>Trier par</SheetTitle>
         </SheetHeader>
+        <SheetBody>
+          <ul className="divide-y divide-border">
+            {Array.from({ length: rows }, (_, index) => (
+              <li key={index} className="flex min-h-12 items-center">
+                Choix {index + 1}
+              </li>
+            ))}
+          </ul>
+        </SheetBody>
       </SheetContent>
     </Sheet>
-  ),
+  )
+}
+
+async function openBottomSheet(canvasElement: HTMLElement) {
+  within(canvasElement).getByRole('button', { name: 'Trier' }).click()
+  const sheet = await screen.findByRole('dialog', { name: 'Trier par' })
+  // Slid in: from here its place is the one it rests at.
+  await Promise.all(sheet.getAnimations().map((motion) => motion.finished))
+  return sheet
+}
+
+/** Slides the sheet's title by `distance` px, held still before letting go. */
+async function drag(sheet: HTMLElement, distance: number) {
+  const title = within(sheet).getByText('Trier par')
+  const from = title.getBoundingClientRect().top
+  // A made-up pointer cannot be captured.
+  sheet.setPointerCapture = () => undefined
+  const send = (type: string, y: number) =>
+    title.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, pointerId: 1, clientY: y }),
+    )
+  send('pointerdown', from)
+  send('pointermove', from + 10)
+  send('pointermove', from + distance)
+  await new Promise((resolve) => setTimeout(resolve, 120))
+  const { transform } = getComputedStyle(sheet)
+  send('pointerup', from + distance)
+  return transform
+}
+
+export const Bottom: Story = {
+  render: () => <BottomSheet />,
+  play: async ({ canvasElement, step }) => {
+    const sheet = await openBottomSheet(canvasElement)
+
+    await step('A short drag follows the finger, then springs back', async () => {
+      const held = await drag(sheet, 30)
+      await expect(held).not.toBe('none')
+      await waitFor(() => expect(getComputedStyle(sheet).transform).toBe('none'))
+      await expect(sheet).toBeVisible()
+    })
+    await step('A long drag closes it', async () => {
+      await drag(sheet, 200)
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    })
+  },
+}
+
+export const BottomLongContent: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: '`SheetBody` scrolls; the title and the grabber stay in place.',
+      },
+    },
+  },
+  render: () => <BottomSheet rows={40} />,
+  play: async ({ canvasElement, userEvent }) => {
+    const sheet = await openBottomSheet(canvasElement)
+    await expect(sheet.getBoundingClientRect().top).toBeGreaterThan(0)
+    const body = sheet.querySelector('[data-slot=sheet-body]')!
+    await expect(body.scrollHeight).toBeGreaterThan(body.clientHeight)
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Fermer' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  },
 }
 
 export const OpenCloseInteraction: Story = {

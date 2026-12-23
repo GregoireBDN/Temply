@@ -33,6 +33,7 @@ const toggleVariants = cva(
 
     // Layout
     "inline-flex items-center justify-center gap-1",
+    "pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px]",
 
     // Styling
     "rounded-lg",

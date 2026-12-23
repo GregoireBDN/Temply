@@ -61,7 +61,7 @@ const themes: Theme[] = ['light', 'dark', 'auto']
 const themeOptions = {
   light: { label: 'Clair', icon: SunIcon },
   dark: { label: 'Sombre', icon: MoonIcon },
-  auto: { label: 'Système', icon: MonitorIcon },
+  auto: { label: 'Auto', icon: MonitorIcon },
 } satisfies Record<Theme, { label: string; icon: LucideIcon }>
 
 function ProfilePage() {
@@ -137,7 +137,7 @@ function ProfilePage() {
     'fr-FR',
     {
       year: 'numeric',
-      month: 'long',
+      month: 'short',
       day: 'numeric',
     },
   )
@@ -164,7 +164,7 @@ function ProfilePage() {
             <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-info text-xl font-bold text-primary-foreground shadow-sm ring-1 ring-foreground/10">
               {initials}
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="w-full min-w-0 sm:flex-1">
               <h1 className="truncate text-2xl font-bold tracking-tight">
                 {currentUser.name}
               </h1>
@@ -184,9 +184,9 @@ function ProfilePage() {
                     Email non vérifié
                   </Badge>
                 )}
-                <Badge variant="secondary" outline>
+                <Badge variant="secondary" outline className="max-w-full">
                   <CalendarDaysIcon />
-                  Membre depuis {memberSince}
+                  Depuis le {memberSince}
                 </Badge>
               </div>
             </div>
@@ -254,7 +254,7 @@ function ProfilePage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {themes.map((value) => {
                 const { label, icon: Icon } = themeOptions[value]
                 const selected = mode === value
@@ -265,7 +265,7 @@ function ProfilePage() {
                     aria-pressed={selected}
                     onClick={() => onChangeTheme(value)}
                     className={[
-                      'flex flex-col items-center gap-2 rounded-lg border p-4 text-center transition-all',
+                      'flex flex-col items-center gap-2 rounded-lg border py-4 text-center break-normal transition-all',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                       selected
                         ? 'border-primary bg-primary/5 text-primary shadow-sm'
@@ -273,7 +273,9 @@ function ProfilePage() {
                     ].join(' ')}
                   >
                     <Icon className="size-5" />
-                    <span className="text-sm font-medium">{label}</span>
+                    <span className="text-xs font-medium sm:text-sm">
+                      {label}
+                    </span>
                   </button>
                 )
               })}

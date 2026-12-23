@@ -3,6 +3,7 @@
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { touchTarget } from "../lib/touch";
 import { cn } from "../lib/utils";
 
 /* ============================================================================
@@ -63,7 +64,7 @@ function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
           "outline-none",
 
           // Expanded clickable area
-          "after:absolute after:-inset-x-3 after:-inset-y-2",
+          touchTarget,
 
           // Focus States
           "focus-visible:border-ring",

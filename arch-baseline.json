@@ -2,7 +2,7 @@
   "version": 2,
   "measuredOn": "2026-12-23",
   "commit": "6d20657",
-  "sources": { "files": 193, "lines": 17319 },
+  "sources": { "files": 202, "lines": 17825 },
   "api": {
     "domains": 8,
     "mutualPairs": ["auth ↔ user"],
@@ -44,14 +44,13 @@
     "facadeBypasses": []
   },
   "files": {
-    "over400": 4,
+    "over400": 3,
     "over600": 2,
     "over800": 1,
     "lines": {
       "packages/ui/src/components/sidebar.tsx": 1441,
       "packages/ui/src/components/dropdown-menu.tsx": 640,
-      "packages/ui/src/components/field.tsx": 449,
-      "packages/ui/src/components/button.tsx": 409
+      "packages/ui/src/components/field.tsx": 449
     }
   },
   "functions": {
@@ -68,7 +67,7 @@
   "duplication": {
     "clones": 6,
     "duplicatedLines": 61,
-    "percentage": 0.35,
+    "percentage": 0.34,
     "list": [
       "apps/web/src/components/auth/RegisterForm.tsx:117-131 = apps/web/src/routes/reset-password.tsx:158-172 (15)",
       "apps/web/src/components/auth/LoginForm.tsx:74-83 = apps/web/src/components/auth/RegisterForm.tsx:76-85 (10)",
@@ -142,5 +141,5 @@
     }
   },
   "updatedOn": "2026-12-23",
-  "updatedAt": "2776518"
+  "updatedAt": "0174386"
 }

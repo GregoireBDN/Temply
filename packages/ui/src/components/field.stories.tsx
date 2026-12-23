@@ -43,7 +43,7 @@ type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {
   render: (args) => (
-    <Field {...args} className="w-96">
+    <Field {...args} className="w-96 max-w-[calc(100vw-2rem)]">
       <FieldLabel htmlFor="pg-input">Display name</FieldLabel>
       <Input id="pg-input" placeholder="Jane" />
       <FieldDescription>Shown on your public profile.</FieldDescription>
@@ -54,7 +54,7 @@ export const Playground: Story = {
 export const FormLayout: Story = {
   parameters: { docs: { description: { story: 'Full form pattern with legend, description, and an error.' } } },
   render: () => (
-    <FieldSet className="w-96">
+    <FieldSet className="w-96 max-w-[calc(100vw-2rem)]">
       <FieldLegend>Account Information</FieldLegend>
       <FieldGroup>
         <Field>
@@ -79,7 +79,7 @@ export const FormLayout: Story = {
 export const Horizontal: Story = {
   parameters: { docs: { description: { story: 'Horizontal layout — checkbox / switch alongside the label.' } } },
   render: () => (
-    <FieldGroup className="w-96">
+    <FieldGroup className="w-96 max-w-[calc(100vw-2rem)]">
       <Field orientation="horizontal">
         <Checkbox id="hcheck" />
         <FieldLabel htmlFor="hcheck">I agree to the terms of service</FieldLabel>

@@ -5,6 +5,7 @@ import { Dialog as SheetPrimitive } from "radix-ui";
 import * as React from "react";
 
 import { Button } from "./button";
+import { SheetGrabber } from "./sheet-grabber";
 import { cn } from "../lib/utils";
 
 /* ============================================================================
@@ -23,6 +24,7 @@ type SheetContentProps = React.ComponentProps<typeof SheetPrimitive.Content> & {
   showCloseButton?: boolean;
 };
 type SheetHeaderProps = React.ComponentProps<"div">;
+type SheetBodyProps = React.ComponentProps<"div">;
 type SheetFooterProps = React.ComponentProps<"div">;
 type SheetTitleProps = React.ComponentProps<typeof SheetPrimitive.Title>;
 type SheetDescriptionProps = React.ComponentProps<
@@ -107,7 +109,7 @@ function SheetOverlay({ className, ...props }: SheetOverlayProps) {
 /**
  * Sheet Content
  * The sheet panel that slides in from the specified side
- * Includes optional close button and smooth slide animations
+ * From the bottom, a grabber replaces the close button: slide it down to close
  */
 function SheetContent({
   className,
@@ -116,19 +118,22 @@ function SheetContent({
   showCloseButton = true,
   ...props
 }: SheetContentProps) {
+  // A sheet from the bottom closes by its grabber, never a ✕.
+  const grabbed = side === "bottom" && showCloseButton;
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         data-side={side}
+        data-grabbed={grabbed || undefined}
         className={cn(
           [
             // Positioning
-            "fixed z-50",
+            "group/sheet fixed z-50",
 
             // Layout
-            "flex flex-col gap-4",
+            "flex flex-col gap-4 overscroll-contain",
 
             // Styling
             "bg-popover bg-clip-padding text-popover-foreground",
@@ -144,7 +149,14 @@ function SheetContent({
             "data-[side=bottom]:inset-x-0",
             "data-[side=bottom]:bottom-0",
             "data-[side=bottom]:h-auto",
+            "data-[side=bottom]:max-h-[85svh]",
+            "data-[side=bottom]:mx-auto data-[side=bottom]:max-w-lg",
+            "data-[side=bottom]:rounded-t-3xl",
             "data-[side=bottom]:border-t",
+            "data-[side=bottom]:pb-[env(safe-area-inset-bottom)]",
+            // Slid down by the finger: already off screen
+            "data-dragged-out:animate-none",
+            "data-grabbed:gap-0",
 
             // Side: Left
             "data-[side=left]:inset-y-0",
@@ -152,6 +164,7 @@ function SheetContent({
             "data-[side=left]:h-full",
             "data-[side=left]:w-3/4",
             "data-[side=left]:border-r",
+            "data-[side=left]:pt-[env(safe-area-inset-top)] data-[side=left]:pb-[env(safe-area-inset-bottom)]",
             "data-[side=left]:sm:max-w-sm",
 
             // Side: Right
@@ -160,6 +173,7 @@ function SheetContent({
             "data-[side=right]:h-full",
             "data-[side=right]:w-3/4",
             "data-[side=right]:border-l",
+            "data-[side=right]:pt-[env(safe-area-inset-top)] data-[side=right]:pb-[env(safe-area-inset-bottom)]",
             "data-[side=right]:sm:max-w-sm",
 
             // Side: Top
@@ -189,11 +203,12 @@ function SheetContent({
         {...props}
       >
         {children}
-        {showCloseButton && (
+        {grabbed && <SheetGrabber />}
+        {showCloseButton && !grabbed && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
-            <Button ghost iconOnly size="sm" className="absolute top-3 right-3">
+            <Button ghost iconOnly size="sm" className="absolute top-[calc(--spacing(3)+env(safe-area-inset-top))] right-3">
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">Fermer</span>
             </Button>
           </SheetPrimitive.Close>
         )}
@@ -215,9 +230,28 @@ function SheetHeader({ className, ...props }: SheetHeaderProps) {
           // Layout
           "flex flex-col gap-0.5",
 
-          // Spacing
-          "p-4",
+          // Spacing, under the grabber of a bottom sheet
+          "p-4 pr-12",
+          "group-data-grabbed/sheet:touch-none group-data-grabbed/sheet:pt-[32px] group-data-grabbed/sheet:pr-4 group-data-grabbed/sheet:select-none",
         ].join(" "),
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * Sheet Body
+ * What scrolls when the sheet is taller than the screen; the header and the
+ * footer stay in place
+ */
+function SheetBody({ className, ...props }: SheetBodyProps) {
+  return (
+    <div
+      data-slot="sheet-body"
+      className={cn(
+        "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4",
         className,
       )}
       {...props}
@@ -290,6 +324,7 @@ function SheetDescription({ className, ...props }: SheetDescriptionProps) {
 
 export {
   Sheet,
+  SheetBody,
   SheetClose,
   SheetContent,
   SheetDescription,
@@ -297,6 +332,7 @@ export {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  type SheetBodyProps,
   type SheetCloseProps,
   type SheetContentProps,
   type SheetDescriptionProps,

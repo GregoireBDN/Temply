@@ -39,7 +39,7 @@ const meta = {
     onValueChange: fn(),
   },
   render: (args) => (
-    <div className="w-80">
+    <div className="w-80 max-w-[calc(100vw-2rem)]">
       <Slider {...args} />
     </div>
   ),
@@ -54,7 +54,7 @@ export const SingleValue: Story = {
   render: () => {
     const [value, setValue] = React.useState([40])
     return (
-      <div className="w-80 space-y-2">
+      <div className="w-80 max-w-[calc(100vw-2rem)] space-y-2">
         <Label>Value: {value[0]}</Label>
         <Slider value={value} onValueChange={setValue} max={100} step={1} />
       </div>
@@ -67,7 +67,7 @@ export const RangeValue: Story = {
   render: () => {
     const [range, setRange] = React.useState([20, 80])
     return (
-      <div className="w-80 space-y-2">
+      <div className="w-80 max-w-[calc(100vw-2rem)] space-y-2">
         <Label>
           Range: {range[0]} - {range[1]}
         </Label>

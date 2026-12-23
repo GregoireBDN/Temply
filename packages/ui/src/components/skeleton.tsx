@@ -24,7 +24,7 @@ function Skeleton({ className, ...props }: SkeletonProps) {
       className={cn(
         [
           // Animation
-          "animate-pulse",
+          "animate-pulse motion-reduce:animate-none",
 
           // Styling
           "rounded-md bg-muted",
@@ -40,4 +40,38 @@ function Skeleton({ className, ...props }: SkeletonProps) {
  * EXPORTS
  * ========================================================================= */
 
-export { Skeleton, type SkeletonProps };
+type SkeletonListProps = React.ComponentProps<"div"> & {
+  rows?: number;
+  /** Read by screen readers in place of the shapes. */
+  label?: string;
+};
+
+/** Rows still loading, at the size they will have. */
+function SkeletonList({
+  rows = 3,
+  label = "Chargement",
+  className,
+  ...props
+}: SkeletonListProps) {
+  return (
+    <div
+      role="status"
+      aria-label={label}
+      data-slot="skeleton-list"
+      className={cn("w-full divide-y divide-border", className)}
+      {...props}
+    >
+      {Array.from({ length: rows }, (_, index) => (
+        <div
+          key={index}
+          className="flex min-h-14 items-center justify-between gap-6 py-2"
+        >
+          <Skeleton className={cn("h-4", index % 2 ? "w-1/3" : "w-1/2")} />
+          <Skeleton className="h-4 w-1/5" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export { Skeleton, SkeletonList, type SkeletonListProps, type SkeletonProps };

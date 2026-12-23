@@ -100,7 +100,7 @@ function InputOTPSlot({ index, className, ...props }: InputOTPSlotProps) {
       className={cn(
         [
           // Layout
-          "relative flex size-8 items-center justify-center",
+          "relative flex size-8 items-center justify-center pointer-coarse:min-h-[44px] pointer-coarse:min-w-[40px]",
 
           // Borders
           "border-y border-r border-input",

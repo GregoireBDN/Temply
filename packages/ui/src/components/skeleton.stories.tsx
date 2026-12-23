@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Skeleton } from './skeleton'
+import { expect, within } from 'storybook/test'
+
+import { Skeleton, SkeletonList } from './skeleton'
 
 const meta = {
   title: 'Feedback/Skeleton',
@@ -33,7 +35,7 @@ export const Playground: Story = {}
 export const ProfilePlaceholder: Story = {
   parameters: { docs: { description: { story: 'Avatar + name + body placeholder pattern.' } } },
   render: () => (
-    <div className="w-80 space-y-3">
+    <div className="w-80 max-w-[calc(100vw-2rem)] space-y-3">
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="space-y-2">
@@ -44,4 +46,25 @@ export const ProfilePlaceholder: Story = {
       <Skeleton className="h-24 w-full" />
     </div>
   ),
+}
+
+export const List: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: '`SkeletonList` : des lignes à la taille de celles à venir.',
+      },
+    },
+  },
+  render: () => (
+    <div className="w-72">
+      <SkeletonList rows={4} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const list = within(canvasElement).getByRole('status', {
+      name: 'Chargement',
+    })
+    await expect(list.children).toHaveLength(4)
+  },
 }

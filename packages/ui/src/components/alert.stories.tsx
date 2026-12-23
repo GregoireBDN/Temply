@@ -39,7 +39,7 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {
   parameters: { docs: { description: { story: 'Play with the variant via the Controls panel.' } } },
   render: (args) => (
-    <Alert {...args} className="w-96">
+    <Alert {...args} className="w-96 max-w-[calc(100vw-2rem)]">
       <InfoIcon />
       <AlertTitle>Heads up!</AlertTitle>
       <AlertDescription>Change the `variant` Control to see all tones.</AlertDescription>
@@ -49,7 +49,7 @@ export const Playground: Story = {
 
 export const Info: Story = {
   render: () => (
-    <Alert className="w-96">
+    <Alert className="w-96 max-w-[calc(100vw-2rem)]">
       <InfoIcon />
       <AlertTitle>Heads up!</AlertTitle>
       <AlertDescription>You can add components to your app using the CLI.</AlertDescription>
@@ -59,7 +59,7 @@ export const Info: Story = {
 
 export const Success: Story = {
   render: () => (
-    <Alert variant="success" className="w-96">
+    <Alert variant="success" className="w-96 max-w-[calc(100vw-2rem)]">
       <CheckCircle2Icon />
       <AlertTitle>Success</AlertTitle>
       <AlertDescription>Your changes have been saved successfully.</AlertDescription>
@@ -69,7 +69,7 @@ export const Success: Story = {
 
 export const Warning: Story = {
   render: () => (
-    <Alert variant="warning" className="w-96">
+    <Alert variant="warning" className="w-96 max-w-[calc(100vw-2rem)]">
       <TriangleAlertIcon />
       <AlertTitle>Warning</AlertTitle>
       <AlertDescription>This action may have unintended side effects.</AlertDescription>
@@ -82,7 +82,7 @@ export const Warning: Story = {
 
 export const Destructive: Story = {
   render: () => (
-    <Alert variant="destructive" className="w-96">
+    <Alert variant="destructive" className="w-96 max-w-[calc(100vw-2rem)]">
       <AlertCircleIcon />
       <AlertTitle>Error</AlertTitle>
       <AlertDescription>Something went wrong. Please try again later.</AlertDescription>
