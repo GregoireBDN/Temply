@@ -25,3 +25,4 @@ export const colors = {
   light: nativeColors(palettes.light),
   dark: nativeColors(palettes.dark),
 }
+export { TOUCH_TARGET, corner, space, typeScale } from './scale.ts'

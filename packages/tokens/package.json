@@ -7,8 +7,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "tokens": "node src/write-css.ts",
-    "lint": "node src/write-css.ts --check",
+    "tokens": "node src/write.ts",
+    "lint": "node src/write.ts --check",
     "check-types": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contrast, toHex } from './color.ts'
+import { withDesignTokens } from './design-md.ts'
 import { colors } from './index.ts'
 import { palettes } from './palette.ts'
 import type { ColorName } from './palette.ts'
@@ -46,5 +47,21 @@ describe.each(['light', 'dark'] as const)('contrast in %s', (scheme) => {
     expect(contrast(palette[text], palette[surface])).toBeGreaterThanOrEqual(
       minimum,
     )
+  })
+})
+
+describe('withDesignTokens', () => {
+  const prose = '\n# Design\n\nText.\n\n---\n\nMore.\n'
+  const document = withDesignTokens(prose.slice(1))
+
+  it('puts the values first and keeps the prose', () => {
+    expect(document).toContain(`primary: '${toHex(palettes.light.primary)}'`)
+    expect(document.endsWith(prose)).toBe(true)
+  })
+
+  it('replaces only the values, and changes nothing when up to date', () => {
+    const old = document.replace(/#[\da-f]{6}/g, '#123456')
+    expect(withDesignTokens(old)).toBe(document)
+    expect(withDesignTokens(document)).toBe(document)
   })
 })
