@@ -154,6 +154,20 @@ describe('dependencies', () => {
     assert.deepEqual(graph.tablePairs, ['a ↔ b'])
   })
 
+  it('lets the database folder gather the tables, never import the code', () => {
+    const graph = domainGraph(
+      [
+        ['src/a/a.service.ts', 'src/database/index.ts'],
+        ['src/database/schema.ts', 'src/a/a.schema.ts'],
+        ['src/b/b.service.ts', 'src/database/index.ts'],
+        ['src/database/seed.ts', 'src/b/b.service.ts'],
+      ],
+      'src/',
+      ['database'],
+    )
+    assert.deepEqual(graph.kernelPairs, ['b ↔ database'])
+  })
+
   it('finds imports past a facade', () => {
     const p = 'apps/api/src/'
     const found = facadeBypasses(

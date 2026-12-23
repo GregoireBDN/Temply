@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { APP_FILTER, APP_GUARD } from '@nestjs/core'
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { LoggerModule } from 'nestjs-pino'
 import { loggerParams } from './config/logger'
@@ -8,8 +8,10 @@ import { AllExceptionsFilter } from '#/common/filters/all-exceptions.filter'
 import { AnalyticsModule } from '#/analytics/analytics.module'
 import { AuthModule } from '#/auth/auth.module'
 import { DatabaseModule } from '#/database/database.module'
+import { OwnerScopeInterceptor } from '#/database/owner-scope.interceptor'
 import { EmailModule } from '#/email/email.module'
 import { HealthModule } from '#/health/health.module'
+import { NoteModule } from '#/note'
 import { UserModule } from '#/user/user.module'
 
 @Module({
@@ -29,9 +31,12 @@ import { UserModule } from '#/user/user.module'
     UserModule,
     AuthModule,
     HealthModule,
+    NoteModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // Every signed-in request reads and writes the rows of its user only.
+    { provide: APP_INTERCEPTOR, useClass: OwnerScopeInterceptor },
     // Normalises every unhandled exception into a uniform error envelope.
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
   ],

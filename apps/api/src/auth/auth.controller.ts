@@ -40,8 +40,10 @@ import {
   setSessionCookies,
 } from '#/auth/session-cookies'
 import { UserDto } from '#/user/user.dto'
+import { WithoutOwnerScope } from '#/database/owner-scope.interceptor'
 
 @ApiTags('Auth')
+@WithoutOwnerScope()
 @Controller('auth')
 export class AuthController {
   constructor(
