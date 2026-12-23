@@ -1,5 +1,6 @@
 # Construit les images de production, les démarre sur une base vide et crée un
-# compte (deploy/smoke.sh) : une image qui ne démarre pas bloque la PR.
+# compte (deploy/smoke.sh), puis essaie une mise en ligne, un retour arrière et
+# un aperçu (deploy/test-deploy.sh) : un échec bloque la PR.
 name: Images
 
 on:
@@ -11,7 +12,7 @@ on:
 
 concurrency:
   group: images-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -27,5 +28,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: shellcheck
+        run: shellcheck deploy/*.sh
+
       - name: Build, start, create an account
         run: deploy/smoke.sh
+
+      - name: Deploy, roll back, preview
+        run: deploy/test-deploy.sh

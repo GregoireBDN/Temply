@@ -1,0 +1,102 @@
+# Envoie deploy/deploy.sh et les fichiers compose d'une version au serveur, par
+# Tailscale, puis le lance. Appelé par staging.yml et release.yml. Le job tourne
+# dans l'environnement GitHub du même nom : c'est lui qui garde les secrets, et
+# qui attend l'accord du propriétaire pour la production.
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: staging ou production
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      ref:
+        description: D'où viennent le script et les fichiers compose
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ inputs.target }}
+      url: ${{ vars.APP_URL }}
+    # Une à la fois, jamais coupée au milieu.
+    concurrency:
+      group: deploy-${{ inputs.target }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      TARGET: ${{ inputs.target }}
+      VERSION: ${{ inputs.version }}
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      # Ces valeurs partent dans une commande sur le serveur.
+      - name: Check the inputs
+        run: |
+          [[ $TARGET =~ ^(staging|production)$ && $VERSION =~ ^[a-z0-9.-]+$ && $DEPLOY_HOST =~ ^[A-Za-z0-9.-]+$ ]]
+
+      # Machine éphémère : le réseau Tailscale ne la laisse joindre que le SSH du
+      # serveur, en tant que `deploy`.
+      - name: Join the tailnet
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Configure SSH
+        run: |
+          install -d -m 700 ~/.ssh
+          cat >>~/.ssh/config <<EOF
+          Host $DEPLOY_HOST
+            User deploy
+            BatchMode yes
+            StrictHostKeyChecking accept-new
+            ConnectTimeout 30
+            ServerAliveInterval 15
+            ServerAliveCountMax 8
+          EOF
+
+      # Les 10 dernières versions restent sur le serveur, pour un retour à la main.
+      - name: Deploy
+        run: |
+          app_dir=/srv/temply
+          if [[ $TARGET == staging ]]; then app_dir+=-staging; fi
+          release=$app_dir/releases/$VERSION
+          # shellcheck disable=SC2029
+          tar -cf - deploy docker-compose.prod.yml docker-compose.server.yml |
+            ssh "$DEPLOY_HOST" "rm -rf '$release' && mkdir -p '$release' && tar -xf - -C '$release' &&
+              cd '$app_dir/releases' && ls -1t | tail -n +11 | xargs -r rm -rf --"
+          # shellcheck disable=SC2029
+          ssh "$DEPLOY_HOST" "'$release/deploy/deploy.sh' '$TARGET' '$VERSION'"
+          echo "**$VERSION** est en ligne ($TARGET)" >>"$GITHUB_STEP_SUMMARY"
+
+      # Le lanceur d'aperçus vient toujours de main, jamais d'une pull request.
+      - name: Update the preview tooling
+        if: inputs.target == 'staging'
+        run: |
+          dir=/srv/temply-previews
+          # shellcheck disable=SC2029
+          tar -cf - deploy docker-compose.prod.yml docker-compose.server.yml |
+            ssh "$DEPLOY_HOST" "if [ -d $dir ]; then
+                flock $dir/.sync.lock tar -xf - --unlink-first -C $dir
+              else
+                cat >/dev/null && echo 'aperçus pas installés sur ce serveur'
+              fi"
