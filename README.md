@@ -28,7 +28,8 @@ L'auth, l'envoi d'emails, l'analytics/error-tracking, la CI et le build Docker d
 - **Design partagé** — une palette pour le web et le mobile (`packages/tokens`), décrite dans [`DESIGN.md`](DESIGN.md).
 - **Librairie UI** — `@temply/ui` (Radix + Tailwind v4), documentée dans Storybook.
 - **CI** — GitHub Actions (`.github/workflows/ci.yml`) : lint, types, tests, build.
-- **Docker** — `docker-compose.yml` (dev : Postgres + Mailpit) et `docker-compose.prod.yml` (build multi-stage de tous les services).
+- **Docker** — `docker-compose.yml` (dev : Postgres + Mailpit) et `docker-compose.prod.yml` (images durcies, migrations automatiques).
+- **Mise en ligne** — aperçu par pull request, staging, versions `vX.Y.Z` avec votre accord et retour arrière ([guide](docs/deploy.md)).
 
 ## Prérequis
 
@@ -172,3 +173,5 @@ docker compose -f docker-compose.prod.yml up --build -d
 Un `.env` à la racine donne les variables : `POSTGRES_USER`, `POSTGRES_PASSWORD`, `JWT_SECRET`, `APP_URL`, `SMTP_HOST` et `EMAIL_FROM` sont obligatoires, la connexion Google ou Apple est facultative. Les migrations passent toutes seules avant le démarrage de l'API.
 
 `deploy/smoke.sh` construit les images, les démarre sur une base vide et crée un compte, puis efface tout. La CI le lance à chaque pull request.
+
+Pour un serveur, suivre [`docs/deploy.md`](docs/deploy.md).

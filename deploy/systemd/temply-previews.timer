@@ -1,0 +1,10 @@
+[Unit]
+Description=Temply : aperçus des pull requests, toutes les deux minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=2min
+RandomizedDelaySec=10s
+
+[Install]
+WantedBy=timers.target

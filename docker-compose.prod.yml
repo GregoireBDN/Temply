@@ -1,3 +1,25 @@
+# L'app de production : base, migrations, API et web.
+#
+# Seul, ce fichier construit les images et ouvre le web sur le port 3000 de la
+# machine. Sur un serveur, deploy/deploy.sh y ajoute docker-compose.server.yml :
+# images déjà construites, aucun port ouvert (docs/deploy.md).
+
+# L'image tourne sans root, sur un disque en lecture seule, sans aucun droit
+# particulier, avec une mémoire et un nombre de processus limités.
+x-hardening: &hardening
+  user: node
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
+  cap_drop: [ALL]
+  security_opt: ['no-new-privileges:true']
+  mem_limit: ${APP_MEM_LIMIT:-512m}
+  memswap_limit: ${APP_MEM_LIMIT:-512m}
+  pids_limit: 256
+  logging: &logging
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
 services:
   db:
     image: postgres:17-alpine
@@ -7,6 +29,16 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?mettre POSTGRES_PASSWORD dans .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    # Postgres démarre en root pour prendre son dossier, puis change
+    # d'utilisateur : il ne garde que les droits qu'il lui faut pour ça.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: ${DB_MEM_LIMIT:-512m}
+    memswap_limit: ${DB_MEM_LIMIT:-512m}
+    pids_limit: 512
+    logging: *logging
+    networks: [backend]
     healthcheck:
       test:
         [
@@ -19,11 +51,13 @@ services:
     restart: unless-stopped
 
   api:
+    <<: *hardening
     image: temply-api
     build:
       context: .
       dockerfile: apps/api/Dockerfile
     # Pas de port ouvert : on y accède par le web, qui relaie /api.
+    networks: [default, backend]
     environment: &api-environment
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-temply}
       JWT_SECRET: ${JWT_SECRET:?mettre JWT_SECRET dans .env}
@@ -44,6 +78,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       EMAIL_FROM: ${EMAIL_FROM:?mettre EMAIL_FROM dans .env}
       POSTHOG_KEY: ${POSTHOG_KEY:-}
+      POSTHOG_HOST: ${POSTHOG_HOST:-}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -51,17 +86,23 @@ services:
 
   # Applique les migrations, puis s'arrête : l'API ne démarre qu'après.
   migrate:
+    <<: *hardening
     image: temply-api
     build:
       context: .
       dockerfile: apps/api/Dockerfile
     command: ['node', 'dist/database/migrate.js']
+    # Le contrôle de l'image vise l'API, qui ne tourne pas ici.
+    healthcheck: { disable: true }
+    networks: [backend]
     environment: *api-environment
     depends_on:
       db:
         condition: service_healthy
 
   web:
+    <<: *hardening
+    image: temply-web
     build:
       context: .
       dockerfile: apps/web/Dockerfile
@@ -69,10 +110,28 @@ services:
       API_URL: http://api:4000
     ports:
       - '3000:3000'
+    # Toute la chaîne : le web, l'API et la base.
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     depends_on:
       api:
         condition: service_healthy
     restart: unless-stopped
+
+networks:
+  # La base n'a aucun accès à internet, et le web ne la voit pas.
+  backend:
+    internal: true
 
 volumes:
   postgres_data:

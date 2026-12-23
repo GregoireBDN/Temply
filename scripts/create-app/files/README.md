@@ -44,6 +44,10 @@ Pour l'app mobile, lancez `pnpm mobile` dans un autre terminal et visez le QR co
 
 Suivez [`docs/redesign.md`](docs/redesign.md), ou demandez à Claude de redesigner l’app.
 
+## Mettre en ligne
+
+Le guide est dans [`docs/deploy.md`](docs/deploy.md) : aperçus, staging et production. Tout est éteint tant qu'il n'est pas suivi.
+
 ## Reprendre les corrections du template
 
 `pnpm template:update` liste ce qui a changé dans le template depuis la création de l’app. `--take` le reprend sans écraser votre travail, et demande quoi faire quand les deux ont changé la même ligne. Le plus simple est de demander à Claude : « reprends les nouveautés du template ».

@@ -1,0 +1,25 @@
+# Ajouté à docker-compose.prod.yml sur un serveur, par deploy/deploy.sh, pour la
+# production, le staging et les aperçus. Seul le `.env` du dossier les distingue.
+#
+# Les images viennent de GHCR et rien n'est publié sur la machine : Caddy (repo
+# infra) joint le web par son nom, `<projet>-web:3000`, sur un réseau partagé.
+services:
+  api: &api-image
+    image: ${IMAGE_PREFIX:?mettre IMAGE_PREFIX dans .env}-api:${APP_VERSION:?écrit par deploy.sh}
+    build: !reset null
+
+  migrate: *api-image
+
+  web:
+    image: ${IMAGE_PREFIX}-web:${APP_VERSION}
+    build: !reset null
+    ports: !reset []
+    networks:
+      default: {}
+      proxy:
+        aliases: ['${COMPOSE_PROJECT_NAME:?écrit par deploy.sh}-web']
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?écrit par deploy.sh}

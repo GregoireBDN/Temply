@@ -1,4 +1,4 @@
-FROM node:22-alpine AS base
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable
@@ -11,9 +11,12 @@ RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @temply/api-client generate
 RUN pnpm --filter @temply/web build
 
-FROM node:22-alpine AS runner
-# Only `node` runs here: the package managers would only add known flaws.
-RUN rm -rf /usr/local/lib/node_modules /opt/yarn-* /usr/local/bin/npm \
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runner
+# Only `node` runs here: the package managers would only add known flaws. Alpine's
+# own fixes published since the digest are taken now; when Trivy refuses an
+# image, today's date in ALPINE_FIXES takes them again.
+ARG ALPINE_FIXES=2026-12-23
+RUN echo "$ALPINE_FIXES" && apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules /opt/yarn-* /usr/local/bin/npm \
   /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
 ENV NODE_ENV=production

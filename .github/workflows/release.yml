@@ -1,0 +1,110 @@
+# Met une version en production, toujours après l'accord du propriétaire
+# (docs/deploy.md).
+# - Un tag vX.Y.Z posé sur main : construit les images, puis attend l'accord.
+# - Lancé à la main avec un tag existant : remet cette version, sans rien
+#   reconstruire (retour arrière), et attend l'accord de la même façon.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Tag existant à remettre en production (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lire les contrôles du commit et les règles de l'environnement.
+      actions: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: The version is a tag on main
+        id: version
+        env:
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          if [[ ! $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$VERSION' n'est pas une version vX.Y.Z"
+            exit 1
+          fi
+          if ! sha=$(git rev-parse -q --verify "refs/tags/$VERSION^{commit}") ||
+            ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::le tag $VERSION n'existe pas sur main"
+            exit 1
+          fi
+          echo "version=$VERSION" >>"$GITHUB_OUTPUT"
+          echo "sha=$sha" >>"$GITHUB_OUTPUT"
+
+      - name: Its checks are green
+        if: github.event_name == 'push'
+        env:
+          SHA: ${{ steps.version.outputs.sha }}
+        run: |
+          for workflow in ci security images; do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow.yml/runs?head_sha=$SHA&branch=main&event=push&per_page=1" \
+              --jq '.workflow_runs[0].conclusion // "absent ou en cours"')
+            if [[ $result != success ]]; then
+              echo "::error::contrôle $workflow du commit : $result. Relancer ce job quand il est vert."
+              exit 1
+            fi
+          done
+
+      # GitHub crée un environnement absent, sans aucune règle : la production
+      # partirait alors toute seule.
+      - name: Production waits for an approval
+        run: |
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/production" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length') || rules=0
+          if [[ ! $rules =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::l'environnement « production » n'exige l'accord de personne : rien n'est mis en ligne (docs/deploy.md)"
+            exit 1
+          fi
+
+  images:
+    name: images
+    needs: check
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/docker.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      tag: ${{ needs.check.outputs.version }}
+      ref: refs/tags/${{ needs.check.outputs.version }}
+
+  deploy:
+    name: deploy
+    needs: [check, images]
+    if: >-
+      !cancelled() && vars.DEPLOY_HOST != '' && needs.check.result == 'success' &&
+      (needs.images.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && needs.images.result == 'skipped'))
+    uses: ./.github/workflows/deploy.yml
+    permissions:
+      contents: read
+    secrets:
+      TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+      TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
+    with:
+      target: production
+      version: ${{ needs.check.outputs.version }}
+      ref: refs/tags/${{ needs.check.outputs.version }}

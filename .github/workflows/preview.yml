@@ -1,0 +1,72 @@
+# Construit les images d'une pull request et y écrit l'adresse de son aperçu. Le
+# serveur vient les chercher tout seul (deploy/preview.sh) : ce workflow n'a
+# aucune clé du serveur. Éteint tant que la variable PREVIEW_DOMAIN est vide.
+name: Preview
+
+on:
+  pull_request:
+    paths-ignore:
+      ['docs/**', '**/*.md', 'apps/mobile/**', 'packages/ui-native/**']
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: version
+    # Jamais le code d'un fork.
+    if: >-
+      vars.PREVIEW_DOMAIN != '' && github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - id: version
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "version=pr-$NUMBER-${SHA::7}" >>"$GITHUB_OUTPUT"
+
+  images:
+    name: images
+    needs: version
+    uses: ./.github/workflows/docker.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      tag: ${{ needs.version.outputs.version }}
+      ref: ${{ github.event.pull_request.head.sha }}
+
+  comment:
+    name: address
+    needs: [version, images]
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMBER: ${{ github.event.pull_request.number }}
+      VERSION: ${{ needs.version.outputs.version }}
+      PREVIEW_DOMAIN: ${{ vars.PREVIEW_DOMAIN }}
+    steps:
+      - name: Post or update the comment
+        run: |
+          marker='<!-- preview -->'
+          body="$marker
+          **Aperçu** : https://temply-pr-$NUMBER.$PREVIEW_DOMAIN
+
+          Version $VERSION, en ligne dans 2 à 3 minutes. Base vide au départ, effacée à la fermeture de la PR. Les emails ne partent pas."
+          comments=repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments
+          id=$(gh api "$comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)
+          if [[ -n $id ]]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh api "$comments" -f body="$body" >/dev/null
+          fi
