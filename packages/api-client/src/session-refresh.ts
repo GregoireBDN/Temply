@@ -13,7 +13,7 @@ import type { client as defaultClient } from './generated/client.gen'
  * Endpoints where a 401 is a genuine refusal (wrong password, no session)
  * rather than an expired access token: replaying them makes no sense.
  */
-const NO_RETRY = /\/api\/auth\/(native\/)?(refresh|login|register|logout)$/
+const NO_RETRY = /\/api\/auth\/(native\/)?(refresh|login|second-step|register|logout)$/
 
 export interface SessionRefreshOptions {
   /** Renews the session; false when it is over. */

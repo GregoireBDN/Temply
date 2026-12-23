@@ -6,6 +6,7 @@ import {
   LoginForm,
   OtherWays,
   RegisterForm,
+  SecondStepForm,
 } from '#/components/auth'
 import {
   Alert,
@@ -36,7 +37,7 @@ export const Route = createFileRoute('/auth')({
   component: AuthPage,
 })
 
-type Mode = 'login' | 'register' | 'forgot'
+type Mode = 'login' | 'register' | 'forgot' | 'second-step'
 
 const TEXTS: Record<Mode, { title: string; question: string; action: string }> =
   {
@@ -55,10 +56,16 @@ const TEXTS: Record<Mode, { title: string; question: string; action: string }> =
       question: 'Mot de passe retrouvé ?',
       action: 'Se connecter',
     },
+    'second-step': {
+      title: 'Votre code',
+      question: 'Pas votre compte ?',
+      action: 'Se connecter',
+    },
   }
 
 function AuthPage() {
   const [mode, setMode] = useState<Mode>('login')
+  const [challenge, setChallenge] = useState('')
   const { error } = Route.useSearch()
   const texts = TEXTS[mode]
 
@@ -76,11 +83,25 @@ function AuthPage() {
             </Alert>
           )}
           {mode === 'login' && (
-            <LoginForm onSwitchToForgot={() => setMode('forgot')} />
+            <LoginForm
+              onSwitchToForgot={() => setMode('forgot')}
+              onChallenge={(value) => {
+                setChallenge(value)
+                setMode('second-step')
+              }}
+            />
+          )}
+          {mode === 'second-step' && (
+            <SecondStepForm
+              challenge={challenge}
+              onExpired={() => setMode('login')}
+            />
           )}
           {mode === 'register' && <RegisterForm />}
           {mode === 'forgot' && <ForgotForm />}
-          {mode !== 'forgot' && <OtherWays withPasskey={mode === 'login'} />}
+          {(mode === 'login' || mode === 'register') && (
+            <OtherWays withPasskey={mode === 'login'} />
+          )}
         </CardContent>
 
         <CardFooter className="justify-center">

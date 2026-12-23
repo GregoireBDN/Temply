@@ -27,6 +27,7 @@ import type { FastifyReply } from 'fastify'
 import { AnalyticsService } from '#/analytics'
 import { CurrentUser } from '#/auth/decorators/current-user.decorator'
 import { Device } from '#/auth/decorators/device.decorator'
+import { ConfirmedGuard } from '#/auth/guards/confirmed.guard'
 import { JwtGuard } from '#/auth/guards/jwt.guard'
 import type { SessionUser } from '#/auth/guards/jwt.guard'
 import { WithoutOwnerScope } from '#/database/owner-scope.interceptor'
@@ -59,6 +60,7 @@ export class PasskeysController {
 
   @Post('options')
   @HttpCode(200)
+  @UseGuards(ConfirmedGuard)
   @ApiOkResponse({ type: PasskeyOptionsDto })
   async options(
     @CurrentUser() { sub }: SessionUser,
@@ -67,6 +69,7 @@ export class PasskeysController {
   }
 
   @Post()
+  @UseGuards(ConfirmedGuard)
   @ApiBody({ type: CreatePasskeyDto })
   @ApiCreatedResponse({ type: PasskeyDto })
   create(
@@ -79,6 +82,7 @@ export class PasskeysController {
 
   @Delete(':id')
   @HttpCode(204)
+  @UseGuards(ConfirmedGuard)
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()

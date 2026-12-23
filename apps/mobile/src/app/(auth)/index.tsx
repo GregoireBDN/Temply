@@ -10,10 +10,10 @@ import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { AppleButton } from '@/components/apple-button'
-import { useSession } from '@/lib/session'
+import { usePasswordSignIn } from '@/lib/use-password-sign-in'
 
 export default function SignInScreen() {
-  const { signIn } = useSession()
+  const signIn = usePasswordSignIn()
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

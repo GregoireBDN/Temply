@@ -27,9 +27,11 @@ import type { LoginValues } from './auth.schemas'
 
 interface LoginFormProps {
   onSwitchToForgot: () => void
+  /** The password is right, and a code of the authenticator app is needed. */
+  onChallenge: (challenge: string) => void
 }
 
-export function LoginForm({ onSwitchToForgot }: LoginFormProps) {
+export function LoginForm({ onSwitchToForgot, onChallenge }: LoginFormProps) {
   const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
   const { refresh } = useAuth()
@@ -53,6 +55,10 @@ export function LoginForm({ onSwitchToForgot }: LoginFormProps) {
           ? `Email ou mot de passe incorrect. ${warning}`
           : 'Email ou mot de passe incorrect',
       )
+      return
+    }
+    if (res.data?.challenge) {
+      onChallenge(res.data.challenge)
       return
     }
     await refresh()

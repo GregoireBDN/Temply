@@ -8,8 +8,8 @@ interface EmailLayoutProps {
   title: string
   /** Shown by the inbox under the subject. */
   preview: string
-  /** The one button of the email. */
-  action: { label: string; url: string }
+  /** The one button of the email, when it has a page to open. */
+  action?: { label: string; url: string }
   /** The same thing without the button, for an email read on another device. */
   code: string
   /** What to do when the email was not expected. */
@@ -42,25 +42,31 @@ export function EmailLayout(props: EmailLayoutProps) {
           </Row>
           <Row style={styles.content}>
             <h1 style={styles.title}>{title}</h1>
-            <p style={styles.action}>
-              <a href={action.url} style={styles.button}>
-                {action.label}
-              </a>
-            </p>
+            {action ? (
+              <p style={styles.action}>
+                <a href={action.url} style={styles.button}>
+                  {action.label}
+                </a>
+              </p>
+            ) : (
+              <br />
+            )}
             <Table>
               <Row style={styles.codeBox}>
-                <p style={styles.caption}>Ou entrez ce code :</p>
+                {action && <p style={styles.caption}>Ou entrez ce code :</p>}
                 <p style={styles.code}>{code}</p>
                 <p style={styles.caption}>Valable 15 minutes.</p>
               </Row>
             </Table>
             <p style={styles.note}>{unexpected}</p>
-            <p style={styles.note}>
-              Le bouton ne marche pas ?{' '}
-              <a href={action.url} style={styles.link}>
-                {action.url}
-              </a>
-            </p>
+            {action && (
+              <p style={styles.note}>
+                Le bouton ne marche pas ?{' '}
+                <a href={action.url} style={styles.link}>
+                  {action.url}
+                </a>
+              </p>
+            )}
           </Row>
           <Row style={styles.footer}>
             <a href={APP_URL} style={styles.link}>

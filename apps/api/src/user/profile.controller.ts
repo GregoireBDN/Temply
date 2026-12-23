@@ -8,7 +8,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { CurrentUser } from '#/auth/decorators/current-user.decorator'
-import { JwtGuard } from '#/auth/guards/jwt.guard'
+import { ConfirmedGuard, JwtGuard } from '#/auth'
 import type { PublicUser } from '#/user/user.schema'
 import { UserService } from '#/user/user.service'
 import { UpdateProfileDto, UserDto } from './user.dto'
@@ -38,6 +38,7 @@ export class ProfileController {
 
   @Delete()
   @HttpCode(204)
+  @UseGuards(ConfirmedGuard)
   @ApiNoContentResponse()
   remove(@CurrentUser() { sub }: { sub: string }): Promise<void> {
     return this.userService.remove(sub)

@@ -3,6 +3,7 @@ import * as nodemailer from 'nodemailer'
 import { render, toPlainText } from '@react-email/render'
 import type { ReactElement } from 'react'
 import { env } from '#/config/env'
+import { ConfirmationEmail } from './templates/confirmation'
 import { ResetPasswordEmail } from './templates/reset-password'
 import { VerifyEmail } from './templates/verify-email'
 
@@ -39,6 +40,10 @@ export class EmailService {
       'Nouveau mot de passe',
       ResetPasswordEmail({ resetUrl, code }),
     )
+  }
+
+  sendConfirmation(to: string, code: string) {
+    return this.send(to, 'Votre code', ConfirmationEmail({ code }))
   }
 
   /** The text version is for mail apps without HTML, and for spam filters. */

@@ -81,12 +81,12 @@ describe('Mobile app session', () => {
       password: account.password,
     })
     expect(res.statusCode).toBe(200)
-    expect(Object.keys(res.json()).sort()).toEqual([
+    expect(Object.keys(res.json().session).sort()).toEqual([
       'accessToken',
       'refreshToken',
     ])
     expect(res.headers['set-cookie']).toBeUndefined()
-    expect((await me(res.json().accessToken)).json()).toMatchObject({
+    expect((await me(res.json().session.accessToken)).json()).toMatchObject({
       email: account.email,
     })
   })
@@ -110,7 +110,7 @@ describe('Mobile app session', () => {
       headers as Record<string, string>,
     )
     expect(res.statusCode).toBe(403)
-    expect(res.json()).not.toHaveProperty('accessToken')
+    expect(res.json()).not.toHaveProperty('session')
   })
 
   it('keeps the tokens out of the web sign-in response', async () => {
@@ -118,7 +118,7 @@ describe('Mobile app session', () => {
       email: account.email,
       password: account.password,
     })
-    expect(res.json()).toEqual({ success: true })
+    expect(res.json()).toEqual({ challenge: null })
   })
 
   it('renews the session, and ends it when an old token is replayed', async () => {
@@ -134,12 +134,13 @@ describe('Mobile app session', () => {
 
   it('lists the devices and signs one out', async () => {
     const credentials = { email: account.email, password: account.password }
-    const phone = (
-      await post('native/login', credentials, { 'x-app-platform': 'ios' })
-    ).json<SessionTokens>()
-    const other = (
-      await post('native/login', credentials, { 'x-app-platform': 'android' })
-    ).json<SessionTokens>()
+    const signIn = async (platform: string) => {
+      const headers = { 'x-app-platform': platform }
+      const res = await post('native/login', credentials, headers)
+      return res.json<{ session: SessionTokens }>().session
+    }
+    const phone = await signIn('ios')
+    const other = await signIn('android')
     const call = (method: 'GET' | 'DELETE', path = '') =>
       app.inject({
         method,
@@ -163,12 +164,11 @@ describe('Mobile app session', () => {
   })
 
   it('cannot renew a session after sign-out', async () => {
-    const { refreshToken } = (
-      await post('native/login', {
-        email: account.email,
-        password: account.password,
-      })
-    ).json<SessionTokens>()
+    const res = await post('native/login', {
+      email: account.email,
+      password: account.password,
+    })
+    const { refreshToken } = res.json<{ session: SessionTokens }>().session
     expect((await post('native/logout', { refreshToken })).statusCode).toBe(204)
     expect((await post('native/refresh', { refreshToken })).statusCode).toBe(
       401,

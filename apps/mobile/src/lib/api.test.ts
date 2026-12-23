@@ -25,7 +25,13 @@ async function fakeFetch(request: Request): Promise<Response> {
   })
   if (path.endsWith('/native/login')) {
     const { password } = JSON.parse(await request.text())
-    return password === 'good' ? json(pair()) : json({}, 401)
+    if (password === 'with-app') return json({ challenge: 'abc' })
+    return password === 'good' ? json({ session: pair() }) : json({}, 401)
+  }
+  if (path.endsWith('/native/second-step')) {
+    const { challenge, code } = JSON.parse(await request.text())
+    if (challenge !== 'abc') return json({}, 401)
+    return code === '123456' ? json(pair()) : json({}, 400)
   }
   if (path.endsWith('/native/refresh')) {
     const { refreshToken } = JSON.parse(await request.text())
@@ -62,6 +68,23 @@ it('signs in and keeps the session in the keychain', async () => {
   expect(await api.signIn(credentials)).toEqual({ ok: true })
   expect(tokens.refreshToken()).toBe('refresh-1')
   expect(await api.loadUser()).toMatchObject({ name: 'Camille' })
+})
+
+it('opens the session after the code only, when the account asks for one', async () => {
+  const first = await api.signIn({ ...credentials, password: 'with-app' })
+  expect(first).toEqual({ ok: false, challenge: 'abc' })
+  expect(tokens.refreshToken()).toBeNull()
+
+  const finish = (challenge: string, code: string) =>
+    api.finishSignIn({ challenge, code })
+  expect(await finish('abc', '000000')).toMatchObject({
+    message: 'Code incorrect.',
+  })
+  expect(await finish('old', '123456')).toMatchObject({
+    message: 'Trop de temps a passé. Reconnectez-vous.',
+  })
+  expect(await finish('abc', '123456')).toEqual({ ok: true })
+  expect(tokens.refreshToken()).toBe('refresh-1')
 })
 
 it('explains a refusal and a missing network differently', async () => {

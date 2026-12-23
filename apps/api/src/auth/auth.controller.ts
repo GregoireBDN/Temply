@@ -26,6 +26,7 @@ import { SessionsService } from '#/auth/sessions.service'
 import {
   ForgotPasswordDto,
   LoginDto,
+  LoginResultDto,
   RegisterDto,
   ResetPasswordCodeDto,
   ResetPasswordDto,
@@ -39,6 +40,7 @@ import {
   clearSessionCookies,
   setSessionCookies,
 } from '#/auth/session-cookies'
+import { SecondStepDto } from '#/auth/second-factor/second-factor.dto'
 import { UserDto } from '#/user/user.dto'
 import { WithoutOwnerScope } from '#/database/owner-scope.interceptor'
 
@@ -79,14 +81,29 @@ export class AuthController {
   @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.login } })
   @HttpCode(200)
   @ApiBody({ type: LoginDto })
-  @ApiOkResponse({ schema: { example: { success: true } } })
+  @ApiOkResponse({ type: LoginResultDto })
   async login(
     @Body() dto: LoginDto,
     @Device() device: string | null,
     @Res() reply: FastifyReply,
   ) {
-    const tokens = await this.authService.login(dto, device)
-    setSessionCookies(reply, tokens)
+    const signIn = await this.authService.login(dto, device)
+    if ('session' in signIn) setSessionCookies(reply, signIn.session)
+    const challenge = 'challenge' in signIn ? signIn.challenge : null
+    await reply.send({ challenge } satisfies LoginResultDto)
+  }
+
+  @Post('second-step')
+  @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.login } })
+  @HttpCode(200)
+  @ApiBody({ type: SecondStepDto })
+  @ApiOkResponse({ schema: { example: { success: true } } })
+  async secondStep(
+    @Body() dto: SecondStepDto,
+    @Device() device: string | null,
+    @Res() reply: FastifyReply,
+  ) {
+    setSessionCookies(reply, await this.authService.secondStep(dto, device))
     await reply.send({ success: true })
   }
 

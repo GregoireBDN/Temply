@@ -95,6 +95,10 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 - **Passkeys** (`src/auth/passkeys/`): signing in asks no email, the passkey says who it is. Each question is stored and answered once. A passkey belongs to the domain of `APP_URL`: changing it loses them all. The last way to sign in cannot be deleted.
 - **Mobile app** (`native-auth.controller.ts`, `/api/auth/native/*`): the same accounts and sessions, with the tokens in the response instead of cookies. `native/identity` takes the identity token of the phone's own Apple or Google sheet. `NativeClientGuard` refuses any browser, so a web page can never read a token.
 
+The password alone has two more protections, which the other paths do not need: an optional second step (`src/auth/second-factor/`: authenticator app, recovery codes; `login` then answers with a `challenge` instead of a session), and `AttemptsService`, which makes the tries on one account wait longer and longer, whatever address they come from.
+
+**Sensitive actions** (delete the account, change its ways to sign in) carry `@UseGuards(ConfirmedGuard)`: they need a sign-in or a confirmation (`/api/auth/confirm`: password, or code by email) less than 10 minutes old. On the web, `installConfirmation` opens `IdentityDialog` and sends the request again: a screen has nothing to do.
+
 **Every request** goes through `configureApp` (`apps/api/src/config/configure-app.ts`): the same-origin check on writes (`same-origin.ts`), cookies, body validation, the `/api` prefix. Swagger is served outside production only.
 
 **Route audit**: `apps/api/src/app.routes.spec.ts` fails when a route answers without a session and is not in its `PUBLIC_ROUTES` list. Account routes (`/api/profile`) act on the session's user only and never take a user id; responses select `publicUserColumns`, so the password hash never leaves the server.
