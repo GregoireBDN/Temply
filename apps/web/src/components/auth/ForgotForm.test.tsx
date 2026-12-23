@@ -22,7 +22,7 @@ describe('ForgotForm', () => {
     render(<ForgotForm />)
 
     await user.type(screen.getByLabelText('Email'), 'nope')
-    await user.click(screen.getByRole('button', { name: 'Envoyer le lien' }))
+    await user.click(screen.getByRole('button', { name: 'Recevoir un code' }))
 
     expect(await screen.findByText('Email invalide')).toBeInTheDocument()
     expect(authControllerForgotPassword).not.toHaveBeenCalled()
@@ -36,7 +36,7 @@ describe('ForgotForm', () => {
     render(<ForgotForm />)
 
     await user.type(screen.getByLabelText('Email'), 'user@test.com')
-    await user.click(screen.getByRole('button', { name: 'Envoyer le lien' }))
+    await user.click(screen.getByRole('button', { name: 'Recevoir un code' }))
 
     await waitFor(() =>
       expect(authControllerForgotPassword).toHaveBeenCalledWith({
@@ -45,7 +45,7 @@ describe('ForgotForm', () => {
       }),
     )
     expect(
-      await screen.findByText(/un lien de réinitialisation vous a été envoyé/i),
+      await screen.findByText('Consultez user@test.com'),
     ).toBeInTheDocument()
     expect(toastError).not.toHaveBeenCalled()
   })
@@ -61,12 +61,12 @@ describe('ForgotForm', () => {
     render(<ForgotForm />)
 
     await user.type(screen.getByLabelText('Email'), 'user@test.com')
-    await user.click(screen.getByRole('button', { name: 'Envoyer le lien' }))
+    await user.click(screen.getByRole('button', { name: 'Recevoir un code' }))
 
     await waitFor(() => expect(toastError).toHaveBeenCalled())
     // Still on the form, confirmation not shown.
     expect(
-      screen.getByRole('button', { name: 'Envoyer le lien' }),
+      screen.getByRole('button', { name: 'Recevoir un code' }),
     ).toBeInTheDocument()
   })
 })

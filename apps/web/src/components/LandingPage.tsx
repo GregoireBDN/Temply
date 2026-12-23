@@ -51,9 +51,10 @@ const stack = [
   'Turborepo',
 ]
 
+/** On a phone, only the first section: the page fits on one screen. */
 export default function LandingPage() {
   return (
-    <main className="relative overflow-hidden">
+    <main className="relative flex-1 overflow-hidden">
       <div className="pointer-events-none absolute inset-x-0 -top-32 -z-10 flex justify-center">
         <div
           className="bg-primary/25 size-[40rem] rounded-full blur-3xl animate-pulse"
@@ -73,14 +74,14 @@ export default function LandingPage() {
         />
       </div>
 
-      <section className="px-4 pt-24 pb-20 sm:pt-32 sm:pb-28">
+      <section className="px-4 pt-14 pb-10 sm:pt-32 sm:pb-28">
         <div className="mx-auto max-w-3xl text-center">
-          <div className="border-primary/20 bg-primary/5 text-primary mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium animate-in fade-in slide-in-from-bottom-3 duration-500">
+          <div className="border-primary/20 bg-primary/5 text-primary mb-6 hidden items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium sm:inline-flex animate-in fade-in slide-in-from-bottom-3 duration-500">
             <SparklesIcon className="size-4" />
             Boilerplate full-stack moderne
           </div>
 
-          <h1 className="text-5xl font-bold tracking-tight sm:text-6xl animate-in fade-in slide-in-from-bottom-4 duration-700 delay-75">
+          <h1 className="text-4xl font-bold tracking-tight sm:text-6xl animate-in fade-in slide-in-from-bottom-4 duration-700 delay-75">
             Démarrez votre projet
             <br />
             <span className="from-primary via-info to-primary bg-gradient-to-r bg-clip-text text-transparent bg-[length:200%_auto] animate-[shimmer_4s_linear_infinite]">
@@ -88,13 +89,12 @@ export default function LandingPage() {
             </span>
           </h1>
 
-          <p className="text-muted-foreground mx-auto mt-6 max-w-xl text-lg animate-in fade-in slide-in-from-bottom-4 duration-700 delay-150">
-            Temply vous offre une base complète — authentification, API, base de
-            données et composants UI — prête à l'emploi. Concentrez-vous sur
-            votre produit.
+          <p className="text-muted-foreground mx-auto mt-4 max-w-xl sm:mt-6 sm:text-lg animate-in fade-in slide-in-from-bottom-4 duration-700 delay-150">
+            Authentification, API, base de données et composants : tout est
+            prêt.
           </p>
 
-          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
+          <div className="mt-6 flex flex-col sm:mt-10 items-center justify-center gap-3 sm:flex-row animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
             <Button
               asChild
               size="xl"
@@ -112,7 +112,7 @@ export default function LandingPage() {
               variant="secondary"
               outline
               pill
-              className="transition-transform hover:-translate-y-0.5"
+              className="hidden transition-transform sm:inline-flex hover:-translate-y-0.5"
             >
               <Link to={ROUTES.auth}>Se connecter</Link>
             </Button>
@@ -120,7 +120,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="border-border border-t px-4 py-20">
+      <section className="border-border hidden border-t px-4 py-20 sm:block">
         <div className="mx-auto max-w-5xl">
           <h2 className="mb-12 text-center text-2xl font-bold tracking-tight animate-in fade-in slide-in-from-bottom-3 duration-500">
             Tout ce dont vous avez besoin
@@ -145,7 +145,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="border-border border-t px-4 py-16">
+      <section className="border-border hidden border-t px-4 py-16 sm:block">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-muted-foreground mb-6 text-sm font-medium tracking-widest uppercase">
             Stack technique

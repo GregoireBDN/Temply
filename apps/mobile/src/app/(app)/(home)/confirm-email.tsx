@@ -38,17 +38,15 @@ export default function ConfirmEmailScreen() {
 
   return (
     <Screen>
-      <Text tone="muted">
-        {`Entrez le code envoyé à ${user?.email ?? 'votre adresse'}.`}
-      </Text>
+      <Text tone="muted">{`Consultez ${user?.email ?? 'vos emails'}`}</Text>
       {error ? <Notice tone="error">{error}</Notice> : null}
-      {sent ? <Notice tone="success">Un nouveau code est parti.</Notice> : null}
+      {sent ? <Notice tone="success">Code renvoyé.</Notice> : null}
       <CodeField value={code} onChange={setCode} autoFocus />
       <Button disabled={code.length < CODE_LENGTH} onPress={confirm}>
         Confirmer
       </Button>
       <Button variant="ghost" onPress={resend}>
-        Renvoyer un code
+        Renvoyer le code
       </Button>
     </Screen>
   )

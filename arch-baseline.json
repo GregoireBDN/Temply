@@ -2,7 +2,7 @@
   "version": 2,
   "measuredOn": "2026-12-23",
   "commit": "6d20657",
-  "sources": { "files": 169, "lines": 15832 },
+  "sources": { "files": 169, "lines": 15748 },
   "api": {
     "domains": 8,
     "mutualPairs": ["auth ↔ user"],
@@ -69,20 +69,18 @@
     "complex": { "count": 0, "items": {} }
   },
   "duplication": {
-    "clones": 10,
-    "duplicatedLines": 208,
-    "percentage": 1.31,
+    "clones": 8,
+    "duplicatedLines": 188,
+    "percentage": 1.19,
     "list": [
       "apps/api/src/email/templates/reset-password.tsx:70-179 = apps/api/src/email/templates/verify-email.tsx:69-178 (110)",
       "apps/api/src/email/templates/reset-password.tsx:30-46 = apps/api/src/email/templates/verify-email.tsx:29-45 (17)",
       "apps/web/src/components/auth/RegisterForm.tsx:117-131 = apps/web/src/routes/reset-password.tsx:158-172 (15)",
-      "apps/web/src/routes/index.tsx:97-110 = apps/web/src/routes/verify-email.tsx:47-60 (14)",
       "apps/web/src/components/auth/LoginForm.tsx:74-83 = apps/web/src/components/auth/RegisterForm.tsx:76-85 (10)",
-      "apps/web/src/components/auth/ForgotForm.tsx:54-62 = apps/web/src/components/auth/LoginForm.tsx:72-80 (9)",
-      "apps/web/src/components/auth/ForgotForm.tsx:54-62 = apps/web/src/components/auth/RegisterForm.tsx:74-82 (9)",
+      "apps/web/src/components/auth/ForgotForm.tsx:53-61 = apps/web/src/components/auth/LoginForm.tsx:72-80 (9)",
+      "apps/web/src/components/auth/ForgotForm.tsx:53-61 = apps/web/src/components/auth/RegisterForm.tsx:74-82 (9)",
       "apps/web/src/components/auth/LoginForm.tsx:87-95 = apps/web/src/components/auth/RegisterForm.tsx:89-97 (9)",
-      "packages/tokens/src/palette.ts:42-50 = packages/tokens/src/palette.ts:99-107 (9)",
-      "apps/mobile/src/app/(app)/(home)/confirm-email.tsx:42-47 = apps/mobile/src/app/(auth)/new-password.tsx:44-49 (6)"
+      "packages/tokens/src/palette.ts:42-50 = packages/tokens/src/palette.ts:99-107 (9)"
     ]
   },
   "unused": {
@@ -149,5 +147,5 @@
     }
   },
   "updatedOn": "2026-12-23",
-  "updatedAt": "5d3b9a0"
+  "updatedAt": "a0866ed"
 }

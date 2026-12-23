@@ -1,23 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useState } from 'react'
-import { toast } from 'sonner'
-import {
-  ArrowRightIcon,
-  CheckCircle2Icon,
-  MailCheckIcon,
-  RefreshCwIcon,
-} from 'lucide-react'
-import { authControllerResendVerification } from '@temply/api-client'
+import { MailCheckIcon } from 'lucide-react'
 import type { UserDto } from '@temply/api-client'
-import { isRateLimited, rateLimitMessage } from '#/lib/api-errors'
-import {
-  Button,
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@temply/ui'
+import { ROUTES } from '#/lib/routes'
+import { Button, Card, CardHeader, CardTitle } from '@temply/ui'
 import LandingPage from '#/components/LandingPage'
 import { getMe } from '#/lib/auth'
 
@@ -49,7 +34,7 @@ function LoggedInHome({ user }: { user: UserDto }) {
   const needsVerification = !user.emailVerifiedAt
 
   return (
-    <main className="page-wrap relative flex flex-1 flex-col justify-center px-4 py-16 sm:py-24">
+    <main className="page-wrap relative flex flex-1 flex-col justify-center px-4 py-8 sm:py-24">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden">
         <div className="bg-primary/20 absolute -top-24 left-1/4 size-72 rounded-full blur-3xl animate-pulse" />
         <div
@@ -70,13 +55,11 @@ function LoggedInHome({ user }: { user: UserDto }) {
             </span>
           </h1>
           <p className="text-muted-foreground text-lg">
-            {needsVerification
-              ? 'Bienvenue sur Temply ! Une dernière étape avant de profiter pleinement de votre compte.'
-              : `Heureux de vous revoir. Membre depuis ${memberSince}.`}
+            Membre depuis {memberSince}.
           </p>
         </header>
 
-        {needsVerification && <VerifyEmailCard email={user.email} />}
+        {needsVerification && <VerifyEmailCard />}
       </div>
 
       <style>{`
@@ -92,66 +75,20 @@ function LoggedInHome({ user }: { user: UserDto }) {
   )
 }
 
-function VerifyEmailCard({ email }: { email: string }) {
-  const [resending, setResending] = useState(false)
-  const [sent, setSent] = useState(false)
-
-  async function onResend() {
-    setResending(true)
-    const res = await authControllerResendVerification({ throwOnError: false })
-    setResending(false)
-    if (res.error) {
-      toast.error(
-        isRateLimited(res.response)
-          ? rateLimitMessage(res.response)
-          : "Impossible d'envoyer l'email",
-      )
-      return
-    }
-    setSent(true)
-    toast.success('Email renvoyé avec succès')
-  }
-
+function VerifyEmailCard() {
   return (
     <Card className="animate-in fade-in slide-in-from-bottom-6 duration-700 delay-150">
-      <CardHeader className="flex flex-row items-start gap-3">
+      <CardHeader className="flex flex-row flex-wrap items-center gap-3">
         <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
           <MailCheckIcon className="size-5" />
         </div>
-        <div className="space-y-1.5">
-          <CardTitle className="text-base">
-            Vérifiez votre adresse email
-          </CardTitle>
-          <CardDescription className="leading-relaxed">
-            Un lien de confirmation a été envoyé à{' '}
-            <span className="text-foreground font-medium">{email}</span>.
-            Cliquez dessus pour activer l&apos;ensemble des fonctionnalités de
-            votre compte.
-          </CardDescription>
-        </div>
+        <CardTitle className="flex-1 text-base">
+          Confirmez votre email
+        </CardTitle>
+        <Button asChild size="sm">
+          <Link to={ROUTES.verifyEmail}>Entrer le code</Link>
+        </Button>
       </CardHeader>
-
-      <CardFooter className="flex-wrap gap-2">
-        {sent ? (
-          <div className="text-success flex items-center gap-2 text-sm font-medium animate-in fade-in zoom-in-95 duration-300">
-            <CheckCircle2Icon className="size-4" />
-            Email renvoyé. Pensez à vérifier vos spams.
-          </div>
-        ) : (
-          <>
-            <Button onClick={onResend} loading={resending} size="sm">
-              <RefreshCwIcon className="size-4" />
-              Renvoyer le lien
-            </Button>
-            <Button asChild variant="secondary" ghost size="sm">
-              <Link to="/verify-email">
-                J&apos;ai reçu l&apos;email
-                <ArrowRightIcon className="size-4" />
-              </Link>
-            </Button>
-          </>
-        )}
-      </CardFooter>
     </Card>
   )
 }

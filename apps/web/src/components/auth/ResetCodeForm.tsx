@@ -31,7 +31,7 @@ export function ResetCodeForm({ email }: { email: string }) {
   if (done) {
     return (
       <p role="status" className="text-center text-sm font-medium">
-        Mot de passe changé. Vous pouvez vous connecter.
+        Mot de passe changé.
       </p>
     )
   }
@@ -41,11 +41,12 @@ export function ResetCodeForm({ email }: { email: string }) {
       <CodeInput id="reset-code" value={code} onChange={setCode} />
       <Field>
         <FieldLabel htmlFor="reset-code-password">
-          Nouveau mot de passe ({PASSWORD_MIN} caractères minimum)
+          Nouveau mot de passe
         </FieldLabel>
         <PasswordInput
           id="reset-code-password"
           autoComplete="new-password"
+          placeholder={`${PASSWORD_MIN} caractères minimum`}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
@@ -56,7 +57,7 @@ export function ResetCodeForm({ email }: { email: string }) {
         loading={pending}
         disabled={code.length < CODE_LENGTH || password.length < PASSWORD_MIN}
       >
-        Changer le mot de passe
+        Valider
       </Button>
     </form>
   )

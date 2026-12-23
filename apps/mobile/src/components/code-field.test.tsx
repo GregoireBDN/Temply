@@ -8,14 +8,14 @@ it.each([
 ])('keeps only the digits of %s', async (_name, typed, kept) => {
   const onChange = jest.fn()
   await render(<CodeField value="" onChange={onChange} />)
-  const field = screen.getByLabelText('Code reçu par email')
+  const field = screen.getByLabelText('Code')
   await fireEvent.changeText(field, typed)
   expect(onChange).toHaveBeenCalledWith(kept)
 })
 
 it('lets iOS offer the code above the keyboard', async () => {
   await render(<CodeField value="" onChange={jest.fn()} />)
-  expect(screen.getByLabelText('Code reçu par email').props).toMatchObject({
+  expect(screen.getByLabelText('Code').props).toMatchObject({
     textContentType: 'oneTimeCode',
   })
 })

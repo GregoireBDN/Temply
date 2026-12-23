@@ -142,22 +142,19 @@ function VerifyEmailPage() {
     <div className="flex min-h-full items-center justify-center px-4 py-6">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Vérifiez votre email</CardTitle>
+          <CardTitle className="text-2xl">Confirmez votre email</CardTitle>
           <CardDescription>
-            Un email de vérification vous a été envoyé. Cliquez sur le lien dans
-            l&apos;email
-            {user && ', ou entrez son code ici,'} pour activer votre compte.
+            {user
+              ? `Consultez ${user.email}`
+              : 'Ouvrez le lien reçu par email.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {user && <VerifyCodeForm onVerified={() => setStatus('success')} />}
-          <p className="text-muted-foreground text-center text-sm">
-            Pensez à vérifier vos spams si vous ne voyez pas l&apos;email.
-          </p>
           {user &&
             (resendSent ? (
               <p className="text-center text-sm text-green-600">
-                Un nouvel email a été envoyé.
+                Email renvoyé.
               </p>
             ) : (
               <div className="flex justify-center">

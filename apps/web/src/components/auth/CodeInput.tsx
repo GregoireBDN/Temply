@@ -21,7 +21,7 @@ export function CodeInput({
 }) {
   return (
     <Field>
-      <FieldLabel htmlFor={id}>Code reçu par email</FieldLabel>
+      <FieldLabel htmlFor={id}>Code</FieldLabel>
       <InputOTP
         id={id}
         maxLength={CODE_LENGTH}

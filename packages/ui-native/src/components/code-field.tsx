@@ -3,9 +3,9 @@ import { TextField } from './text-field'
 /** The API's own length. */
 export const CODE_LENGTH = 6
 
-/** The code received by email. iOS offers it above the keyboard by itself. */
+/** The code received by email: iOS offers it above the keyboard by itself. */
 export function CodeField({
-  label = 'Code reçu par email',
+  label = 'Code',
   value,
   onChange,
   autoFocus = false,
