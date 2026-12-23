@@ -5,10 +5,8 @@ import type { PushSubscription, RequestOptions } from 'web-push'
 import { env } from '#/config/env'
 import type { NotificationMessage } from './notification-kinds'
 import type { PushDevice } from './notification.schema'
+import { PUSH_TIMEOUT_MS, PUSH_TTL_SECONDS, type PushOutcome } from './push'
 import { isPushServiceUrl } from './push-services'
-
-/** `gone`: this device will never answer again, forget it. */
-export type PushOutcome = 'sent' | 'gone' | 'failed'
 
 /** `sendNotification` of `web-push`; a fake one in the specs. */
 export const WEB_PUSH_SEND = Symbol('WEB_PUSH_SEND')
@@ -18,9 +16,6 @@ export type WebPushSend = (
   options: RequestOptions,
 ) => Promise<{ statusCode: number }>
 export const webPushSend: WebPushSend = sendNotification
-
-const DAY_SECONDS = 24 * 60 * 60
-const TIMEOUT_MS = 10_000
 
 /**
  * The key pair that signs the pushes (VAPID), made from `JWT_SECRET` so there
@@ -64,8 +59,8 @@ export class WebPushService {
         JSON.stringify(message),
         {
           vapidDetails: { subject, ...this.keys },
-          TTL: DAY_SECONDS,
-          timeout: TIMEOUT_MS,
+          TTL: PUSH_TTL_SECONDS,
+          timeout: PUSH_TIMEOUT_MS,
         },
       )
       return 'sent'

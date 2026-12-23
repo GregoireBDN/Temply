@@ -28,6 +28,7 @@ import { ConfirmService } from '#/auth/confirm/confirm.service'
 import { ConfirmedGuard } from '#/auth/guards/confirmed.guard'
 import { SecondFactorController } from '#/auth/second-factor/second-factor.controller'
 import { SecondFactorService } from '#/auth/second-factor/second-factor.service'
+import { HandoffsService } from '#/auth/handoff/handoffs.service'
 import { JwtGuard } from '#/auth/guards/jwt.guard'
 import { env } from '#/config/env'
 
@@ -61,6 +62,7 @@ import { env } from '#/config/env'
     EmailTokensService,
     OAuthService,
     IdentitiesService,
+    HandoffsService,
     { provide: OAUTH_PROVIDERS, useFactory: () => oauthProvidersFromEnv(env) },
     { provide: OAUTH_FETCH, useValue: fetch },
     JwtGuard,

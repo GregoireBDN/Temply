@@ -2,6 +2,7 @@ import {
   authControllerMe,
   client,
   installSessionRefresh,
+  nativeAuthControllerHandoff,
   nativeAuthControllerLogin,
   nativeAuthControllerLogout,
   nativeAuthControllerRefresh,
@@ -12,7 +13,9 @@ import {
 } from '@temply/api-client'
 import type {
   LoginDto,
+  HandoffDto,
   NativeIdentityDto,
+  OAuthProvidersDto,
   RegisterDto,
   SecondStepDto,
   SessionTokensDto,
@@ -82,6 +85,8 @@ client.setConfig({
 client.interceptors.request.use(authorize)
 installSessionRefresh(client, { renew, prepareReplay: authorize })
 
+export type BrowserWay = OAuthProvidersDto['web'][number] | 'passkey'
+
 export type SignInResult = { ok: true } | { ok: false; message: string }
 
 /** What to tell the person; `own` words a refusal that means something else here. */
@@ -130,12 +135,23 @@ export async function signUp(body: RegisterDto): Promise<SignInResult> {
   return open(await nativeAuthControllerRegister({ body }))
 }
 
-/** The providers this server accepts from a phone. */
-export async function nativeProviders(): Promise<
-  NativeIdentityDto['provider'][]
-> {
+/** The ways to sign in without a password that this server accepts. */
+export async function otherWays(): Promise<OAuthProvidersDto> {
   const { data } = await oAuthControllerProviders()
-  return data?.native ?? []
+  return data ?? { web: [], native: [], passkey: false }
+}
+
+/** The page the phone's browser opens to sign in for the app (`browser.ts`). */
+export function browserPage(way: BrowserWay, challenge: string): string {
+  const page = way === 'passkey' ? '/app-passkey' : `/api/auth/${way}`
+  return `${baseUrl}${page}?app=${challenge}`
+}
+
+/** With the code the browser brought back. */
+export async function finishInBrowser(body: HandoffDto): Promise<SignInResult> {
+  return open(await nativeAuthControllerHandoff({ body }), {
+    [HTTP_UNAUTHORIZED]: 'Connexion impossible. Réessayez.',
+  })
 }
 
 /** With what the phone's own Apple or Google sheet answered. */

@@ -800,6 +800,37 @@
         ]
       }
     },
+    "/api/auth/native/handoff": {
+      "post": {
+        "operationId": "NativeAuthController_handoff",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HandoffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Native auth"
+        ]
+      }
+    },
     "/api/auth/native/refresh": {
       "post": {
         "operationId": "NativeAuthController_refresh",
@@ -1093,6 +1124,40 @@
                   "example": {
                     "success": true
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Passkeys"
+        ]
+      }
+    },
+    "/api/auth/passkey-sign-in/app": {
+      "post": {
+        "operationId": "PasskeySignInController_signInApp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyForAppDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppLinkDto"
                 }
               }
             }
@@ -1702,6 +1767,41 @@
         ]
       }
     },
+    "/api/notifications/device/phone": {
+      "put": {
+        "operationId": "NotificationController_savePhone",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
     "/api/notifications/device": {
       "delete": {
         "operationId": "NotificationController_removeDevice",
@@ -2086,6 +2186,22 @@
           }
         }
       },
+      "HandoffDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "verifier": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "code",
+          "verifier"
+        ]
+      },
       "RefreshTokenDto": {
         "type": "object",
         "properties": {
@@ -2145,11 +2261,15 @@
                 "apple"
               ]
             }
+          },
+          "passkey": {
+            "type": "boolean"
           }
         },
         "required": [
           "web",
-          "native"
+          "native",
+          "passkey"
         ]
       },
       "PasskeyDto": {
@@ -2214,6 +2334,33 @@
         },
         "required": [
           "response"
+        ]
+      },
+      "PasskeyForAppDto": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "app": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "response",
+          "app"
+        ]
+      },
+      "AppLinkDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
         ]
       },
       "SessionDto": {
@@ -2411,6 +2558,18 @@
           "endpoint",
           "p256dh",
           "auth"
+        ]
+      },
+      "PhoneDeviceDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "What `getExpoPushTokenAsync()` gives in the app."
+          }
+        },
+        "required": [
+          "token"
         ]
       },
       "TestPushDto": {

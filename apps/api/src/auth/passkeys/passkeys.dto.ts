@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
+import { AppChallengeField } from '#/auth/handoff/handoffs.dto'
 import { IsObject } from 'class-validator'
 import type {
   AuthenticationResponseJSON,
@@ -37,4 +38,15 @@ export class PasskeySignInDto {
   @ApiProperty({ type: Object, additionalProperties: true })
   @IsObject()
   response!: AuthenticationResponseJSON
+}
+
+/** The same, in the browser a mobile app opened. */
+export class PasskeyForAppDto extends PasskeySignInDto {
+  @AppChallengeField()
+  app!: string
+}
+
+export class AppLinkDto {
+  @ApiProperty({ type: String })
+  url!: string
 }

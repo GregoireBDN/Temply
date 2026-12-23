@@ -95,6 +95,10 @@ export default function SettingsScreen() {
       </View>
       <List title="Préférences">
         <ListRow
+          label="Notifications"
+          onPress={() => router.push('/settings/notifications')}
+        />
+        <ListRow
           label="Vibrations"
           trailing={
             <Switch

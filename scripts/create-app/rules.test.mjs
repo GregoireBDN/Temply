@@ -56,6 +56,8 @@ it('gives the database a name PostgreSQL takes without quotes', () => {
   const app = describeApp({ name: 'Mon App' })
   for (const [before, after] of [
     ['@localhost:5432/temply', '@localhost:5432/mon_app'],
+    // The scheme of the mobile app is not the database.
+    ['`temply://signed-in`', '`mon-app://signed-in`'],
     ['${POSTGRES_DB:-temply}', '${POSTGRES_DB:-mon_app}'],
     ['pg_isready -U user -d temply"', 'pg_isready -U user -d mon_app"'],
     ['GRANT temply_app TO', 'GRANT mon_app_app TO'],

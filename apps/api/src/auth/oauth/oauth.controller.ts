@@ -1,13 +1,15 @@
-import { Controller, Get, Post, Req, Res } from '@nestjs/common'
+import { Controller, Get, Post, Query, Req, Res } from '@nestjs/common'
 import { ApiExcludeEndpoint, ApiOkResponse, ApiTags } from '@nestjs/swagger'
 import { Throttle } from '@nestjs/throttler'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { Device } from '#/auth/decorators/device.decorator'
+import { APP_LINK, HandoffsService } from '#/auth/handoff/handoffs.service'
+import { SessionsService } from '#/auth/sessions.service'
 import { setSessionCookies } from '#/auth/session-cookies'
 import { env } from '#/config/env'
 import { THROTTLE_LIMITS, THROTTLE_TTL } from '#/throttle.config'
 import { IdentitiesService } from './identities.service'
-import { OAuthProvidersDto } from './oauth.dto'
+import { OAuthProvidersDto, OAuthStartDto } from './oauth.dto'
 import {
   OAUTH_FLOW_TTL_SECONDS,
   OAuthError,
@@ -48,7 +50,17 @@ function appleName(user: string | undefined): string | undefined {
   }
 }
 
-/** Sign-in with Google or Apple in a browser. */
+/** What came back from the provider, besides its answer. */
+interface Trip {
+  id: ProviderId
+  flow: string | undefined
+  device: string | null
+}
+
+/**
+ * Sign-in with Google or Apple in a browser: the web app's, or the one the
+ * mobile app opens for it (`?app=`, see `handoff/`).
+ */
 @ApiTags('OAuth')
 @Throttle({ default: { ttl: THROTTLE_TTL, limit: THROTTLE_LIMITS.login } })
 @Controller('auth')
@@ -56,18 +68,23 @@ export class OAuthController {
   constructor(
     private readonly oauth: OAuthService,
     private readonly identities: IdentitiesService,
+    private readonly sessions: SessionsService,
+    private readonly handoffs: HandoffsService,
   ) {}
 
   @Get('providers')
   @ApiOkResponse({ type: OAuthProvidersDto })
   providers(): OAuthProvidersDto {
-    return this.oauth.enabled()
+    return {
+      ...this.oauth.enabled(),
+      passkey: env.APP_URL.startsWith('https:'),
+    }
   }
 
   @Get('google')
   @ApiExcludeEndpoint()
-  google(@Res() reply: FastifyReply): void {
-    this.leave('google', reply)
+  google(@Query() { app }: OAuthStartDto, @Res() reply: FastifyReply): void {
+    this.leave('google', reply, app)
   }
 
   @Get('google/callback')
@@ -79,18 +96,15 @@ export class OAuthController {
   ): Promise<void> {
     const answer = request.query as Callback
     const flow = request.cookies[FLOW_COOKIE]
-    await this.comeBack('google', reply, async () =>
-      this.identities.signIn(
-        await this.oauth.finish('google', answer, flow),
-        device,
-      ),
+    await this.comeBack({ id: 'google', flow, device }, reply, async () =>
+      this.identities.signIn(await this.oauth.finish('google', answer, flow)),
     )
   }
 
   @Get('apple')
   @ApiExcludeEndpoint()
-  apple(@Res() reply: FastifyReply): void {
-    this.leave('apple', reply)
+  apple(@Query() { app }: OAuthStartDto, @Res() reply: FastifyReply): void {
+    this.leave('apple', reply, app)
   }
 
   @Post('apple/callback')
@@ -102,17 +116,16 @@ export class OAuthController {
   ): Promise<void> {
     const form = request.body as AppleForm
     const flow = request.cookies[FLOW_COOKIE]
-    await this.comeBack('apple', reply, async () =>
+    await this.comeBack({ id: 'apple', flow, device }, reply, async () =>
       this.identities.signIn(
         await this.oauth.finish('apple', form, flow),
-        device,
         appleName(form.user),
       ),
     )
   }
 
-  private leave(id: ProviderId, reply: FastifyReply): void {
-    const { url, flow } = this.oauth.start(id)
+  private leave(id: ProviderId, reply: FastifyReply, app?: string): void {
+    const { url, flow } = this.oauth.start(id, app)
     void reply
       .header('Cache-Control', 'no-store')
       .cookie(FLOW_COOKIE, flow, {
@@ -124,16 +137,23 @@ export class OAuthController {
 
   /** A person looks at the answer: a refusal goes to the sign-in page, not to a JSON. */
   private async comeBack(
-    id: ProviderId,
+    { id, flow, device }: Trip,
     reply: FastifyReply,
-    signIn: () => ReturnType<IdentitiesService['signIn']>,
+    signIn: () => Promise<string>,
   ): Promise<void> {
     void reply.clearCookie(FLOW_COOKIE, flowCookie(id))
+    const app = this.oauth.appOf(flow)
     try {
-      setSessionCookies(reply, await signIn())
+      const userId = await signIn()
+      if (app) {
+        await reply.redirect(await this.handoffs.toApp(userId, app), 302)
+        return
+      }
+      setSessionCookies(reply, await this.sessions.start(userId, device))
     } catch (error) {
       if (!(error instanceof OAuthError)) throw error
-      await reply.redirect(`${env.APP_URL}/auth?error=${error.failure}`, 302)
+      const page = app ? APP_LINK : `${env.APP_URL}/auth`
+      await reply.redirect(`${page}?error=${error.failure}`, 302)
       return
     }
     await reply.redirect(`${env.APP_URL}/auth/success`, 302)

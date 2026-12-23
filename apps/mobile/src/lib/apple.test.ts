@@ -2,7 +2,6 @@ import { signInAsync } from 'expo-apple-authentication'
 import { digestStringAsync, randomUUID } from 'expo-crypto'
 import { askApple } from './apple'
 
-jest.mock('./api', () => ({ nativeProviders: jest.fn() }))
 jest.mock('expo-apple-authentication', () => ({
   AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
   isAvailableAsync: jest.fn(),

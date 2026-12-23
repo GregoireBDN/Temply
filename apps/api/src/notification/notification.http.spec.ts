@@ -258,6 +258,27 @@ describe('Notifications', () => {
     expect(push).toHaveBeenCalledTimes(1)
   })
 
+  it('pushes to a phone through Expo, until it signs out', async () => {
+    const expo = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () =>
+        Response.json({ data: [{ status: 'ok' }] }),
+      )
+    const phone = await signIn(alice)
+    const token = 'ExponentPushToken[abc]'
+    expect(
+      (await phone.call('PUT', 'device/phone', { token })).statusCode,
+    ).toBe(204)
+    await notify(alice)
+    await sender.run(NOON)
+    await sessions.endByToken(phone.refreshToken)
+    await notify(alice)
+    await sender.run(NOON)
+    expect(expo).toHaveBeenCalledTimes(1)
+    expect(push).not.toHaveBeenCalled()
+    expo.mockRestore()
+  })
+
   it('gives a shared browser to the last account signed in', async () => {
     const first = await signIn(alice)
     const second = await signIn(bob)
@@ -305,6 +326,7 @@ describe('Notifications', () => {
   it.each([
     ['settings/kinds/unknown', { push: true, email: true }],
     ['settings/kinds/new_sign_in', { push: 'yes', email: true }],
+    ['device/phone', { token: 'https://localhost/x' }],
     ['device/browser', { ...browser('x'), endpoint: 'https://localhost/x' }],
     ...[
       { startMinute: 1440 },
