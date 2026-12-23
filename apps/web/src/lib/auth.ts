@@ -1,8 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
-import { createClient } from '#/api/client'
-import { authControllerMe } from '#/api'
+import { createClient, authControllerMe } from '@temply/api-client'
 import { withServerCookies } from '#/lib/server-api'
-import type { UserDto } from '#/api/types.gen'
+import type { UserDto } from '@temply/api-client'
 
 export const getMe = createServerFn().handler(
   async (): Promise<UserDto | null> => {

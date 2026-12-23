@@ -9,7 +9,7 @@ const { authControllerForgotPassword, toastError } = vi.hoisted(() => ({
   toastError: vi.fn(),
 }))
 
-vi.mock('#/api', () => ({ authControllerForgotPassword }))
+vi.mock('@temply/api-client', () => ({ authControllerForgotPassword }))
 vi.mock('sonner', () => ({ toast: { error: toastError } }))
 
 describe('ForgotForm', () => {

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { authControllerLogin, authControllerRegister } from '#/api'
+import { authControllerLogin, authControllerRegister } from '@temply/api-client'
 import { ROUTES } from '#/lib/routes'
 import {
   Button,

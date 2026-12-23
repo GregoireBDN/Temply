@@ -13,7 +13,7 @@ const { authControllerRegister, navigate, refresh, toastError } = vi.hoisted(
   }),
 )
 
-vi.mock('#/api', () => ({ authControllerRegister }))
+vi.mock('@temply/api-client', () => ({ authControllerRegister }))
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }))
 vi.mock('#/lib/auth-context', () => ({ useAuth: () => ({ refresh }) }))
 vi.mock('sonner', () => ({ toast: { error: toastError } }))

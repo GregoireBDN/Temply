@@ -1,4 +1,4 @@
-import { authControllerResendVerification, authControllerVerifyEmail } from '#/api'
+import { authControllerResendVerification, authControllerVerifyEmail } from '@temply/api-client'
 import { isRateLimited, rateLimitMessage } from '#/lib/api-errors'
 import { useAuth } from '#/lib/auth-context'
 import { ROUTES } from '#/lib/routes'

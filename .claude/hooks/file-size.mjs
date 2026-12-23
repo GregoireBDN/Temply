@@ -10,7 +10,7 @@ const WARN = 400
 const MAX = 600
 const SOURCE = /^(apps|packages)\/[^/]+\/src\/.*\.tsx?$/
 const SKIP =
-  /\.(spec|test|stories)\.tsx?$|\.gen\.ts$|\/testing\/|\.fixtures\.tsx?$|^apps\/web\/src\/api\//
+  /\.(spec|test|stories)\.tsx?$|\.gen\.ts$|\/testing\/|\.fixtures\.tsx?$|^packages\/api-client\/src\/generated\//
 
 function readInput() {
   try {

@@ -7,6 +7,8 @@ FROM base AS builder
 WORKDIR /app
 COPY . .
 RUN pnpm install --frozen-lockfile
+# The typed API client is generated from the committed OpenAPI spec.
+RUN pnpm --filter @temply/api-client generate
 RUN pnpm --filter @temply/web build
 
 FROM node:22-alpine AS runner

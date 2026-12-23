@@ -36,7 +36,7 @@ const WEB_COMPONENTS = 'apps/web/src/components/'
 const TEST_FILE = /\.(spec|test|stories)\.tsx?$/
 const GENERATED = [
   /\.gen\.ts$/,
-  /^apps\/web\/src\/api\//,
+  /^packages\/api-client\/src\/generated\//,
 ]
 const SOURCE_FILE = /^(apps|packages)\/[^/]+\/src\/.*\.tsx?$/
 const TEST_HELPER = /\/testing\/|\.fixtures\.tsx?$/
@@ -555,7 +555,7 @@ function deadCode() {
 
 /** Every figure of the code, as `arch-baseline.json` stores them. */
 export function measure() {
-  const missing = ['apps/web/src/api'].filter(
+  const missing = ['packages/api-client/src/generated'].filter(
     (path) => !existsSync(join(root, path)),
   )
   if (missing.length > 0) {
