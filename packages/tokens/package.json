@@ -1,0 +1,21 @@
+{
+  "name": "@temply/tokens",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "tokens": "node src/write-css.ts",
+    "lint": "node src/write-css.ts --check",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@temply/config-typescript": "workspace:*",
+    "@types/node": "^22.10.2",
+    "typescript": "^6.0.2",
+    "vitest": "^4.1.12"
+  }
+}

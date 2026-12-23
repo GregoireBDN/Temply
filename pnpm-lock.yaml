@@ -424,6 +424,21 @@ importers:
         specifier: ^6.0.2
         version: 6.0.3
 
+  packages/tokens:
+    devDependencies:
+      '@temply/config-typescript':
+        specifier: workspace:*
+        version: link:../config-typescript
+      '@types/node':
+        specifier: ^22.10.2
+        version: 22.20.8
+      typescript:
+        specifier: ^6.0.2
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@22.20.8)(@vitest/browser-playwright@4.1.12)(jsdom@28.1.0)(vite@8.1.7(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+
   packages/ui:
     dependencies:
       class-variance-authority:

@@ -13,7 +13,8 @@
     "db:migrate": "pnpm --filter @temply/api db:migrate",
     "db:studio": "pnpm --filter @temply/api db:studio",
     "arch:report": "node scripts/arch-report.mjs",
-    "arch:check": "node --test 'scripts/arch/*.test.mjs' && node scripts/arch-check.mjs"
+    "arch:check": "node --test 'scripts/arch/*.test.mjs' && node scripts/arch-check.mjs",
+    "tokens": "pnpm --filter @temply/tokens tokens"
   },
   "devDependencies": {
     "dependency-cruiser": "18.9.0",

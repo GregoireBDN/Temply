@@ -1,0 +1,5 @@
+{
+  "extends": "@temply/config-typescript/react",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src"]
+}
