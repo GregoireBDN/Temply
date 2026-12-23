@@ -1,3 +1,25 @@
 packages:
   - 'apps/*'
   - 'packages/*'
+
+# Protection de l'installation des dépendances. S'applique à chaque résolution
+# (`pnpm add`, `pnpm update`) ; une installation figée suit le lockfile.
+#
+# - minimumReleaseAge : jamais une version publiée il y a moins de 7 jours
+#   (10080 minutes), le temps qu'une version piratée soit retirée.
+# - trustPolicy : refuse une version publiée avec moins de garanties (provenance)
+#   que les précédentes du même paquet.
+# - blockExoticSubdeps : les dépendances indirectes viennent du registre
+#   uniquement, jamais d'une URL git ou d'une archive.
+#
+# Une exception est un `nom@version` exact, avec sa raison, dans
+# `minimumReleaseAgeExclude` ou `trustPolicyExclude`. Ne pas baisser les réglages.
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+trustPolicyExclude:
+  # Versions de fin 2024 publiées sans provenance alors que d'autres l'avaient.
+  - 'chokidar@4.0.3'
+  - 'undici-types@6.21.0'
+  # Correctif de 2023 publié sur l'ancienne branche 6.x, tiré par Babel (Storybook).
+  - 'semver@6.3.1'

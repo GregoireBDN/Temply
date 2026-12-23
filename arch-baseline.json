@@ -1,0 +1,156 @@
+{
+  "version": 2,
+  "measuredOn": "2026-12-23",
+  "commit": "6d20657",
+  "sources": { "files": 108, "lines": 12950 },
+  "api": {
+    "domains": 8,
+    "mutualPairs": ["auth ↔ user"],
+    "kernelPairs": ["auth ↔ database", "database ↔ user"],
+    "tablePairs": [],
+    "fan": {
+      "analytics": { "in": 2, "out": 1 },
+      "auth": { "in": 2, "out": 5 },
+      "common": { "in": 1, "out": 1 },
+      "config": { "in": 4, "out": 1 },
+      "database": { "in": 3, "out": 3 },
+      "email": { "in": 2, "out": 1 },
+      "health": { "in": 0, "out": 2 },
+      "user": { "in": 2, "out": 2 }
+    },
+    "fileCycles": [],
+    "facadeBypasses": [
+      "apps/api/src/app.module.ts → apps/api/src/analytics/analytics.module.ts",
+      "apps/api/src/app.module.ts → apps/api/src/auth/auth.module.ts",
+      "apps/api/src/app.module.ts → apps/api/src/email/email.module.ts",
+      "apps/api/src/app.module.ts → apps/api/src/health/health.module.ts",
+      "apps/api/src/app.module.ts → apps/api/src/user/user.module.ts",
+      "apps/api/src/auth/auth.controller.ts → apps/api/src/user/user.dto.ts",
+      "apps/api/src/auth/auth.service.ts → apps/api/src/analytics/analytics.service.ts",
+      "apps/api/src/auth/auth.service.ts → apps/api/src/email/email.service.ts",
+      "apps/api/src/auth/auth.service.ts → apps/api/src/user/user.schema.ts",
+      "apps/api/src/common/filters/all-exceptions.filter.ts → apps/api/src/analytics/analytics.service.ts",
+      "apps/api/src/health/smtp.health.ts → apps/api/src/email/email.service.ts",
+      "apps/api/src/user/profile.controller.ts → apps/api/src/auth/decorators/current-user.decorator.ts",
+      "apps/api/src/user/profile.controller.ts → apps/api/src/auth/guards/jwt.guard.ts",
+      "apps/api/src/user/user.module.ts → apps/api/src/auth/auth.module.ts"
+    ]
+  },
+  "web": {
+    "domains": 1,
+    "mutualPairs": [],
+    "kernelPairs": [],
+    "tablePairs": [],
+    "fan": { "auth": { "in": 0, "out": 0 } },
+    "fileCycles": [],
+    "facadeBypasses": []
+  },
+  "files": {
+    "over400": 4,
+    "over600": 2,
+    "over800": 1,
+    "lines": {
+      "packages/ui/src/components/sidebar.tsx": 1441,
+      "packages/ui/src/components/dropdown-menu.tsx": 640,
+      "packages/ui/src/components/field.tsx": 449,
+      "packages/ui/src/components/button.tsx": 409
+    }
+  },
+  "functions": {
+    "long": {
+      "count": 1,
+      "items": { "apps/api/src/main.ts bootstrap": [102] }
+    },
+    "manyParams": {
+      "count": 4,
+      "items": {
+        "apps/api/src/auth/auth.controller.ts AuthController.cookie": [4],
+        "apps/api/src/auth/auth.service.ts AuthService.findOrCreateUser": [4],
+        "apps/api/src/main.ts bootstrap › addHook callback": [4],
+        "packages/ui/src/components/button.tsx getIconPaddingClasses": [4]
+      }
+    },
+    "complex": { "count": 0, "items": {} }
+  },
+  "duplication": {
+    "clones": 10,
+    "duplicatedLines": 230,
+    "percentage": 1.78,
+    "list": [
+      "apps/api/src/email/templates/reset-password.tsx:66-175 = apps/api/src/email/templates/verify-email.tsx:65-174 (110)",
+      "apps/api/src/auth/auth.schema.ts:18-28 = apps/api/src/auth/auth.schema.ts:28-47 (20)",
+      "apps/api/src/email/templates/reset-password.tsx:28-44 = apps/api/src/email/templates/verify-email.tsx:27-43 (17)",
+      "apps/web/src/routes/auth.tsx:259-275 = apps/web/src/routes/reset-password.tsx:156-172 (17)",
+      "apps/web/src/components/auth/RegisterForm.tsx:117-131 = apps/web/src/routes/auth.tsx:261-275 (15)",
+      "apps/web/src/routes/index.tsx:102-115 = apps/web/src/routes/verify-email.tsx:35-48 (14)",
+      "apps/web/src/components/auth/LoginForm.tsx:74-83 = apps/web/src/components/auth/RegisterForm.tsx:76-85 (10)",
+      "apps/web/src/components/auth/ForgotForm.tsx:50-58 = apps/web/src/components/auth/LoginForm.tsx:72-80 (9)",
+      "apps/web/src/components/auth/ForgotForm.tsx:50-58 = apps/web/src/components/auth/RegisterForm.tsx:74-82 (9)",
+      "apps/web/src/components/auth/LoginForm.tsx:87-95 = apps/web/src/components/auth/RegisterForm.tsx:89-97 (9)"
+    ]
+  },
+  "unused": {
+    "files": {
+      "count": 2,
+      "list": ["apps/web/src/hooks/use-mobile.ts", "apps/web/src/lib/utils.ts"]
+    },
+    "exports": {
+      "count": 3,
+      "list": [
+        "apps/api/src/config/same-origin.ts: CROSS_ORIGIN_MESSAGE",
+        "apps/web/src/lib/api-client.ts: client",
+        "apps/web/src/lib/api-errors.ts: rateLimitRemaining"
+      ]
+    },
+    "types": { "count": 0, "list": [] },
+    "enumMembers": { "count": 0, "list": [] },
+    "dependencies": {
+      "count": 7,
+      "list": [
+        "apps/api/package.json: @temply/shared",
+        "apps/ui-docs/package.json: lucide-react",
+        "apps/ui-docs/package.json: sonner",
+        "apps/web/package.json: @tanstack/router-plugin",
+        "apps/web/package.json: @temply/shared",
+        "apps/web/package.json: clsx",
+        "apps/web/package.json: tailwind-merge"
+      ]
+    },
+    "devDependencies": { "count": 0, "list": [] },
+    "unlisted": { "count": 0, "list": [] },
+    "binaries": { "count": 0, "list": [] }
+  },
+  "numbers": {
+    "count": 75,
+    "files": 27,
+    "perFile": {
+      "apps/api/src/auth/auth.constants.ts": 14,
+      "apps/api/src/auth/auth.controller.ts": 10,
+      "packages/ui/src/components/sidebar.tsx": 6,
+      "apps/api/src/auth/auth.schema.ts": 5,
+      "apps/web/src/routes/index.tsx": 4,
+      "apps/api/src/auth/auth.service.ts": 3,
+      "apps/api/src/config/env.ts": 3,
+      "apps/api/src/user/user.schema.ts": 3,
+      "apps/web/src/lib/api-errors.ts": 3,
+      "apps/web/src/routes/reset-password.tsx": 3,
+      "apps/api/src/config/logger.ts": 2,
+      "apps/api/src/user/user.dto.ts": 2,
+      "apps/web/src/routes/auth.tsx": 2,
+      "packages/shared/src/schemas.ts": 2,
+      "apps/api/src/auth/dto/fields.ts": 1,
+      "apps/api/src/config/same-origin.ts": 1,
+      "apps/api/src/email/templates/reset-password.tsx": 1,
+      "apps/api/src/email/templates/verify-email.tsx": 1,
+      "apps/api/src/generate-spec.ts": 1,
+      "apps/api/src/user/profile.controller.ts": 1,
+      "apps/web/src/components/auth/auth.schemas.ts": 1,
+      "apps/web/src/lib/api-client.ts": 1,
+      "apps/web/src/routes/profile.tsx": 1,
+      "packages/ui/src/components/dropdown-menu.tsx": 1,
+      "packages/ui/src/components/popover.tsx": 1,
+      "packages/ui/src/components/progress.tsx": 1,
+      "packages/ui/src/components/slider.tsx": 1
+    }
+  }
+}
