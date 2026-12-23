@@ -2,9 +2,12 @@ import { Injectable } from '@nestjs/common'
 import { and, eq, sql } from 'drizzle-orm'
 import { AnalyticsService } from '#/analytics'
 import { SessionsService } from '#/auth/sessions.service'
-import type { SessionTokens } from '#/auth/sessions.service'
 import { DatabaseService } from '#/database/database.service'
-import { oauthAccountsTable, passkeysTable, usersTable } from '#/database/schema'
+import {
+  oauthAccountsTable,
+  passkeysTable,
+  usersTable,
+} from '#/database/schema'
 import type { Identity } from './id-token'
 import { OAuthError } from './oauth.service'
 
@@ -19,15 +22,14 @@ export class IdentitiesService {
     private readonly analytics: AnalyticsService,
   ) {}
 
-  /** `givenName`: Apple gives the name beside the token, on the first sign-in only. */
-  async signIn(
-    identity: Identity,
-    device: string | null,
-    givenName?: string,
-  ): Promise<SessionTokens> {
+  /**
+   * The account to open a session for. `givenName`: Apple gives the name beside
+   * the token, on the first sign-in only.
+   */
+  async signIn(identity: Identity, givenName?: string): Promise<string> {
     const { userId, event } = await this.accountOf(identity, givenName)
     this.analytics.capture(userId, event, { method: identity.provider })
-    return this.sessions.start(userId, device)
+    return userId
   }
 
   private async accountOf(identity: Identity, givenName?: string) {

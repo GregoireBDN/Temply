@@ -4,20 +4,27 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@temply/ui'
 import { useAuth } from '#/lib/auth-context'
-import { signInWithPasskey } from '#/lib/passkeys'
+import { signInAppWithPasskey, signInWithPasskey } from '#/lib/passkeys'
 import { ROUTES } from '#/lib/routes'
 
-export function PasskeyButton() {
+interface PasskeyButtonProps {
+  /** For the mobile app that opened this browser, not for this browser. */
+  forApp?: string
+}
+
+export function PasskeyButton({ forApp }: PasskeyButtonProps) {
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
   const { refresh } = useAuth()
 
   async function signIn() {
     setBusy(true)
-    const result = await signInWithPasskey()
+    const result = forApp
+      ? await signInAppWithPasskey(forApp)
+      : await signInWithPasskey()
     setBusy(false)
     if (result === 'failed') toast.error('Passkey refusée. Réessayez.')
-    if (result !== 'done') return
+    if (result !== 'done' || forApp) return
     await refresh()
     await navigate({ to: ROUTES.home })
   }

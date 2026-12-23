@@ -46,6 +46,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   APP_URL: z.url().default('http://localhost:3000'),
 
+  /** `scheme` of the mobile app (`apps/mobile/app.json`): its links back. */
+  APP_SCHEME: z.string().min(1).default('temply'),
+
   /**
    * Whose `X-Forwarded-For` is believed: the web server, and a reverse proxy in
    * front of it. Addresses, ranges, or the names of the private networks.

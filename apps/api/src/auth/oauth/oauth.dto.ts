@@ -7,6 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator'
+import { AppChallengeField } from '#/auth/handoff/handoffs.dto'
 import { PROVIDER_IDS } from './providers'
 import type { ProviderId } from './providers'
 
@@ -24,6 +25,16 @@ export class OAuthProvidersDto {
 
   @ApiProperty(providerList)
   native!: ProviderId[]
+
+  /** Passkeys need HTTPS: a phone has no use for the page of a local server. */
+  @ApiProperty({ type: Boolean })
+  passkey!: boolean
+}
+
+export class OAuthStartDto {
+  @IsOptional()
+  @AppChallengeField()
+  app?: string
 }
 
 /** What the phone's own sign-in sheet gave the app. */
