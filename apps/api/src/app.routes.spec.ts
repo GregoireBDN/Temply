@@ -34,6 +34,8 @@ const PUBLIC_ROUTES = [
   'POST /api/auth/passkey-sign-in',
   'POST /api/auth/passkey-sign-in/options',
   'POST /api/auth/passkey-sign-in/app',
+  'GET /api/auth/demo',
+  'POST /api/auth/demo',
   'POST /api/auth/register',
   'POST /api/auth/login',
   'POST /api/auth/second-step',

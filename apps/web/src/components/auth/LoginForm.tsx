@@ -29,9 +29,15 @@ interface LoginFormProps {
   onSwitchToForgot: () => void
   /** The password is right, and a code of the authenticator app is needed. */
   onChallenge: (challenge: string) => void
+  /** Another button of the screen is the main one: the demo's. */
+  quiet?: boolean
 }
 
-export function LoginForm({ onSwitchToForgot, onChallenge }: LoginFormProps) {
+export function LoginForm({
+  onSwitchToForgot,
+  onChallenge,
+  quiet = false,
+}: LoginFormProps) {
   const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
   const { refresh } = useAuth()
@@ -125,7 +131,13 @@ export function LoginForm({ onSwitchToForgot, onChallenge }: LoginFormProps) {
         </Alert>
       )}
 
-      <Button type="submit" fullWidth loading={form.formState.isSubmitting}>
+      <Button
+        type="submit"
+        fullWidth
+        variant={quiet ? 'secondary' : 'primary'}
+        outline={quiet}
+        loading={form.formState.isSubmitting}
+      >
         Se connecter
       </Button>
     </form>

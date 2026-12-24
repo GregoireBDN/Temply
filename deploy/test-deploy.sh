@@ -81,6 +81,8 @@ USER root
 RUN rm dist/database/migrate.js
 USER node'
 new_env "$work/production"
+# Un .env recopié du staging n'ouvre pas la production.
+echo 'DEMO_ACCOUNT=true' >>"$work/production/.env"
 
 deploy production sha-abc1234 && die 'la production accepte un commit'
 deploy staging v1.0.0 && die 'le staging accepte une version'
@@ -92,6 +94,8 @@ docker run --rm --network proxy "$APP-api" node -e \
   "fetch('http://$APP-web:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))" ||
   die 'le web ne répond pas sur le réseau partagé'
 [[ $(docker ps --filter "$mine" --format '{{.Ports}}') != *'->'* ]] || die 'un port est ouvert'
+demo() { docker exec "$1-api-1" printenv DEMO_ACCOUNT; }
+[[ $(demo "$APP") == false ]] || die 'la production offre le compte de démo'
 ok 'une première version se met en ligne, sans port ouvert'
 
 users() { docker exec "$APP-db-1" sh -c 'psql -U test -d "$POSTGRES_DB" -Atc "$1"' sh "$1"; }
@@ -134,6 +138,7 @@ sync
 [[ ! -e $previews/pr-8 && ! -e $previews/pr-9 ]] || die 'un fork ou une PR sans images a un aperçu'
 [[ $(docker inspect "$APP-pr-7-web-1" --format '{{json .NetworkSettings.Networks}}') != *'"proxy"'* ]] ||
   die "l'aperçu est sur le réseau de la production"
+[[ $(demo "$APP-pr-7") == true ]] || die "l'aperçu n'a pas de compte de démo"
 ok "une pull request a son aperçu, à l'écart de la production, un fork non"
 
 echo '[]' >"$work/api/repos/me/app/pulls"

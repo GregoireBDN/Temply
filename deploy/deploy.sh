@@ -34,6 +34,10 @@ case $mode in
 esac
 [[ $version =~ $pattern ]] || usage
 
+# Le compte de démo est ouvert à tous : jamais en production.
+demo=true
+if [[ $mode == production ]]; then demo=false; fi
+
 cd "${APP_DIR:-/srv/$project}"
 [[ -f .env ]] || { echo "$PWD/.env manque (docs/deploy.md)" >&2; exit 1; }
 
@@ -49,12 +53,13 @@ exec > >(trap '' HUP; tee -p -a deploy.log) 2>&1
 set_env() {
   local tmp
   tmp=$(umask 077 && mktemp .env.XXXXXX)
-  grep -vE '^(APP_VERSION|COMPOSE_PROJECT_NAME|COMPOSE_FILE|PROXY_NETWORK)=' .env >"$tmp" || true
+  grep -vE '^(APP_VERSION|COMPOSE_PROJECT_NAME|COMPOSE_FILE|PROXY_NETWORK|DEMO_ACCOUNT)=' .env >"$tmp" || true
   cat >>"$tmp" <<EOF
 APP_VERSION=$1
 COMPOSE_PROJECT_NAME=$project
 COMPOSE_FILE=$(IFS=:; echo "${COMPOSE_FILES[*]}")
 PROXY_NETWORK=$network
+DEMO_ACCOUNT=$demo
 EOF
   mv -f "$tmp" .env
 }

@@ -72,6 +72,7 @@ export function rename(text, app) {
 const TEMPLATE_ONLY = [
   /^scripts\/create-app(\.mjs$|\/)/,
   /^docs\/(create-app|roadmap)\.md$/,
+  /^apps\/web\/src\/components\/(landing\/|LandingPage\.test\.tsx$)/,
   /^\.github\/workflows\/create-app\.yml$/,
 ]
 const MOBILE_ONLY = [
@@ -115,6 +116,13 @@ const withoutSection = (title) => (text) => {
   return text.slice(0, start) + (next === -1 ? '\n' : text.slice(next))
 }
 
+/** The template's site leads to a demo, an app's to the app. */
+const signInButton = (text) => {
+  if (!text.includes('Essayer la démo'))
+    throw new Error('Bouton de la démo introuvable')
+  return text.replace('Essayer la démo', 'Se connecter')
+}
+
 /** Edits of every app, then those of an app without mobile. */
 const EDITS = {
   'package.json': json((pkg) => {
@@ -127,6 +135,7 @@ const EDITS = {
     root.entry = root.entry.filter((entry) => !entry.includes('create-app'))
   }),
   'CLAUDE.md': withoutLines(/create-app/),
+  'apps/web/src/components/Header.tsx': signInButton,
 }
 const WEB_ONLY_EDITS = {
   'package.json': json((pkg) => {
