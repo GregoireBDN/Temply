@@ -99,4 +99,45 @@ describe('Demo account', () => {
     await forget()
     expect((await signIn()).statusCode).toBe(200)
   })
+
+  /** What the last visitor sees of the account. */
+  const visit = async () => {
+    const token = (await signIn()).cookies.find(({ name }) => name === 'token')
+    return async (path: string, method: 'GET' | 'DELETE' = 'GET') => {
+      const res = await app.inject({
+        method,
+        url: `/api/${path}`,
+        cookies: { token: token?.value ?? '' },
+        headers: { origin: env.APP_URL },
+      })
+      return res.body ? res.json() : undefined
+    }
+  }
+
+  it('is filled from the first visit, and new again the next day', async () => {
+    env.DEMO_ACCOUNT = true
+    const first = await visit()
+    const { items, total } = await first('notes')
+    expect(total).toBeGreaterThan(200)
+    const figures = await first('notes/summary?timeZone=UTC')
+    expect(figures.week[figures.today]).toBeGreaterThan(0)
+    expect(figures.waiting).toBeGreaterThan(0)
+
+    await first(`notes/${items[0].id}`, 'DELETE')
+    expect((await (await visit())('notes')).total).toBe(total - 1)
+
+    await db
+      .update(usersTable)
+      .set({ createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000) })
+      .where(eq(usersTable.email, DEMO_USER.email))
+    expect((await (await visit())('notes')).total).toBe(total)
+    expect(await demoUsers()).toHaveLength(1)
+  })
+
+  it('is created once by two visitors arriving together', async () => {
+    env.DEMO_ACCOUNT = true
+    const both = await Promise.all([signIn(), signIn()])
+    expect(both.map(({ statusCode }) => statusCode)).toEqual([200, 200])
+    expect(await demoUsers()).toHaveLength(1)
+  })
 })

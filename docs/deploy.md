@@ -6,7 +6,7 @@
 | **Staging**    | à chaque arrivée sur `main`               | non     | `https://temply-staging.<domaine>`     |
 | **Production** | quand un tag `vX.Y.Z` est posé sur `main` | **oui** | `https://temply.<domaine>`             |
 
-Le staging et les aperçus offrent un **compte de démo** : un bouton de la page de connexion ouvre un compte partagé par tous, sans email ni mot de passe. `deploy.sh` l'éteint en production (`DEMO_ACCOUNT`).
+Le staging et les aperçus offrent un **compte de démo** : un bouton de la page de connexion ouvre un compte partagé par tous, sans email ni mot de passe. Il est rempli de données inventées, et repart à neuf au premier visiteur de chaque jour : ce que les autres y ont changé disparaît, leurs sessions aussi. `deploy.sh` l'éteint en production (`DEMO_ACCOUNT`).
 
 Tout est éteint au départ. Suivez les étapes 1 à 5 une fois ; ensuite, seule « Sortir une version » sert.
 

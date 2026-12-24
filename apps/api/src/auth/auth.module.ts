@@ -75,6 +75,7 @@ import { env } from '#/config/env'
     AccountEvents,
     AuthService,
     ConfirmedGuard,
+    DemoService,
     JwtGuard,
     JwtModule,
     SessionsService,

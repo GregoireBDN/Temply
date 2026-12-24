@@ -70,10 +70,8 @@ export const AllKinds: Story = {
   render: () => <Settings />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByRole('button', { name: 'Sombre' }))
-    await expect(
-      canvas.getByRole('button', { pressed: true }),
-    ).toHaveAccessibleName('Sombre')
+    await userEvent.click(canvas.getByRole('radio', { name: 'Sombre' }))
+    await expect(canvas.getByRole('radio', { name: 'Sombre' })).toBeChecked()
     await expect(canvas.getByRole('group', { name: 'Nom' })).toBeVisible()
   },
 }
