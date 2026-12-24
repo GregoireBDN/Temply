@@ -83,7 +83,7 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 
 **Row owners**: PostgreSQL itself keeps each user to their own rows, even when a service forgets to filter.
 
-- A private table has `userId: ownerColumn()` and `ownerPolicy('<table>')` (`database/schema/owner.ts`); copy `apps/api/src/note/`, spec included, then delete it once the app has its own. `owner.spec.ts` fails on a table without an owner that is not in its `WITHOUT_OWNER` list, and on a link between private tables that leaves out `user_id`.
+- A private table has `userId: ownerColumn()` and `ownerPolicy('<table>')` (`database/schema/owner.ts`); copy `apps/api/src/note/`, spec included, then delete it once the app has its own, with `apps/web/src/components/notes/`, which shows it on the signed-in home. `owner.spec.ts` fails on a table without an owner that is not in its `WITHOUT_OWNER` list, and on a link between private tables that leaves out `user_id`.
 - Each signed-in request runs in one transaction that belongs to its user (`OwnerScopeInterceptor`): services just use `DatabaseService.db`, without a `user_id` filter, and someone else's row is a 404. A route that fails undoes all its writes, and a query that may fail and be ignored needs its own `db.transaction(...)`.
 - `@WithoutOwnerScope()` is for the account routes under `/api/auth`, which must keep some writes when they refuse (wrong codes). Outside a request, a job calls `DatabaseService.asOwner(userId, ...)`; without it, no private row is visible.
 - The API's connections run as the role `temply_app`, created by the migration `0008`, with the same `DATABASE_URL`; migrations keep that account, which must be able to create a role. In production the API refuses to start when the protection does not hold (`database/row-security.ts`). A connection pooler that refuses the `role` startup parameter cannot be used.
@@ -120,6 +120,8 @@ The password alone has two more protections, which the other paths do not need: 
 File-based routing via TanStack Router — routes live in `apps/web/src/routes/`. `routeTree.gen.ts` is auto-generated; never edit it manually. The root layout is `routes/__root.tsx`.
 
 **UI components**: live in the shared `@temply/ui` package (`packages/ui/src/components/`), Radix UI primitives styled with Tailwind CSS v4. Import them from `@temply/ui`. Use the `cn()` helper (`@temply/ui/lib/utils`, clsx + tailwind-merge) for class merging. App-specific composite components stay under `apps/web/src/components/`.
+
+**Signed-in screens** start with `ScreenTitle` and list one thing per `Line` (`@temply/ui`): no stack of cards. Settings are one component per line in `src/components/profile/`.
 
 **States**: `defaultPendingComponent` (`PagePending`) and `defaultErrorComponent` (`RouteError`) cover every route; a card that loads or fails by itself uses `SkeletonList` and `ErrorState`.
 

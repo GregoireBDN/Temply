@@ -1,15 +1,6 @@
 import { notificationControllerTest } from '@temply/api-client'
 import type { NotificationSettingsDto } from '@temply/api-client'
-import {
-  Button,
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Switch,
-} from '@temply/ui'
+import { Line, LineAction, Switch } from '@temply/ui'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { readPushState, turnPushOff, turnPushOn } from '#/lib/pwa/push'
@@ -22,7 +13,7 @@ const HINTS: Partial<Record<PushState, string>> = {
 }
 
 /** Turns the notifications of this browser on or off. */
-export function ThisDeviceCard({
+export function ThisDeviceLine({
   settings,
   onGone,
 }: {
@@ -57,30 +48,38 @@ export function ThisDeviceCard({
     }, 'L’essai n’est pas parti. Réessayez.')
 
   const hint = state && HINTS[state]
+  if (hint)
+    return (
+      <Line label="Cet appareil">
+        <p className="text-[17px] leading-normal font-normal tracking-normal sm:text-[19px]">
+          {hint}
+        </p>
+      </Line>
+    )
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle id="this-device">Sur cet appareil</CardTitle>
-        {hint ? (
-          <CardDescription>{hint}</CardDescription>
-        ) : (
-          <CardAction className="self-center">
-            <Switch
-              aria-labelledby="this-device"
-              checked={state === 'on'}
-              disabled={busy || !state}
-              onCheckedChange={toggle}
-            />
-          </CardAction>
-        )}
-      </CardHeader>
-      {state === 'on' ? (
-        <CardContent>
-          <Button variant="secondary" disabled={busy} onClick={test}>
+    <Line
+      label="Cet appareil"
+      action={
+        <Switch
+          aria-label="Sur cet appareil"
+          checked={state === 'on'}
+          disabled={busy || !state}
+          onCheckedChange={toggle}
+        />
+      }
+    >
+      <div className="flex flex-wrap items-center gap-x-6">
+        {state === 'on' ? 'Activées' : 'Désactivées'}
+        {state === 'on' && (
+          <LineAction
+            disabled={busy}
+            onClick={test}
+            className="tracking-normal"
+          >
             Envoyer un essai
-          </Button>
-        </CardContent>
-      ) : null}
-    </Card>
+          </LineAction>
+        )}
+      </div>
+    </Line>
   )
 }

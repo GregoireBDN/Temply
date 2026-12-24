@@ -46,12 +46,7 @@ export default function Header() {
         content={colors.dark[bar]}
         media="(prefers-color-scheme: dark)"
       />
-      <div
-        className={cn(
-          'flex h-[60px] items-center justify-between gap-4 sm:h-[68px]',
-          signedIn ? 'app-wrap' : 'page-wrap px-4 sm:px-10',
-        )}
-      >
+      <div className="page-wrap flex h-[60px] items-center justify-between gap-4 px-4 sm:h-[68px] sm:px-10">
         <Link
           to={ROUTES.home}
           className="inline-flex min-h-[44px] items-center rounded-sm outline-current focus-visible:outline-2 focus-visible:outline-offset-4"
