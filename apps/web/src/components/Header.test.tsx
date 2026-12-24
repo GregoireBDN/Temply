@@ -25,11 +25,10 @@ beforeEach(() => {
   page.user = null
 })
 
-it('leads a visitor to the demo', () => {
+it('leads a visitor to the sign-in page', () => {
   render(<Header />)
-  expect(
-    screen.getByRole('link', { name: 'Essayer la démo' }).getAttribute('href'),
-  ).toBe('/auth')
+  const links = screen.getAllByRole('link')
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/auth'])
   expect(screen.queryByRole('navigation')).toBeNull()
 })
 
