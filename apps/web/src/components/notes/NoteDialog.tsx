@@ -1,23 +1,13 @@
 import type { NoteDto } from '@temply/api-client'
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  SheetContent,
-  Textarea,
-  useIsMobile,
-} from '@temply/ui'
+import { Button, DialogTitle, Textarea } from '@temply/ui'
 import { cn } from '@temply/ui/lib/utils'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { WritingPanel } from '#/components/WritingPanel'
 
 const MAX_LENGTH = 2000
 
-/**
- * Writes a new note, or changes the one given: a window on a computer, on a
- * phone a panel from the bottom, in reach of the thumb.
- */
+/** Writes a new note, or changes the one given. */
 export function NoteDialog({
   note,
   onClose,
@@ -32,7 +22,6 @@ export function NoteDialog({
 }) {
   const [text, setText] = useState(note?.text ?? '')
   const [saving, setSaving] = useState(false)
-  const isMobile = useIsMobile()
   const ready = text.trim() !== '' && text.trim() !== note?.text
 
   async function save(event: FormEvent) {
@@ -43,11 +32,8 @@ export function NoteDialog({
     else setSaving(false)
   }
 
-  const form = (
-    <form
-      onSubmit={save}
-      className={cn('grid gap-[16px]', isMobile && 'px-4 pt-[36px] pb-4')}
-    >
+  return (
+    <WritingPanel onClose={onClose} onSubmit={save}>
       <DialogTitle className="text-[22px] font-semibold">
         {note ? 'Note' : 'Nouvelle note'}
       </DialogTitle>
@@ -85,23 +71,6 @@ export function NoteDialog({
           {note ? 'Enregistrer' : 'Ajouter'}
         </Button>
       </div>
-    </form>
-  )
-
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      {isMobile ? (
-        <SheetContent side="bottom" aria-describedby={undefined}>
-          {form}
-        </SheetContent>
-      ) : (
-        <DialogContent
-          aria-describedby={undefined}
-          className="rounded-[20px] p-[20px] sm:max-w-[520px]"
-        >
-          {form}
-        </DialogContent>
-      )}
-    </Dialog>
+    </WritingPanel>
   )
 }

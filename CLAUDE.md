@@ -55,6 +55,8 @@ cd apps/api && pnpm vitest run src/auth/auth.service.spec.ts
 
 **Skills** in `.claude/skills/`: `design` before any visual change, `redesign` to change the look of the whole app ([`docs/redesign.md`](docs/redesign.md)), `code-propre` before a refactor, `migration` for any schema change, `verif` before calling a change done.
 
+**The example app**, « Habitudes » (`habit` in the API, `habits` in the apps), shows what the template can do; `create-app` leaves it out (`rules.mjs`). Keep its code in its own folders, a migration of its tables apart with `_habit` in its name, and no trace of it in what an app receives: `rules.test.mjs` fails otherwise.
+
 **A new app** comes from `pnpm create-app`: every file that names Temply is renamed, and `scripts/create-app/rules.test.mjs` fails when a trace would be left. An app follows the template with `pnpm template:update` (`scripts/create-app/files/`), which runs `rules.mjs` of both versions: keep it one self-contained file.
 
 **Supply chain**: `pnpm-workspace.yaml` refuses a version younger than 7 days or published with weaker trust; never lower these settings, add an exact `name@version` exception with its reason. `node scripts/audit-prod.mjs` refuses a known high or critical vulnerability.

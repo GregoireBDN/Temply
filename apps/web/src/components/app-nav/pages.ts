@@ -1,4 +1,9 @@
-import { HouseIcon, ListTodoIcon, SettingsIcon } from 'lucide-react'
+import {
+  CalendarCheckIcon,
+  HouseIcon,
+  ListTodoIcon,
+  SettingsIcon,
+} from 'lucide-react'
 import { ROUTES } from '#/lib/routes'
 
 /** The signed-in pages of the navigation: header on a computer, tabs on a phone. */
@@ -14,6 +19,12 @@ export const NAV_PAGES = [
     label: 'Notes',
     icon: ListTodoIcon,
     pages: [ROUTES.notes],
+  },
+  {
+    to: ROUTES.habits,
+    label: 'Habitudes',
+    icon: CalendarCheckIcon,
+    pages: [ROUTES.habits],
   },
   {
     to: ROUTES.profile,
