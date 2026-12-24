@@ -1,5 +1,5 @@
 import { profileControllerUpdate } from '@temply/api-client'
-import { Line, LineChoice } from '@temply/ui'
+import { Line, Segmented } from '@temply/ui'
 import { toast } from 'sonner'
 import { useTheme } from '#/lib/use-theme'
 import type { ThemeMode } from '#/lib/use-theme'
@@ -26,7 +26,12 @@ export function ThemeLine({ onSaved }: { onSaved: () => Promise<void> }) {
 
   return (
     <Line label="Apparence">
-      <LineChoice value={mode} options={THEMES} onChange={choose} />
+      <Segmented
+        label="Thème"
+        value={mode}
+        options={THEMES}
+        onChange={choose}
+      />
     </Line>
   )
 }

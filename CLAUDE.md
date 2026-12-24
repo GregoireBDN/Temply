@@ -73,7 +73,7 @@ The web and mobile apps talk to the API through a **generated, type-safe client*
 
 Run it after changing API DTOs or controllers. Annotate every endpoint with `@nestjs/swagger` decorators; a body needs its `@ApiBody({ type })`, or the client gets no type for it.
 
-**A long list** (search, filter, order, pages) copies the notes: `ListNotesDto` on the API, `PagedList` of the client (read with `useSyncExternalStore`), the filters in the address on the web (`readNoteSearch`), `RowList` and `SwipeRow` on mobile. A `@Query()` DTO needs its `@ApiQuery({ type })`, like a body.
+**A long list** (search, filter, order, pages) copies the notes: `ListNotesDto` on the API, `PagedList` of the client (read with `useSyncExternalStore`), the filters in the address on the web (`readNoteSearch`), `RowList` and `SwipeRow` on mobile. **A dashboard** copies `NoteDashboard` (web and mobile): figures computed by one API route in the user's time zone (`NoteService.summary`), shown with `BarChart`. A `@Query()` DTO needs its `@ApiQuery({ type })`, like a body.
 
 `installSessionRefresh` renews an expired session once and replays the request: the web renews with its cookie (`apps/web/src/lib/api-client.ts`), the mobile app with the token of its keychain (`apps/mobile/src/lib/api.ts`).
 
@@ -123,7 +123,7 @@ File-based routing via TanStack Router — routes live in `apps/web/src/routes/`
 
 **UI components**: live in the shared `@temply/ui` package (`packages/ui/src/components/`), Radix UI primitives styled with Tailwind CSS v4. Import them from `@temply/ui`. Use the `cn()` helper (`@temply/ui/lib/utils`, clsx + tailwind-merge) for class merging. App-specific composite components stay under `apps/web/src/components/`.
 
-**Signed-in screens** start with `ScreenTitle` and list one thing per `Line` (`@temply/ui`): no stack of cards. Settings are one component per line in `src/components/profile/`.
+**Signed-in screens** are a `Screen` (`src/components/Screen.tsx`), whose cards are `Lines`, one thing per `Line` (`@temply/ui`). Settings are one component per line in `src/components/profile/`.
 
 **States**: `defaultPendingComponent` (`PagePending`) and `defaultErrorComponent` (`RouteError`) cover every route; a card that loads or fails by itself uses `SkeletonList` and `ErrorState`.
 

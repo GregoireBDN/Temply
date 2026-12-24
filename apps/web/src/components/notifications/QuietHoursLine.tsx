@@ -49,14 +49,14 @@ export function QuietHoursLine({
       {quietHours.enabled ? (
         <div className="flex flex-wrap gap-x-5">
           {BOUNDS.map(({ key, label }) => (
-            <label key={key} className="flex items-center gap-2">
+            <label key={key} className="flex min-h-[44px] items-center gap-2">
               {label}
               <LineInput
                 // Starts again from what is saved, after a refusal too.
                 key={quietHours[key]}
                 type="time"
                 // The clock icon would hide the time on a small phone.
-                className="w-auto underline decoration-2 underline-offset-6 [&::-webkit-calendar-picker-indicator]:hidden"
+                className="w-auto underline decoration-1 underline-offset-4 [&::-webkit-calendar-picker-indicator]:hidden"
                 defaultValue={toTime(quietHours[key])}
                 // Once chosen: a picker changes at every turn of its wheel.
                 onBlur={({ target }) => {

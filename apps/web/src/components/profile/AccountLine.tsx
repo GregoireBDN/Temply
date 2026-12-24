@@ -14,7 +14,7 @@ export function AccountLine({ createdAt }: { createdAt: string }) {
   const [deleting, setDeleting] = useState(false)
   const since = new Date(createdAt).toLocaleDateString('fr-FR', {
     day: 'numeric',
-    month: 'short',
+    month: 'long',
     year: 'numeric',
     // The same day for the server and the browser.
     timeZone: 'Europe/Paris',
@@ -34,7 +34,7 @@ export function AccountLine({ createdAt }: { createdAt: string }) {
 
   return (
     <Line
-      label="Compte"
+      label="Créé le"
       action={
         <ConfirmDialog
           open={open}
@@ -51,7 +51,7 @@ export function AccountLine({ createdAt }: { createdAt: string }) {
         />
       }
     >
-      Depuis le {since}
+      {since}
     </Line>
   )
 }

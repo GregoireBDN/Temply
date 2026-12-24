@@ -48,14 +48,7 @@ export function ThisDeviceLine({
     }, 'L’essai n’est pas parti. Réessayez.')
 
   const hint = state && HINTS[state]
-  if (hint)
-    return (
-      <Line label="Cet appareil">
-        <p className="text-[17px] leading-normal font-normal tracking-normal sm:text-[19px]">
-          {hint}
-        </p>
-      </Line>
-    )
+  if (hint) return <Line label="Cet appareil">{hint}</Line>
   return (
     <Line
       label="Cet appareil"
@@ -71,11 +64,7 @@ export function ThisDeviceLine({
       <div className="flex flex-wrap items-center gap-x-6">
         {state === 'on' ? 'Activées' : 'Désactivées'}
         {state === 'on' && (
-          <LineAction
-            disabled={busy}
-            onClick={test}
-            className="tracking-normal"
-          >
+          <LineAction disabled={busy} onClick={test}>
             Envoyer un essai
           </LineAction>
         )}

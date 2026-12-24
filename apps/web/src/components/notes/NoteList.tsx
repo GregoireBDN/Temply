@@ -2,7 +2,7 @@ import type { NoteDto } from '@temply/api-client'
 import { Button, ConfirmDialog, Segmented } from '@temply/ui'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { useState } from 'react'
-import { ScreenTitle } from '#/components/ScreenTitle'
+import { Screen } from '#/components/Screen'
 import { NoteDays } from './NoteDays'
 import { NoteDialog } from './NoteDialog'
 import { NoteSearchField } from './NoteSearchField'
@@ -36,7 +36,8 @@ export function NoteList({
 
   return (
     <>
-      <ScreenTitle
+      <Screen
+        title="Notes"
         action={
           <div className="flex gap-[8px]">
             <Button
@@ -59,59 +60,60 @@ export function NoteList({
           </div>
         }
       >
-        Notes
-      </ScreenTitle>
-      <div className="mx-auto w-full max-w-[792px] px-[16px] pb-[30px]">
-        <p role="status" className="sr-only">
-          {items && !busy && !failed ? counted(total) : ''}
-        </p>
-        {searching || words ? (
-          <NoteSearchField
-            value={words ?? ''}
-            onChange={(next) => onSearch({ search: next || undefined, state })}
-            onClose={() => {
-              setSearching(false)
-              onSearch({ state })
-            }}
-          />
-        ) : (
-          <Segmented
-            label="Notes à montrer"
-            value={state ?? 'open'}
-            options={[
-              { value: 'open', label: 'À faire', count: summary?.open },
-              { value: 'done', label: 'Faites', count: summary?.done },
-            ]}
-            onChange={(next) =>
-              onSearch({ state: next === 'done' ? next : undefined })
+        <div>
+          <p role="status" className="sr-only">
+            {items && !busy && !failed ? counted(total) : ''}
+          </p>
+          {searching || words ? (
+            <NoteSearchField
+              value={words ?? ''}
+              onChange={(next) =>
+                onSearch({ search: next || undefined, state })
+              }
+              onClose={() => {
+                setSearching(false)
+                onSearch({ state })
+              }}
+            />
+          ) : (
+            <Segmented
+              label="Notes à montrer"
+              value={state ?? 'open'}
+              options={[
+                { value: 'open', label: 'À faire', count: summary?.open },
+                { value: 'done', label: 'Faites', count: summary?.done },
+              ]}
+              onChange={(next) =>
+                onSearch({ state: next === 'done' ? next : undefined })
+              }
+            />
+          )}
+          <NoteDays
+            notes={notes}
+            date={state === 'done' && !words ? 'doneAt' : 'createdAt'}
+            empty={
+              words
+                ? 'Aucune note trouvée'
+                : state
+                  ? 'Aucune note faite'
+                  : 'Rien à faire'
             }
+            onOpen={setOpen}
           />
-        )}
-        <NoteDays
-          notes={notes}
-          date={state === 'done' && !words ? 'doneAt' : 'createdAt'}
-          empty={
-            words
-              ? 'Aucune note trouvée'
-              : state
-                ? 'Aucune note faite'
-                : 'Rien à faire'
-          }
-          onOpen={setOpen}
-        />
-        {items && items.length < total && !failed && (
-          <div className="flex justify-center pt-[20px]">
-            <Button
-              variant="secondary"
-              size="xl"
-              loading={busy}
-              onClick={notes.more}
-            >
-              Afficher la suite
-            </Button>
-          </div>
-        )}
-      </div>
+          {items && items.length < total && !failed && (
+            <div className="flex justify-center pt-[20px]">
+              <Button
+                variant="secondary"
+                size="xl"
+                loading={busy}
+                onClick={notes.more}
+              >
+                Afficher la suite
+              </Button>
+            </div>
+          )}
+        </div>
+      </Screen>
       {open && (
         <NoteDialog
           note={open === 'new' ? undefined : open}

@@ -3,7 +3,7 @@ import type { UserDto } from '@temply/api-client'
 import { Line, LineAction, Lines } from '@temply/ui'
 import LandingPage from '#/components/LandingPage'
 import { NoteDashboard } from '#/components/notes'
-import { ScreenTitle } from '#/components/ScreenTitle'
+import { Screen } from '#/components/Screen'
 import { getMe } from '#/lib/auth'
 import { useGreeting } from '#/lib/greeting'
 import { ROUTES } from '#/lib/routes'
@@ -22,27 +22,22 @@ function HomePage() {
 function LoggedInHome({ user }: { user: UserDto }) {
   const greeting = useGreeting()
   return (
-    <main className="flex-1">
-      <ScreenTitle>
-        {greeting} {user.name.split(' ')[0]}
-      </ScreenTitle>
-      <div className="mx-auto grid w-full max-w-[792px] gap-[14px] px-[16px] pb-[30px]">
-        {!user.emailVerifiedAt && (
-          <Lines>
-            <Line
-              label="Votre email"
-              action={
-                <LineAction asChild>
-                  <Link to={ROUTES.verifyEmail}>Entrer le code</Link>
-                </LineAction>
-              }
-            >
-              À confirmer
-            </Line>
-          </Lines>
-        )}
-        <NoteDashboard />
-      </div>
-    </main>
+    <Screen title={`${greeting} ${user.name.split(' ')[0]}`}>
+      {!user.emailVerifiedAt && (
+        <Lines>
+          <Line
+            label="Votre email"
+            action={
+              <LineAction asChild>
+                <Link to={ROUTES.verifyEmail}>Entrer le code</Link>
+              </LineAction>
+            }
+          >
+            À confirmer
+          </Line>
+        </Lines>
+      )}
+      <NoteDashboard />
+    </Screen>
   )
 }

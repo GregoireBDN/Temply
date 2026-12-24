@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, userEvent, within } from 'storybook/test'
 
-import { Line, LineAction, LineChoice, LineInput, Lines } from './line'
+import { Line, LineAction, LineInput, Lines } from './line'
+import { Segmented } from './segmented'
 import { Skeleton } from './skeleton'
 import { Switch } from './switch'
 
@@ -15,7 +16,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Une chose par ligne : son nom, sa valeur en grand, et le mot qui agit dessus. Pour des réglages ou une liste, à la place des cartes.',
+          'Une chose par ligne : son nom, sa valeur, et le mot qui agit dessus. `Lines` réunit dans une carte celles qui vont ensemble.',
       },
     },
   },
@@ -42,13 +43,18 @@ const THEMES = [
 function Settings() {
   const [theme, setTheme] = useState<'light' | 'dark' | 'auto'>('light')
   return (
-    <Lines>
+    <Lines title="Profil">
       <Line label="Nom" action={<LineAction>Modifier</LineAction>}>
         Camille Démo
       </Line>
       <Line label="Email vérifié">camille.demo.au.nom.long@exemple.fr</Line>
       <Line label="Apparence">
-        <LineChoice value={theme} options={THEMES} onChange={setTheme} />
+        <Segmented
+          label="Thème"
+          value={theme}
+          options={THEMES}
+          onChange={setTheme}
+        />
       </Line>
       <Line label="Heures calmes" action={<Switch aria-label="Activer" />}>
         De 22:00 à 08:00
@@ -74,7 +80,7 @@ export const AllKinds: Story = {
 
 export const Typing: Story = {
   render: () => (
-    <Lines>
+    <Lines title="Profil">
       <Line label="Nom" action={<LineAction>Enregistrer</LineAction>}>
         <LineInput aria-label="Nom" defaultValue="Camille Démo" />
       </Line>

@@ -15,13 +15,11 @@ function NotesPage() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   return (
-    <main className="flex-1">
-      <NoteList
-        search={search}
-        onSearch={(next) =>
-          void navigate({ search: next, replace: true, resetScroll: false })
-        }
-      />
-    </main>
+    <NoteList
+      search={search}
+      onSearch={(next) =>
+        void navigate({ search: next, replace: true, resetScroll: false })
+      }
+    />
   )
 }
