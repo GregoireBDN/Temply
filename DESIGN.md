@@ -149,7 +149,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - Mobile : la police du système, avec les cinq styles du haut. Ils suivent la taille de texte choisie par l'utilisateur, donc aucune hauteur fixe autour d'un texte.
 - L'app dit « vous ». Phrases courtes, majuscule au premier mot seulement.
 - Un écran dit chaque chose une seule fois. Si le titre, le champ et le bouton suffisent, n'ajoutez pas de phrase d'explication.
-- Sur téléphone, l'accueil tient dans un écran, sans défilement.
+- Sur téléphone, l'accueil défile comme sur ordinateur. Une image coupée en bas de l'écran annonce une suite : elle doit exister.
 - L'accueil montre la chose qui marche au lieu de la décrire : pas de rangée de cartes à icône, pas de dégradé, pas de halo, pas d'étiquette au-dessus du titre. Avec la connexion, c'est le seul écran où `primary` peut remplir toute une bande.
 - La connexion est faite de bandes pleine largeur, jamais d'une carte centrée : une par façon d'entrer, dans les couleurs des trois exemplaires du logo (`primary` entier, à 50 %, à 22 %). Le bouton du formulaire y est en `foreground`. Le libellé vit dans le champ et l'erreur à côté de lui, pour que rien ne bouge (`components/auth/bands.tsx`, `BandField.tsx`).
 - Un bouton dit ce qu'il fait : « Enregistrer », « Supprimer mon compte », jamais « OK ».

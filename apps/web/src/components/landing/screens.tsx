@@ -144,7 +144,7 @@ export function Screens({ name }: { name: string }) {
   return (
     <div
       inert
-      className="bg-primary relative min-h-[180px] flex-1 overflow-hidden transition-colors duration-300 motion-reduce:transition-none sm:min-h-[600px]"
+      className="bg-primary relative min-h-[680px] flex-1 overflow-hidden transition-colors duration-300 motion-reduce:transition-none sm:min-h-[600px]"
     >
       <div className="page-wrap relative h-full px-4 sm:px-10">
         <div
