@@ -11,8 +11,7 @@ import {
 } from './landing'
 
 /**
- * The visitor names their app, and sees it exist. On a phone, only the first
- * section: the page fits on one screen.
+ * The visitor names their app, and sees it exist.
  */
 export default function LandingPage() {
   const [name, setName] = useState(FIRST_NAME)
@@ -49,18 +48,20 @@ export default function LandingPage() {
         <Screens name={app} />
       </section>
 
-      <section className="page-wrap hidden px-10 pt-28 pb-24 sm:block">
-        <h2 className="max-w-[20ch] text-[52px] leading-[1.05] font-semibold tracking-[-0.03em] text-balance">
+      <section className="page-wrap px-4 pt-16 pb-14 sm:px-10 sm:pt-28 sm:pb-24">
+        <h2 className="max-w-[20ch] text-[34px] leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-[52px]">
           Une commande l’écrit partout où il faut.
         </h2>
-        <dl className="mt-14">
+        <dl className="mt-8 sm:mt-14">
           {renamed(app).map(({ place, value }) => (
             <div
               key={place}
-              className="border-border grid grid-cols-[2fr_3fr] items-baseline gap-8 border-t py-5"
+              className="border-border border-t py-4 sm:grid sm:grid-cols-[2fr_3fr] sm:items-baseline sm:gap-8 sm:py-5"
             >
-              <dt className="text-muted-foreground text-[19px]">{place}</dt>
-              <dd className="truncate text-[34px] font-semibold tracking-tight">
+              <dt className="text-muted-foreground text-[16px] sm:text-[19px]">
+                {place}
+              </dt>
+              <dd className="truncate text-[24px] font-semibold tracking-tight sm:text-[34px]">
                 {value}
               </dd>
             </div>
@@ -68,8 +69,8 @@ export default function LandingPage() {
         </dl>
       </section>
 
-      <section className="bg-primary text-primary-foreground hidden py-28 sm:block">
-        <div className="page-wrap space-y-10 px-10 text-[46px] leading-[1.2] font-semibold tracking-[-0.025em]">
+      <section className="bg-primary text-primary-foreground py-16 sm:py-28">
+        <div className="page-wrap space-y-8 px-4 text-[27px] leading-[1.2] font-semibold tracking-[-0.025em] sm:space-y-10 sm:px-10 sm:text-[46px]">
           <p className="max-w-[30ch]">
             On s’y connecte avec un mot de passe, Google, Apple ou une passkey.
             Elle envoie ses emails et ses notifications. Elle existe sur le web,
