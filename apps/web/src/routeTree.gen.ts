@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppPasskeyRouteImport } from './routes/app-passkey'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as HabitsRouteImport } from './routes/habits'
 import { Route as ManifestDotjsonRouteImport } from './routes/manifest[.]json'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -35,6 +36,11 @@ const AppPasskeyRoute = AppPasskeyRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HabitsRoute = HabitsRouteImport.update({
+  id: '/habits',
+  path: '/habits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManifestDotjsonRoute = ManifestDotjsonRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app-passkey': typeof AppPasskeyRoute
   '/auth': typeof AuthRouteWithChildren
+  '/habits': typeof HabitsRoute
   '/manifest.json': typeof ManifestDotjsonRoute
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app-passkey': typeof AppPasskeyRoute
   '/auth': typeof AuthRouteWithChildren
+  '/habits': typeof HabitsRoute
   '/manifest.json': typeof ManifestDotjsonRoute
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app-passkey': typeof AppPasskeyRoute
   '/auth': typeof AuthRouteWithChildren
+  '/habits': typeof HabitsRoute
   '/manifest.json': typeof ManifestDotjsonRoute
   '/notes': typeof NotesRoute
   '/notifications': typeof NotificationsRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/'
     | '/app-passkey'
     | '/auth'
+    | '/habits'
     | '/manifest.json'
     | '/notes'
     | '/notifications'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/app-passkey'
     | '/auth'
+    | '/habits'
     | '/manifest.json'
     | '/notes'
     | '/notifications'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/'
     | '/app-passkey'
     | '/auth'
+    | '/habits'
     | '/manifest.json'
     | '/notes'
     | '/notifications'
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppPasskeyRoute: typeof AppPasskeyRoute
   AuthRoute: typeof AuthRouteWithChildren
+  HabitsRoute: typeof HabitsRoute
   ManifestDotjsonRoute: typeof ManifestDotjsonRoute
   NotesRoute: typeof NotesRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/habits': {
+      id: '/habits'
+      path: '/habits'
+      fullPath: '/habits'
+      preLoaderRoute: typeof HabitsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manifest.json': {
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppPasskeyRoute: AppPasskeyRoute,
   AuthRoute: AuthRouteWithChildren,
+  HabitsRoute: HabitsRoute,
   ManifestDotjsonRoute: ManifestDotjsonRoute,
   NotesRoute: NotesRoute,
   NotificationsRoute: NotificationsRoute,

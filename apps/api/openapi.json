@@ -1300,6 +1300,239 @@
         ]
       }
     },
+    "/api/habits": {
+      "get": {
+        "operationId": "HabitController_board",
+        "parameters": [
+          {
+            "name": "timeZone",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "example": "Europe/Paris",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HabitBoardDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Habits"
+        ]
+      },
+      "post": {
+        "operationId": "HabitController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteHabitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Habits"
+        ]
+      }
+    },
+    "/api/habits/{id}": {
+      "patch": {
+        "operationId": "HabitController_rename",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteHabitDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Habits"
+        ]
+      },
+      "delete": {
+        "operationId": "HabitController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Habits"
+        ]
+      }
+    },
+    "/api/habits/{id}/days/{day}": {
+      "put": {
+        "operationId": "HabitController_keep",
+        "parameters": [
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "2026-01-05",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Habits"
+        ]
+      },
+      "delete": {
+        "operationId": "HabitController_forget",
+        "parameters": [
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "2026-01-05",
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Habits"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -2531,6 +2764,91 @@
           "signedInAt",
           "lastUsedAt",
           "current"
+        ]
+      },
+      "HabitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "week": {
+            "description": "Kept on each of the `days`",
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "streak": {
+            "type": "number",
+            "description": "Days in a row up to today, or to yesterday until it is kept"
+          },
+          "best": {
+            "type": "number",
+            "description": "The longest streak ever"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "week",
+          "streak",
+          "best"
+        ]
+      },
+      "HabitBoardDto": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "description": "This week, from Monday to Sunday",
+            "example": [
+              "2026-01-05"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "today": {
+            "type": "number",
+            "description": "Place of today in `days`"
+          },
+          "month": {
+            "description": "Habits kept on each day of this month, from the 1st",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "habits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HabitDto"
+            }
+          }
+        },
+        "required": [
+          "days",
+          "today",
+          "month",
+          "habits"
+        ]
+      },
+      "WriteHabitDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "name"
         ]
       },
       "NoteDto": {

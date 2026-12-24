@@ -74,6 +74,11 @@ const TEMPLATE_ONLY = [
   /^docs\/(create-app|roadmap)\.md$/,
   /^apps\/web\/src\/components\/(landing\/|LandingPage\.test\.tsx$)/,
   /^\.github\/workflows\/create-app\.yml$/,
+  // The example app, « Habitudes ».
+  /^apps\/api\/src\/habit\//,
+  /^apps\/web\/src\/(components\/habits\/|routes\/habits\.tsx$)/,
+  /^apps\/mobile\/src\/(app\/\(app\)|components)\/habits\//,
+  /^packages\/api-client\/src\/habits(\.test)?\.ts$/,
 ]
 const MOBILE_ONLY = [
   /^apps\/mobile\//,
@@ -116,12 +121,76 @@ const withoutSection = (title) => (text) => {
   return text.slice(0, start) + (next === -1 ? '\n' : text.slice(next))
 }
 
+/** Removes the blocks that start on a line with the example app in it. */
+const withoutBlocks = (start, end) => (text) => {
+  let inside = false
+  const kept = text.split('\n').filter((line) => {
+    if (start.test(line)) inside = true
+    const removed = inside
+    if (inside && end.test(line)) inside = false
+    return !removed
+  })
+  if (inside) throw new Error(`Fin introuvable après ${start}`)
+  return kept.join('\n')
+}
+
+const pipe =
+  (...edits) =>
+  (text) =>
+    edits.reduce((result, edit) => edit(result), text)
+
+/**
+ * The migrations without the tables of the example app: its own files go, and
+ * the later pictures of the schema forget them, or the app's next migration
+ * would drop tables it never had. A migration of `habits` does nothing else.
+ */
+const MIGRATIONS = 'apps/api/drizzle/'
+const JOURNAL = `${MIGRATIONS}meta/_journal.json`
+const ofExample = ({ tag }) => /_habit/.test(tag)
+
+function withoutExampleMigrations(files) {
+  const result = new Map(files)
+  const journal = JSON.parse(files.get(JOURNAL).toString())
+  const write = (path, value) =>
+    result.set(path, Buffer.from(`${JSON.stringify(value, null, 2)}\n`))
+  const snapshot = ({ idx }) =>
+    `${MIGRATIONS}meta/${String(idx).padStart(4, '0')}_snapshot.json`
+  let previous
+  for (const entry of journal.entries) {
+    if (ofExample(entry)) {
+      result.delete(`${MIGRATIONS}${entry.tag}.sql`)
+      result.delete(snapshot(entry))
+      continue
+    }
+    const path = snapshot(entry)
+    if (!files.has(path)) continue
+    const schema = JSON.parse(files.get(path).toString())
+    const tables = Object.keys(schema.tables).filter((name) =>
+      name.startsWith('public.habit'),
+    )
+    if (tables.length) {
+      for (const name of tables) delete schema.tables[name]
+      schema.prevId = previous
+      write(path, schema)
+    }
+    previous = schema.id
+  }
+  if (journal.entries.some(ofExample))
+    write(JOURNAL, {
+      ...journal,
+      entries: journal.entries.filter((entry) => !ofExample(entry)),
+    })
+  return result
+}
+
 /** The template's site leads to a demo, an app's to the app. */
 const signInButton = (text) => {
   if (!text.includes('Essayer la démo'))
     throw new Error('Bouton de la démo introuvable')
   return text.replace('Essayer la démo', 'Se connecter')
 }
+
+const EXAMPLE_ICON = 'CalendarCheckIcon'
 
 /** Edits of every app, then those of an app without mobile. */
 const EDITS = {
@@ -136,6 +205,31 @@ const EDITS = {
   }),
   'CLAUDE.md': withoutLines(/create-app/),
   'apps/web/src/components/Header.tsx': signInButton,
+  'apps/api/src/database/schema/index.ts': withoutLines(/habit/),
+  'apps/api/src/app.module.ts': withoutLines(/habit/i),
+  'apps/api/openapi.json': json(({ paths, components }) => {
+    for (const part of [paths, components.schemas])
+      for (const name of Object.keys(part))
+        if (/habit/i.test(name)) delete part[name]
+  }),
+  'packages/api-client/src/index.ts': withoutLines(/habits/),
+  'apps/web/src/lib/routes.ts': withoutLines(/habits/),
+  'apps/web/src/components/app-nav/pages.ts': (text) =>
+    text
+      .replace(/ {2}\{\n {4}to: ROUTES\.habits,[\s\S]*?\n {2}\},\n/, '')
+      .replace(/^import \{([^}]*)\} from 'lucide-react'/, (_, names) => {
+        const icons = names.match(/\w+/g).filter((n) => n !== EXAMPLE_ICON)
+        return `import { ${icons.join(', ')} } from 'lucide-react'`
+      }),
+  'apps/web/src/routeTree.gen.ts': pipe(
+    withoutBlocks(/^const HabitsRoute = /, /^\} as any\)$/),
+    withoutBlocks(/^ {4}'\/habits': \{$/, /^ {4}\}$/),
+    withoutLines(/habits/i),
+  ),
+  'apps/mobile/src/app/(app)/_layout.tsx': withoutBlocks(
+    /<NativeTabs\.Trigger name="habits">/,
+    /<\/NativeTabs\.Trigger>/,
+  ),
 }
 const WEB_ONLY_EDITS = {
   'package.json': json((pkg) => {
@@ -174,9 +268,10 @@ export function buildApp(files, app, commit) {
     : [...TEMPLATE_ONLY, ...MOBILE_ONLY]
   const edits = app.mobile ? [EDITS] : [EDITS, WEB_ONLY_EDITS]
   const result = new Map()
+  const sources = withoutExampleMigrations(files)
   for (const [path, source] of Object.entries(ADDED))
     result.set(path, Buffer.from(rename(files.get(source).toString(), app)))
-  for (const [path, original] of files) {
+  for (const [path, original] of sources) {
     if (dropped.some((pattern) => pattern.test(path))) continue
     const content = files.get(REPLACED[path]) ?? original
     if (content.includes(0)) {

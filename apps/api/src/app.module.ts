@@ -10,6 +10,7 @@ import { AuthModule } from '#/auth/auth.module'
 import { DatabaseModule } from '#/database/database.module'
 import { OwnerScopeInterceptor } from '#/database/owner-scope.interceptor'
 import { EmailModule } from '#/email/email.module'
+import { HabitModule } from '#/habit'
 import { HealthModule } from '#/health/health.module'
 import { NoteModule } from '#/note'
 import { NotificationModule } from '#/notification'
@@ -31,6 +32,7 @@ import { UserModule } from '#/user/user.module'
     EmailModule,
     UserModule,
     AuthModule,
+    HabitModule,
     HealthModule,
     NoteModule,
     NotificationModule,

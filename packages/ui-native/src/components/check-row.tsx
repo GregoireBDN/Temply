@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { haptics } from '../haptics'
 import { TOUCH_TARGET, space, useTheme } from '../theme'
@@ -10,6 +11,10 @@ export interface CheckRowProps {
   label: string
   /** A few words under it: a date. */
   note?: string
+  /** Beside the note, without words: VoiceOver and TalkBack skip it. */
+  drawing?: ReactNode
+  /** Set for what comes back every day: ticked, its words stay as they are. */
+  repeats?: boolean
   checked: boolean
   onChange: (checked: boolean) => void
   /** A tap on the words then opens the row, and only the circle ticks it. */
@@ -20,6 +25,8 @@ export interface CheckRowProps {
 export function CheckRow({
   label,
   note,
+  drawing,
+  repeats = false,
   checked,
   onChange,
   onOpen,
@@ -34,7 +41,14 @@ export function CheckRow({
       onChange(!checked)
     },
   } as const
-  const words = <Words label={label} note={note} checked={checked} />
+  const words = (
+    <Words
+      label={label}
+      note={note}
+      drawing={drawing}
+      crossed={checked && !repeats}
+    />
+  )
   if (!onOpen)
     return (
       <PressableScale {...tick} style={[styles.row, styles.whole]}>
@@ -84,21 +98,27 @@ function Ring({ checked }: { checked: boolean }) {
 function Words({
   label,
   note,
-  checked,
-}: Pick<CheckRowProps, 'label' | 'note' | 'checked'>) {
+  drawing,
+  crossed,
+}: Pick<CheckRowProps, 'label' | 'note' | 'drawing'> & { crossed: boolean }) {
   return (
     <View style={styles.words}>
       <Text
-        tone={checked ? 'muted' : 'default'}
-        style={checked && styles.done}
+        tone={crossed ? 'muted' : 'default'}
+        style={crossed && styles.done}
         numberOfLines={3}
       >
         {label}
       </Text>
-      {note ? (
-        <Text variant="caption" tone="muted">
-          {note}
-        </Text>
+      {note || drawing ? (
+        <View style={styles.under}>
+          {drawing}
+          {note ? (
+            <Text variant="caption" tone="muted">
+              {note}
+            </Text>
+          ) : null}
+        </View>
       ) : null}
     </View>
   )
@@ -146,5 +166,11 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
   },
   words: { flex: 1, gap: space.xs / 2 },
+  under: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: space.sm,
+  },
   done: { textDecorationLine: 'line-through' },
 })

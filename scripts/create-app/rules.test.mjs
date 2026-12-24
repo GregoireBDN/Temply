@@ -83,6 +83,24 @@ for (const platforms of ['web', 'web+mobile'])
       assert.equal(JSON.parse(read(ORIGIN_FILE)).commit, 'abc123')
     })
 
+    it('leaves the example app in the template', () => {
+      const traces = [...files]
+        .filter(([path, content]) =>
+          /habit(s|_|\b)|habitude/i.test(path + content),
+        )
+        .map(([path]) => path)
+      assert.deepEqual(traces, [])
+      assert.match(
+        read('apps/web/src/components/app-nav/pages.ts'),
+        /^import \{ HouseIcon, ListTodoIcon, SettingsIcon \} from/,
+      )
+      const { entries } = JSON.parse(
+        read('apps/api/drizzle/meta/_journal.json'),
+      )
+      for (const { tag } of entries)
+        assert.ok(files.has(`apps/api/drizzle/${tag}.sql`), tag)
+    })
+
     it('signs in from its header, without the demo of the template', () => {
       const header = read('apps/web/src/components/Header.tsx')
       assert.match(
@@ -103,6 +121,38 @@ for (const platforms of ['web', 'web+mobile'])
       assert.doesNotMatch(read('README.md'), /<!--/)
     })
   })
+
+it('takes the example app out of the migrations that follow it', () => {
+  const later = new Map(template)
+  const path = (name) => `apps/api/drizzle/${name}`
+  const set = (name, value) =>
+    later.set(path(name), Buffer.from(JSON.stringify(value)))
+  const read = (files, name) => JSON.parse(files.get(path(name)).toString())
+  const journal = read(template, 'meta/_journal.json')
+  const example = journal.entries.find(({ tag }) => tag.endsWith('_habits'))
+  const number = (idx) => String(idx).padStart(4, '0')
+  const before = read(template, `meta/${number(example.idx - 1)}_snapshot.json`)
+  const after = read(template, `meta/${number(example.idx)}_snapshot.json`)
+  journal.entries = [
+    ...journal.entries.slice(0, example.idx + 1),
+    { ...example, idx: example.idx + 1, tag: 'next' },
+  ]
+  set('meta/_journal.json', journal)
+  set(`meta/${number(example.idx + 1)}_snapshot.json`, {
+    ...after,
+    id: 'next',
+    prevId: after.id,
+  })
+
+  const files = buildApp(later, describeApp({ name: 'Mon App' }), 'abc123')
+  const next = read(files, `meta/${number(example.idx + 1)}_snapshot.json`)
+  assert.equal(next.prevId, before.id)
+  assert.deepEqual(Object.keys(next.tables), Object.keys(before.tables))
+  assert.equal(
+    files.has(path(`meta/${number(example.idx)}_snapshot.json`)),
+    false,
+  )
+})
 
 it('gives each app its own secret', () => {
   assert.equal(

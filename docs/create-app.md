@@ -24,6 +24,7 @@ L'identifiant ne change plus une fois l'app publiée. Avant, il se modifie dans 
 
 - Elle copie ce qui est **commité** dans Temply, et remplace son nom partout.
 - Elle retire l'app mobile si vous ne la voulez pas. L'API reste entière, donc on peut l'ajouter plus tard.
+- Elle laisse dans Temply l'app d'exemple « Habitudes », avec ses écrans et ses tables.
 - Elle crée `apps/api/.env`, avec un secret propre à cette app. Ce fichier n'est jamais commité.
 - Elle note la version de départ dans `.template.json`, pour reprendre plus tard les corrections de Temply.
 - Elle ajoute la commande et le skill qui les reprennent.
