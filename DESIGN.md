@@ -157,6 +157,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 
 - Le téléphone d'abord, sans défilement horizontal à partir de 320 px.
 - Une action principale par écran.
+- Un écran remplit la place que l'en-tête laisse (`flex-1`), jamais `min-h-screen` : la page défilerait de la hauteur de l'en-tête.
 - Une cible tactile fait au moins 44 points. Sur le web, un petit bouton garde sa taille et agrandit sa zone de contact (`packages/ui/src/lib/touch.ts`) ; seuls les jours du calendrier font 38 px, pour tenir à 320 px.
 - Sur téléphone, un panneau web vient du bas (`side="bottom"`) et se ferme en le glissant ; sa poignée remplace la croix. Sur ordinateur, il vient du côté.
 - La navigation du téléphone est une barre d'onglets en bas, de deux à cinq onglets, avec un mot sous chaque icône.

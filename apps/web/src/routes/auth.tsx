@@ -70,13 +70,15 @@ function AuthPage() {
   const texts = TEXTS[mode]
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
+    // What the header leaves of the screen, never the whole screen: no scroll.
+    <main className="flex flex-1 items-center justify-center px-4 py-4">
+      {/* A phone is narrow enough to do without the frame. */}
+      <Card className="w-full max-w-sm gap-3 max-sm:rounded-none max-sm:bg-transparent max-sm:pt-0 max-sm:ring-0">
+        <CardHeader className="text-center max-sm:px-0">
           <CardTitle className="text-2xl">{texts.title}</CardTitle>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="mb-0 space-y-3 max-sm:px-0">
           {error && (
             <Alert variant="destructive">
               <AlertDescription>{ERRORS[error]}</AlertDescription>
@@ -104,8 +106,8 @@ function AuthPage() {
           )}
         </CardContent>
 
-        <CardFooter className="justify-center">
-          <p className="text-muted-foreground text-sm">
+        <CardFooter className="justify-center border-t-0 bg-transparent pt-0 max-sm:px-0">
+          <p className="text-muted-foreground text-center text-sm">
             {texts.question}{' '}
             <button
               type="button"
@@ -117,6 +119,6 @@ function AuthPage() {
           </p>
         </CardFooter>
       </Card>
-    </div>
+    </main>
   )
 }

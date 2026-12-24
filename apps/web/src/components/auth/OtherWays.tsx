@@ -10,9 +10,9 @@ import { PasskeyButton } from './PasskeyButton'
 
 type Provider = OAuthProvidersDto['web'][number]
 
-const PROVIDERS: Record<Provider, { label: string; icon: IconType }> = {
-  apple: { label: 'Continuer avec Apple', icon: FaApple },
-  google: { label: 'Continuer avec Google', icon: FcGoogle },
+const PROVIDERS: Record<Provider, { name: string; icon: IconType }> = {
+  apple: { name: 'Apple', icon: FaApple },
+  google: { name: 'Google', icon: FcGoogle },
 }
 
 interface OtherWaysProps {
@@ -43,20 +43,32 @@ export function OtherWays({ withPasskey }: OtherWaysProps) {
         <Separator className="flex-1" />
       </div>
       {passkey && <PasskeyButton />}
-      {providers.map((id) => {
-        const { label, icon: Icon } = PROVIDERS[id]
-        return (
-          <Button key={id} asChild fullWidth variant="secondary" outline>
-            <a
-              href={`/api/auth/${id}`}
-              className="inline-flex items-center gap-2"
-            >
-              <Icon aria-hidden />
-              {label}
-            </a>
-          </Button>
-        )
-      })}
+      {providers.length > 0 && (
+        // Side by side: one line, however many there are.
+        <div className="flex gap-2">
+          {providers.map((id) => {
+            const { name, icon: Icon } = PROVIDERS[id]
+            return (
+              <Button
+                key={id}
+                asChild
+                variant="secondary"
+                outline
+                className="flex-1"
+              >
+                <a
+                  href={`/api/auth/${id}`}
+                  aria-label={`Continuer avec ${name}`}
+                  className="inline-flex items-center gap-2"
+                >
+                  <Icon aria-hidden />
+                  {name}
+                </a>
+              </Button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

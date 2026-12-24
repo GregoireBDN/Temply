@@ -85,7 +85,10 @@ export function LoginForm({ onSwitchToForgot, onChallenge }: LoginFormProps) {
         )}
       </Field>
 
-      <Field data-invalid={!!form.formState.errors.password}>
+      <Field
+        data-invalid={!!form.formState.errors.password}
+        className="relative"
+      >
         <FieldLabel htmlFor="login-password">Mot de passe</FieldLabel>
         <PasswordInput
           id="login-password"
@@ -96,19 +99,22 @@ export function LoginForm({ onSwitchToForgot, onChallenge }: LoginFormProps) {
         {form.formState.errors.password && (
           <FieldError>{form.formState.errors.password.message}</FieldError>
         )}
+        {/* On the label's line, but after the field for the keyboard. The
+            finger's area grows upwards, not over the field. */}
+        <div className="absolute top-0 right-0 w-auto!">
+          <Button
+            type="button"
+            variant="secondary"
+            link
+            size="xs"
+            className="px-0 pointer-coarse:after:-top-[11px] pointer-coarse:after:bottom-0"
+            aria-label="Mot de passe oublié ?"
+            onClick={onSwitchToForgot}
+          >
+            Oublié ?
+          </Button>
+        </div>
       </Field>
-
-      <div className="text-right">
-        <Button
-          type="button"
-          variant="secondary"
-          link
-          size="xs"
-          onClick={onSwitchToForgot}
-        >
-          Mot de passe oublié ?
-        </Button>
-      </div>
 
       {error && (
         <Alert variant="destructive">

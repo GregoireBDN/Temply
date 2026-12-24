@@ -39,7 +39,7 @@ export function PasskeyButton({ forApp }: PasskeyButtonProps) {
       iconStart={<FingerprintIcon />}
       onClick={signIn}
     >
-      Continuer avec une passkey
+      Utiliser une passkey
     </Button>
   )
 }
