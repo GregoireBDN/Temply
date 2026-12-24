@@ -48,7 +48,7 @@ export default function Header() {
       />
       <div
         className={cn(
-          'flex h-[83px] items-center justify-between gap-4 sm:h-[94px]',
+          'flex h-[60px] items-center justify-between gap-4 sm:h-[68px]',
           signedIn ? 'app-wrap' : 'page-wrap px-4 sm:px-10',
         )}
       >
@@ -56,7 +56,7 @@ export default function Header() {
           to={ROUTES.home}
           className="inline-flex min-h-[44px] items-center rounded-sm outline-current focus-visible:outline-2 focus-visible:outline-offset-4"
         >
-          <Wordmark on={bar} className="text-[30px]" />
+          <Wordmark on={bar} className="text-[25px] sm:text-[27px]" />
         </Link>
 
         {pathname === ROUTES.home && !signedIn && (
