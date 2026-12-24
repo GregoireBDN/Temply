@@ -85,7 +85,10 @@ for (const platforms of ['web', 'web+mobile'])
 
     it('signs in from its header, without the demo of the template', () => {
       const header = read('apps/web/src/components/Header.tsx')
-      assert.match(header, /<Link to=\{ROUTES\.auth\}>Se connecter<\/Link>/)
+      assert.match(
+        header,
+        /<Link to=\{ROUTES\.auth\}[^>]*>\s*Se connecter\s*<\/Link>/,
+      )
       assert.doesNotMatch(header, /démo/)
     })
 
