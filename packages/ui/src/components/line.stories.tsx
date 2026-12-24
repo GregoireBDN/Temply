@@ -11,7 +11,7 @@ const meta = {
   component: Line,
   tags: ['autodocs'],
   parameters: {
-    layout: 'padded',
+    layout: 'fullscreen',
     docs: {
       description: {
         component:
@@ -19,6 +19,14 @@ const meta = {
       },
     },
   },
+  decorators: [
+    // The margin of a screen: the contact area of a switch goes past the line.
+    (Story) => (
+      <div className="p-4">
+        <Story />
+      </div>
+    ),
+  ],
   args: { label: 'Nom' },
 } satisfies Meta<typeof Line>
 
