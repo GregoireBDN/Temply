@@ -4,6 +4,7 @@ import { XIcon } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { useKeyboardHeight } from "../hooks/use-keyboard-height";
 import { Button } from "./button";
 import { SheetGrabber } from "./sheet-grabber";
 import { cn } from "../lib/utils";
@@ -116,10 +117,12 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  style,
   ...props
 }: SheetContentProps) {
   // A sheet from the bottom closes by its grabber, never a ✕.
   const grabbed = side === "bottom" && showCloseButton;
+  const keyboard = useKeyboardHeight();
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -127,6 +130,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         data-grabbed={grabbed || undefined}
+        style={{ "--keyboard": `${keyboard}px`, ...style } as React.CSSProperties}
         className={cn(
           [
             // Positioning
@@ -147,13 +151,14 @@ function SheetContent({
 
             // Side: Bottom
             "data-[side=bottom]:inset-x-0",
-            "data-[side=bottom]:bottom-0",
+            // Above the phone's keyboard, when a field of the sheet opens it
+            "data-[side=bottom]:bottom-[var(--keyboard)]",
             "data-[side=bottom]:h-auto",
-            "data-[side=bottom]:max-h-[85svh]",
+            "data-[side=bottom]:max-h-[min(85svh,calc(100svh-var(--keyboard)-16px))]",
             "data-[side=bottom]:mx-auto data-[side=bottom]:max-w-lg",
             "data-[side=bottom]:rounded-t-3xl",
             "data-[side=bottom]:border-t",
-            "data-[side=bottom]:pb-[env(safe-area-inset-bottom)]",
+            "data-[side=bottom]:pb-[max(0px,env(safe-area-inset-bottom)-var(--keyboard))]",
             // Slid down by the finger: already off screen
             "data-dragged-out:animate-none",
             "data-grabbed:gap-0",

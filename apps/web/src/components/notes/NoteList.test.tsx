@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { NoteSearch } from './note-search'
@@ -65,6 +65,28 @@ it('keeps what was typed when it could not be saved', async () => {
   await userEvent.click(button('Ajouter'))
   expect(mocks.error).toHaveBeenCalled()
   expect(screen.getByRole('textbox')).toHaveValue('Un vélo')
+})
+
+it('writes in a panel from the bottom on a phone, above its keyboard', async () => {
+  const view = Object.assign(new EventTarget(), {
+    height: window.innerHeight,
+    offsetTop: 0,
+    scale: 1,
+  })
+  vi.stubGlobal('visualViewport', view)
+  vi.stubGlobal('matchMedia', () =>
+    Object.assign(new EventTarget(), { matches: true }),
+  )
+  mocks.noteControllerList.mockResolvedValue(page([]))
+  show()
+  await userEvent.click(button('Nouvelle note'))
+  const panel = screen.getByRole('dialog', { name: 'Nouvelle note' })
+  expect(panel).toHaveAttribute('data-side', 'bottom')
+  expect(panel).toHaveStyle('--keyboard: 0px')
+  view.height -= 300
+  act(() => void view.dispatchEvent(new Event('resize')))
+  expect(panel).toHaveStyle('--keyboard: 300px')
+  vi.unstubAllGlobals()
 })
 
 it('opens a note to change it', async () => {

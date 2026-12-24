@@ -165,7 +165,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - Une action principale par écran.
 - Un écran remplit la place que l'en-tête laisse (`flex-1`), jamais `min-h-screen` : la page défilerait de la hauteur de l'en-tête.
 - Une cible tactile fait au moins 44 points. Sur le web, un petit bouton garde sa taille et agrandit sa zone de contact (`packages/ui/src/lib/touch.ts`) ; seuls les jours du calendrier font 38 px, pour tenir à 320 px.
-- Sur téléphone, un panneau web vient du bas (`side="bottom"`) et se ferme en le glissant ; sa poignée remplace la croix. Sur ordinateur, il vient du côté.
+- Sur téléphone, un panneau web vient du bas (`side="bottom"`) et se ferme en le glissant ; sa poignée remplace la croix. Il se pose au-dessus du clavier : écrire quelque chose s'y fait aussi, à portée du pouce. Sur ordinateur, il vient du côté.
 - La barre du haut est pleine, en `primary`, avec le logo et des mots plutôt que des icônes ; le mot de la page ouverte est souligné. Sur l'écran de connexion, déjà en bandes de couleur, elle prend le fond de la page.
 - Un écran connecté commence par son nom, en 32 px sur le fond de la page (`Screen`). Dessous, des cartes à l'ombre douce : ce qui va ensemble est dans la même (`Lines`), avec un titre court et discret au-dessus. Dans une carte, une chose par ligne (`Line`) : son nom, sa valeur, et le mot en `primary` qui agit dessus. Pas d'icône devant chaque titre, pas de dégradé, pas de phrase d'explication.
 - On modifie une valeur là où elle est écrite, à la même taille (`LineInput`). Une ligne qui charge ou qui échoue garde sa place et le dit dans sa valeur.
