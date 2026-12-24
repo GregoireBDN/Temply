@@ -10,7 +10,9 @@ const { oAuthControllerProviders, passkeysSupported } = vi.hoisted(() => ({
 
 vi.mock('@temply/api-client', () => ({ oAuthControllerProviders }))
 vi.mock('#/lib/passkeys', () => ({ passkeysSupported }))
-vi.mock('./PasskeyButton', () => ({ PasskeyButton: () => 'passkey' }))
+vi.mock('./use-passkey-sign-in', () => ({
+  usePasskeySignIn: () => ({ busy: false, signIn: vi.fn() }),
+}))
 
 describe('OtherWays', () => {
   beforeEach(() => {
@@ -21,30 +23,32 @@ describe('OtherWays', () => {
     oAuthControllerProviders.mockResolvedValue({
       data: { web: ['google'], native: [] },
     })
-    render(<OtherWays withPasskey />)
+    render(<OtherWays tone="middle" withPasskey />)
 
     const google = await screen.findByRole('link', {
       name: 'Continuer avec Google',
     })
     expect(google).toHaveAttribute('href', '/api/auth/google')
-    expect(screen.queryByText('Continuer avec Apple')).toBeNull()
+    expect(screen.queryByText('Apple')).toBeNull()
   })
 
   it('shows nothing when none is, or without an answer', async () => {
     oAuthControllerProviders.mockResolvedValue({ data: undefined })
-    const { container } = render(<OtherWays withPasskey />)
+    const { container } = render(<OtherWays tone="middle" withPasskey />)
 
     await waitFor(() => expect(oAuthControllerProviders).toHaveBeenCalled())
-    expect(container).toBeEmptyDOMElement()
+    await waitFor(() => expect(container).toBeEmptyDOMElement())
   })
 
   it('offers a passkey to sign in, not to sign up', async () => {
     passkeysSupported.mockReturnValue(true)
     oAuthControllerProviders.mockResolvedValue({ data: undefined })
-    const { rerender } = render(<OtherWays withPasskey />)
-    expect(await screen.findByText('passkey')).toBeInTheDocument()
+    const { rerender } = render(<OtherWays tone="middle" withPasskey />)
+    expect(
+      await screen.findByRole('button', { name: /^Passkey/ }),
+    ).toBeInTheDocument()
 
-    rerender(<OtherWays withPasskey={false} />)
-    expect(screen.queryByText('passkey')).toBeNull()
+    rerender(<OtherWays tone="middle" withPasskey={false} />)
+    expect(screen.queryByRole('button')).toBeNull()
   })
 })

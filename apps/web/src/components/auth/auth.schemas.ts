@@ -16,7 +16,7 @@ export const registerSchema = z
     confirmPassword: passwordField,
   })
   .refine((d) => d.password === d.confirmPassword, {
-    message: 'Les mots de passe ne correspondent pas',
+    message: 'Mots de passe différents',
     path: ['confirmPassword'],
   })
 
