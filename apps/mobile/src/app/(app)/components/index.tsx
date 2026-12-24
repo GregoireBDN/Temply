@@ -1,6 +1,8 @@
 import {
+  BarChart,
   Button,
   Card,
+  CheckRow,
   EmptyState,
   List,
   ListRow,
@@ -9,6 +11,7 @@ import {
   Segmented,
   Skeleton,
   SkeletonList,
+  SwipeRow,
   Switch,
   Text,
   TextField,
@@ -33,6 +36,7 @@ export default function ComponentsScreen() {
   const router = useRouter()
   const [view, setView] = useState<(typeof VIEWS)[number]['value']>('day')
   const [on, setOn] = useState(true)
+  const [ticked, setTicked] = useState(false)
   return (
     <Screen>
       <View style={{ gap: space.md }}>
@@ -68,6 +72,14 @@ export default function ComponentsScreen() {
           />
           <ListRow label="Une valeur" value="Un texte très long à droite" />
           <ListRow label="Une action" onPress={() => undefined} />
+          <SwipeRow action="Effacer" onAction={() => undefined}>
+            <CheckRow
+              label="Une ligne à cocher"
+              note="Glissez-la vers la gauche"
+              checked={ticked}
+              onChange={setTicked}
+            />
+          </SwipeRow>
         </List>
       </View>
       <View style={{ gap: space.md }}>
@@ -75,6 +87,16 @@ export default function ComponentsScreen() {
         <Card>
           <Text variant="label">Une carte</Text>
           <Text tone="muted">Elle regroupe ce qui va ensemble.</Text>
+        </Card>
+        <Card>
+          <Text variant="label">Un graphique</Text>
+          <BarChart
+            bars={[
+              { label: 'Hier', value: 4 },
+              { label: 'Auj.', value: 7, state: 'current' },
+              { label: 'Demain', value: 0, state: 'ahead' },
+            ]}
+          />
         </Card>
         <Button
           variant="secondary"

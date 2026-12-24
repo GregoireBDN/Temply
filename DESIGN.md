@@ -99,6 +99,10 @@ typography:
   web:
     text: Instrument Sans
     title: Instrument Sans
+  figure:
+    fontSize: 48
+    lineHeight: 54
+    fontWeight: 700
   title:
     fontSize: 28
     lineHeight: 34
@@ -146,7 +150,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 ## Les textes
 
 - Web : Instrument Sans, avec les tailles de Tailwind.
-- Mobile : la police du système, avec les cinq styles du haut. Ils suivent la taille de texte choisie par l'utilisateur, donc aucune hauteur fixe autour d'un texte.
+- Mobile : la police du système, avec les six styles du haut. Ils suivent la taille de texte choisie par l'utilisateur, donc aucune hauteur fixe autour d'un texte.
 - L'app dit « vous ». Phrases courtes, majuscule au premier mot seulement.
 - Un écran dit chaque chose une seule fois. Si le titre, le champ et le bouton suffisent, n'ajoutez pas de phrase d'explication.
 - Sur téléphone, l'accueil défile comme sur ordinateur. Une image coupée en bas de l'écran annonce une suite : elle doit exister.
@@ -161,10 +165,12 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - Une action principale par écran.
 - Un écran remplit la place que l'en-tête laisse (`flex-1`), jamais `min-h-screen` : la page défilerait de la hauteur de l'en-tête.
 - Une cible tactile fait au moins 44 points. Sur le web, un petit bouton garde sa taille et agrandit sa zone de contact (`packages/ui/src/lib/touch.ts`) ; seuls les jours du calendrier font 38 px, pour tenir à 320 px.
-- Sur téléphone, un panneau web vient du bas (`side="bottom"`) et se ferme en le glissant ; sa poignée remplace la croix. Sur ordinateur, il vient du côté.
+- Sur téléphone, un panneau web vient du bas (`side="bottom"`) et se ferme en le glissant ; sa poignée remplace la croix. Il se pose au-dessus du clavier : écrire quelque chose s'y fait aussi, à portée du pouce. Sur ordinateur, il vient du côté.
 - La barre du haut est pleine, en `primary`, avec le logo et des mots plutôt que des icônes ; le mot de la page ouverte est souligné. Sur l'écran de connexion, déjà en bandes de couleur, elle prend le fond de la page.
 - Un écran connecté commence par son nom, en 32 px sur le fond de la page (`Screen`). Dessous, des cartes à l'ombre douce : ce qui va ensemble est dans la même (`Lines`), avec un titre court et discret au-dessus. Dans une carte, une chose par ligne (`Line`) : son nom, sa valeur, et le mot en `primary` qui agit dessus. Pas d'icône devant chaque titre, pas de dégradé, pas de phrase d'explication.
 - On modifie une valeur là où elle est écrite, à la même taille (`LineInput`). Une ligne qui charge ou qui échoue garde sa place et le dit dans sa valeur.
+- Une liste longue se range en une carte par jour, la date en gris au-dessus. Le rond coche, le texte ouvre. En haut à droite, la loupe et le bouton rond « + » ; dessous, deux ou trois onglets avec leur nombre (`Segmented`), que la recherche remplace. Cocher se voit tout de suite, effacer demande une confirmation. Sur mobile, la recherche est celle du système et une ligne glisse vers la gauche pour s'effacer (`SwipeRow`).
+- Un tableau de bord répond à une question : un grand chiffre, comparé à la semaine d'avant jusqu'à la même heure, puis ses jours en barres (`BarChart`), chacune avec sa valeur écrite au-dessus. Pas d'axe, pas de légende. En dessous, au plus quelques chiffres qui mènent à leur liste.
 - La navigation du téléphone est une barre d'onglets en bas, de deux à cinq onglets, avec un mot sous chaque icône.
 - Les écarts viennent de l'échelle du haut : `lg` autour d'un écran, `md` dans un groupe, `xl` entre deux groupes.
 
@@ -172,12 +178,12 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 
 Chaque écran qui lit des données en a quatre :
 
-| État       | Mobile                                | Web                                         |
-| ---------- | ------------------------------------- | ------------------------------------------- |
-| Chargement | `SkeletonList`, `Skeleton`            | `SkeletonList`, `Skeleton`                  |
-| Vide       | `EmptyState`, avec l'action à faire   | `EmptyState`, avec l'action à faire         |
-| Erreur     | `Notice tone="error"` ou `EmptyState` | `ErrorState`, ou `Alert` dans un formulaire |
-| Rempli     | `List`, `Card`                        | `Card`, `Table`                             |
+| État       | Mobile                                  | Web                                         |
+| ---------- | --------------------------------------- | ------------------------------------------- |
+| Chargement | `SkeletonList`, `Skeleton`              | `SkeletonList`, `Skeleton`                  |
+| Vide       | `EmptyState`, avec l'action à faire     | `EmptyState`, avec l'action à faire         |
+| Erreur     | `Notice tone="error"` ou `EmptyState`   | `ErrorState`, ou `Alert` dans un formulaire |
+| Rempli     | `List`, `Card`, `RowList` si c’est long | `Lines`, `Card`, `Table`                    |
 
 Le chargement a la taille du contenu qu'il remplace, pour que rien ne bouge ensuite. Un bouton qui travaille garde sa taille.
 

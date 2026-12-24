@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, userEvent, within } from 'storybook/test'
 
-import { Line, LineAction, LineChoice, LineInput, Lines } from './line'
+import { Line, LineAction, LineInput, Lines } from './line'
+import { Segmented } from './segmented'
 import { Skeleton } from './skeleton'
 import { Switch } from './switch'
 
@@ -48,7 +49,12 @@ function Settings() {
       </Line>
       <Line label="Email vérifié">camille.demo.au.nom.long@exemple.fr</Line>
       <Line label="Apparence">
-        <LineChoice value={theme} options={THEMES} onChange={setTheme} />
+        <Segmented
+          label="Thème"
+          value={theme}
+          options={THEMES}
+          onChange={setTheme}
+        />
       </Line>
       <Line label="Heures calmes" action={<Switch aria-label="Activer" />}>
         De 22:00 à 08:00
@@ -64,10 +70,8 @@ export const AllKinds: Story = {
   render: () => <Settings />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByRole('button', { name: 'Sombre' }))
-    await expect(
-      canvas.getByRole('button', { pressed: true }),
-    ).toHaveAccessibleName('Sombre')
+    await userEvent.click(canvas.getByRole('radio', { name: 'Sombre' }))
+    await expect(canvas.getByRole('radio', { name: 'Sombre' })).toBeChecked()
     await expect(canvas.getByRole('group', { name: 'Nom' })).toBeVisible()
   },
 }

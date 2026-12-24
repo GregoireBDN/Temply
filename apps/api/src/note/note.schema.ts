@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { check, index, pgTable, varchar } from 'drizzle-orm/pg-core'
+import { check, index, pgTable, timestamp, varchar } from 'drizzle-orm/pg-core'
 import { coreColumns } from '#/database/schema/core.schema'
 import { ownerColumn, ownerPolicy } from '#/database/schema/owner'
 
@@ -12,6 +12,8 @@ export const notesTable = pgTable(
     ...coreColumns,
     userId: ownerColumn(),
     text: varchar('text', { length: NOTE_MAX_LENGTH }).notNull(),
+    /** When it was ticked off; empty while it is still to do. */
+    doneAt: timestamp('done_at'),
   },
   (t) => [
     ownerPolicy('notes'),

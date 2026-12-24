@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import type { UserDto } from '@temply/api-client'
 import { Line, LineAction, Lines } from '@temply/ui'
 import LandingPage from '#/components/LandingPage'
-import { NoteLines } from '#/components/notes'
+import { NoteDashboard } from '#/components/notes'
 import { Screen } from '#/components/Screen'
 import { getMe } from '#/lib/auth'
 import { useGreeting } from '#/lib/greeting'
@@ -23,8 +23,8 @@ function LoggedInHome({ user }: { user: UserDto }) {
   const greeting = useGreeting()
   return (
     <Screen title={`${greeting} ${user.name.split(' ')[0]}`}>
-      <Lines>
-        {!user.emailVerifiedAt && (
+      {!user.emailVerifiedAt && (
+        <Lines>
           <Line
             label="Votre email"
             action={
@@ -35,9 +35,9 @@ function LoggedInHome({ user }: { user: UserDto }) {
           >
             À confirmer
           </Line>
-        )}
-        <NoteLines />
-      </Lines>
+        </Lines>
+      )}
+      <NoteDashboard />
     </Screen>
   )
 }

@@ -106,41 +106,4 @@ function LineInput({ className, ...props }: React.ComponentProps<'input'>) {
   )
 }
 
-type LineChoiceProps<T extends string> = {
-  value: T
-  options: readonly { value: T; label: string }[]
-  onChange: (value: T) => void
-}
-
-/** A few words to choose from, the chosen one raised. */
-function LineChoice<T extends string>({
-  value,
-  options,
-  onChange,
-}: LineChoiceProps<T>) {
-  return (
-    <div className="my-1 flex rounded-xl bg-muted p-1">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={option.value === value}
-          onClick={() => onChange(option.value)}
-          className="min-h-[44px] flex-1 cursor-pointer rounded-lg px-1 text-[16px] font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm dark:aria-pressed:bg-foreground/15"
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-export {
-  Line,
-  LineAction,
-  LineChoice,
-  LineInput,
-  Lines,
-  type LineProps,
-  type LinesProps,
-}
+export { Line, LineAction, LineInput, Lines, type LineProps, type LinesProps }

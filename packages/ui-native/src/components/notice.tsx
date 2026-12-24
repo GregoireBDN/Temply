@@ -37,7 +37,7 @@ export function EmptyState({
   action,
 }: {
   title: string
-  description: string
+  description?: string
   action?: ReactNode
 }) {
   return (
@@ -45,9 +45,11 @@ export function EmptyState({
       <Text variant="heading" style={styles.center}>
         {title}
       </Text>
-      <Text tone="muted" style={styles.center}>
-        {description}
-      </Text>
+      {description ? (
+        <Text tone="muted" style={styles.center}>
+          {description}
+        </Text>
+      ) : null}
       {action}
     </View>
   )

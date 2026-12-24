@@ -6,7 +6,8 @@ import { Text } from './text'
 export interface SegmentedProps<T extends string> {
   /** Read by VoiceOver and TalkBack: what the choice is about. */
   label: string
-  options: readonly { value: T; label: string }[]
+  /** `count` says how many there are behind each choice. */
+  options: readonly { value: T; label: string; count?: number }[]
   value: T
   onChange: (value: T) => void
 }
@@ -33,6 +34,11 @@ export function Segmented<T extends string>({
           <Pressable
             key={option.value}
             accessibilityRole="radio"
+            accessibilityLabel={
+              option.count === undefined
+                ? option.label
+                : `${option.label}, ${option.count}`
+            }
             accessibilityState={{ checked: selected }}
             onPress={() => {
               if (selected) return
@@ -47,6 +53,16 @@ export function Segmented<T extends string>({
               numberOfLines={1}
             >
               {option.label}
+              {option.count === undefined ? null : (
+                <Text
+                  variant="label"
+                  style={{
+                    color: selected ? colors.primary : colors.mutedForeground,
+                  }}
+                >
+                  {`  ${option.count}`}
+                </Text>
+              )}
             </Text>
           </Pressable>
         )
