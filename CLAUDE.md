@@ -95,6 +95,8 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 - **Passkeys** (`src/auth/passkeys/`): signing in asks no email, the passkey says who it is. Each question is stored and answered once. A passkey belongs to the domain of `APP_URL`: changing it loses them all. The last way to sign in cannot be deleted.
 - **Mobile app** (`native-auth.controller.ts`, `/api/auth/native/*`): the same accounts and sessions, with the tokens in the response instead of cookies. `native/identity` takes the identity token of the phone's own Apple or Google sheet. `NativeClientGuard` refuses any browser, so a web page can never read a token. Google and passkeys go through the phone's browser (`src/auth/handoff/`): it comes back to the app with a one-minute code, worth nothing without the secret the app kept.
 
+**Demo account** (`src/auth/demo/`, `DEMO_ACCOUNT=true`): `POST /api/auth/demo` opens one account shared by every visitor, on the staging and the previews. `deploy.sh` forces it off in production.
+
 The password alone has two more protections, which the other paths do not need: an optional second step (`src/auth/second-factor/`: authenticator app, recovery codes; `login` then answers with a `challenge` instead of a session), and `AttemptsService`, which makes the tries on one account wait longer and longer, whatever address they come from.
 
 **Sensitive actions** (delete the account, change its ways to sign in) carry `@UseGuards(ConfirmedGuard)`: they need a sign-in or a confirmation (`/api/auth/confirm`: password, or code by email) less than 10 minutes old. On the web, `installConfirmation` opens `IdentityDialog` and sends the request again: a screen has nothing to do.

@@ -58,6 +58,15 @@ describe('env', () => {
     ).rejects.toThrow(/Invalid environment configuration/)
   })
 
+  it('offers the demo account only when asked for', async () => {
+    const unset = await importEnv({ ...PROD_BASE, DEMO_ACCOUNT: undefined })
+    expect(unset.env.DEMO_ACCOUNT).toBe(false)
+    const off = await importEnv({ ...PROD_BASE, DEMO_ACCOUNT: 'false' })
+    expect(off.env.DEMO_ACCOUNT).toBe(false)
+    const on = await importEnv({ ...PROD_BASE, DEMO_ACCOUNT: 'true' })
+    expect(on.env.DEMO_ACCOUNT).toBe(true)
+  })
+
   it('uses the provided JWT_SECRET in production', async () => {
     const { env } = await importEnv(PROD_BASE)
     expect(env.JWT_SECRET).toBe('a-real-production-secret')

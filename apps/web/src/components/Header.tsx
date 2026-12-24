@@ -27,7 +27,7 @@ export default function Header() {
         <div className="ml-auto flex items-center gap-2">
           {!loading && isLanding && (
             <Button asChild size="sm">
-              <Link to={ROUTES.auth}>Se connecter</Link>
+              <Link to={ROUTES.auth}>Essayer la démo</Link>
             </Button>
           )}
           {user && (

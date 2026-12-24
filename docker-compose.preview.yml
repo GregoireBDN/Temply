@@ -13,6 +13,8 @@ services:
   api: &api-image
     image: ghcr.io/gregoirebdn/temply-api:${APP_VERSION:?écrit par Aperçus}
     build: !reset null
+    environment:
+      DEMO_ACCOUNT: 'true'
 
   migrate: *api-image
 

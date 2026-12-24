@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
 import {
+  DemoSignIn,
   ForgotForm,
   LoginForm,
   OtherWays,
@@ -17,6 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@temply/ui'
+import { getDemoAvailable } from '#/lib/demo'
 
 /** What Google or Apple sign-in comes back with; giving up says nothing. */
 const ERRORS = {
@@ -34,6 +36,9 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute('/auth')({
   validateSearch: searchSchema,
+  loader: async () => ({
+    demo: await getDemoAvailable().catch(() => false),
+  }),
   component: AuthPage,
 })
 
@@ -67,6 +72,7 @@ function AuthPage() {
   const [mode, setMode] = useState<Mode>('login')
   const [challenge, setChallenge] = useState('')
   const { error } = Route.useSearch()
+  const { demo } = Route.useLoaderData()
   const texts = TEXTS[mode]
 
   return (
@@ -82,8 +88,10 @@ function AuthPage() {
               <AlertDescription>{ERRORS[error]}</AlertDescription>
             </Alert>
           )}
+          {mode === 'login' && demo && <DemoSignIn />}
           {mode === 'login' && (
             <LoginForm
+              quiet={demo}
               onSwitchToForgot={() => setMode('forgot')}
               onChallenge={(value) => {
                 setChallenge(value)

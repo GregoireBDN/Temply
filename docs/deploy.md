@@ -6,6 +6,8 @@
 | **Staging**    | à chaque arrivée sur `main`               | non     | `https://temply-staging.<domaine>`     |
 | **Production** | quand un tag `vX.Y.Z` est posé sur `main` | **oui** | `https://temply.<domaine>`             |
 
+Le staging et les aperçus offrent un **compte de démo** : un bouton de la page de connexion ouvre un compte partagé par tous, sans email ni mot de passe. `deploy.sh` l'éteint en production (`DEMO_ACCOUNT`).
+
 Tout est éteint au départ. Suivez les étapes 1 à 5 une fois ; ensuite, seule « Sortir une version » sert.
 
 Il faut un serveur avec Docker (Compose 2.24.4 ou plus récent), un utilisateur `deploy`, Tailscale et un Caddy sur le réseau Docker `proxy`. Le repo `infra` décrit cette installation, commune à toutes les apps.

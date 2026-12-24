@@ -150,6 +150,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - L'app dit « vous ». Phrases courtes, majuscule au premier mot seulement.
 - Un écran dit chaque chose une seule fois. Si le titre, le champ et le bouton suffisent, n'ajoutez pas de phrase d'explication.
 - Sur téléphone, l'accueil tient dans un écran, sans défilement.
+- L'accueil montre la chose qui marche au lieu de la décrire : pas de rangée de cartes à icône, pas de dégradé, pas de halo, pas d'étiquette au-dessus du titre. C'est le seul écran où `primary` peut remplir toute une bande.
 - Un bouton dit ce qu'il fait : « Enregistrer », « Supprimer mon compte », jamais « OK ».
 - Une erreur dit ce qui s'est passé et quoi faire.
 

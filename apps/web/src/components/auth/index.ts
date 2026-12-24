@@ -1,4 +1,5 @@
 export { CODE_LENGTH, CodeInput } from './CodeInput'
+export { DemoSignIn } from './DemoSignIn'
 export { ForgotForm } from './ForgotForm'
 export { IdentityDialog } from './IdentityDialog'
 export { LoginForm } from './LoginForm'
