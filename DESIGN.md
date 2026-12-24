@@ -160,6 +160,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - Une action principale par écran.
 - Une cible tactile fait au moins 44 points. Sur le web, un petit bouton garde sa taille et agrandit sa zone de contact (`packages/ui/src/lib/touch.ts`) ; seuls les jours du calendrier font 38 px, pour tenir à 320 px.
 - Sur téléphone, un panneau web vient du bas (`side="bottom"`) et se ferme en le glissant ; sa poignée remplace la croix. Sur ordinateur, il vient du côté.
+- La barre du haut est pleine, en `primary`, avec le logo et des mots plutôt que des icônes ; le mot de la page ouverte est souligné. Sur l'écran de connexion, déjà en bandes de couleur, elle prend le fond de la page.
 - La navigation du téléphone est une barre d'onglets en bas, de deux à cinq onglets, avec un mot sous chaque icône.
 - Les écarts viennent de l'échelle du haut : `lg` autour d'un écran, `md` dans un groupe, `xl` entre deux groupes.
 

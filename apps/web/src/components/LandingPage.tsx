@@ -1,5 +1,4 @@
-import { cn } from '@temply/ui/lib/utils'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Command,
   FIRST_NAME,
@@ -20,13 +19,15 @@ export default function LandingPage() {
   const [look, setLook] = useState(0)
   const app = name.trim() || FIRST_NAME
 
+  // On the body, so that the header takes the colour too.
+  useEffect(() => {
+    const theme = LOOKS[look]?.theme.split(' ').filter(Boolean) ?? []
+    document.body.classList.add(...theme)
+    return () => document.body.classList.remove(...theme)
+  }, [look])
+
   return (
-    <main
-      className={cn(
-        'bg-background text-foreground flex flex-1 flex-col overflow-x-clip transition-colors duration-300 motion-reduce:transition-none',
-        LOOKS[look]?.theme,
-      )}
-    >
+    <main className="bg-background text-foreground flex flex-1 flex-col overflow-x-clip transition-colors duration-300 motion-reduce:transition-none">
       <section className="flex flex-1 flex-col">
         <div className="page-wrap px-4 pt-6 sm:px-10 sm:pt-8">
           <h1 className="max-w-[24ch] text-[24px] leading-[1.15] font-semibold tracking-tight sm:max-w-none sm:text-[34px]">
