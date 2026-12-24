@@ -18,10 +18,11 @@ test('register, verify email, then log in', async ({ page, request }) => {
 
   // 1. Register a fresh account.
   await page.goto('/auth')
-  await page.getByRole('button', { name: "S'inscrire" }).click()
+  await page.getByRole('button', { name: 'Créer un compte' }).click()
   await page.getByLabel('Nom').fill(`${firstName} Tester`)
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Mot de passe').fill(password)
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Mot de passe', { exact: true }).fill(password)
+  await page.getByLabel('Confirmer le mot de passe').fill(password)
   await page.getByRole('button', { name: 'Créer un compte' }).click()
 
   // Registration logs the user in and lands on the home page.
@@ -35,8 +36,8 @@ test('register, verify email, then log in', async ({ page, request }) => {
   // 3. Log out, then log back in with the same credentials.
   await page.context().clearCookies()
   await page.goto('/auth')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Mot de passe').fill(password)
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Mot de passe', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
 
   await expect(page).toHaveURL('/')

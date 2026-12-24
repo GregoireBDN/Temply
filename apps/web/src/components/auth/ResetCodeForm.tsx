@@ -2,8 +2,9 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { toast } from 'sonner'
 import { authControllerResetPasswordWithCode } from '@temply/api-client'
-import { Button, Field, FieldLabel, PasswordInput } from '@temply/ui'
 import { codeErrorMessage } from '#/lib/api-errors'
+import { BandField } from './BandField'
+import { BandSubmit } from './bands'
 import { CODE_LENGTH, CodeInput } from './CodeInput'
 
 /** The API's own minimum (`PasswordField`). */
@@ -30,35 +31,33 @@ export function ResetCodeForm({ email }: { email: string }) {
 
   if (done) {
     return (
-      <p role="status" className="text-center text-sm font-medium">
+      <p role="status" className="text-[18px] font-medium sm:text-[21px]">
         Mot de passe changé.
       </p>
     )
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
+    <form
+      onSubmit={onSubmit}
+      className="grid gap-x-3 gap-y-3 sm:grid-cols-2 sm:items-end"
+    >
       <CodeInput id="reset-code" value={code} onChange={setCode} />
-      <Field>
-        <FieldLabel htmlFor="reset-code-password">
-          Nouveau mot de passe
-        </FieldLabel>
-        <PasswordInput
-          id="reset-code-password"
-          autoComplete="new-password"
-          placeholder={`${PASSWORD_MIN} caractères minimum`}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </Field>
-      <Button
-        type="submit"
-        fullWidth
+      <BandField
+        id="reset-code-password"
+        label="Nouveau mot de passe"
+        type="password"
+        autoComplete="new-password"
+        placeholder={`${PASSWORD_MIN} caractères minimum`}
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+      />
+      <BandSubmit
         loading={pending}
         disabled={code.length < CODE_LENGTH || password.length < PASSWORD_MIN}
       >
         Valider
-      </Button>
+      </BandSubmit>
     </form>
   )
 }

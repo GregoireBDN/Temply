@@ -24,9 +24,7 @@ describe('DemoSignIn', () => {
   })
 
   const open = () =>
-    userEvent.click(
-      screen.getByRole('button', { name: 'Ouvrir le compte de démo' }),
-    )
+    userEvent.click(screen.getByRole('button', { name: /^Démo/ }))
 
   it('opens the app in one tap', async () => {
     demoControllerSignIn.mockResolvedValue({ data: {} })

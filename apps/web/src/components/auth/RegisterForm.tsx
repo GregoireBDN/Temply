@@ -4,16 +4,10 @@ import { useAuth } from '#/lib/auth-context'
 import { ROUTES } from '#/lib/routes'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
-import {
-  Button,
-  Field,
-  FieldError,
-  FieldLabel,
-  Input,
-  PasswordInput,
-} from '@temply/ui'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { BandField } from './BandField'
+import { BandSubmit } from './bands'
 import { registerSchema } from './auth.schemas'
 import type { RegisterValues } from './auth.schemas'
 
@@ -50,70 +44,44 @@ export function RegisterForm() {
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
-      className="space-y-3"
+      className="grid gap-x-3 gap-y-2 sm:grid-cols-2 sm:gap-y-3"
       noValidate
     >
-      <Field data-invalid={!!form.formState.errors.name}>
-        <FieldLabel htmlFor="register-name">Nom</FieldLabel>
-        <Input
-          id="register-name"
-          type="text"
-          autoComplete="name"
-          aria-invalid={!!form.formState.errors.name}
-          {...form.register('name')}
-        />
-        {form.formState.errors.name && (
-          <FieldError>{form.formState.errors.name.message}</FieldError>
-        )}
-      </Field>
-
-      <Field data-invalid={!!form.formState.errors.email}>
-        <FieldLabel htmlFor="register-email">Email</FieldLabel>
-        <Input
-          id="register-email"
-          type="email"
-          autoComplete="email"
-          aria-invalid={!!form.formState.errors.email}
-          {...form.register('email')}
-        />
-        {form.formState.errors.email && (
-          <FieldError>{form.formState.errors.email.message}</FieldError>
-        )}
-      </Field>
-
-      <Field data-invalid={!!form.formState.errors.password}>
-        <FieldLabel htmlFor="register-password">Mot de passe</FieldLabel>
-        <PasswordInput
-          id="register-password"
-          autoComplete="new-password"
-          aria-invalid={!!form.formState.errors.password}
-          {...form.register('password')}
-        />
-        {form.formState.errors.password && (
-          <FieldError>{form.formState.errors.password.message}</FieldError>
-        )}
-      </Field>
-
-      <Field data-invalid={!!form.formState.errors.confirmPassword}>
-        <FieldLabel htmlFor="register-confirm-password">
-          Confirmer le mot de passe
-        </FieldLabel>
-        <PasswordInput
-          id="register-confirm-password"
-          autoComplete="new-password"
-          aria-invalid={!!form.formState.errors.confirmPassword}
-          {...form.register('confirmPassword')}
-        />
-        {form.formState.errors.confirmPassword && (
-          <FieldError>
-            {form.formState.errors.confirmPassword.message}
-          </FieldError>
-        )}
-      </Field>
-
-      <Button type="submit" fullWidth loading={form.formState.isSubmitting}>
+      <BandField
+        id="register-name"
+        label="Nom"
+        type="text"
+        autoComplete="name"
+        error={form.formState.errors.name?.message}
+        {...form.register('name')}
+      />
+      <BandField
+        id="register-email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        error={form.formState.errors.email?.message}
+        {...form.register('email')}
+      />
+      <BandField
+        id="register-password"
+        label="Mot de passe"
+        type="password"
+        autoComplete="new-password"
+        error={form.formState.errors.password?.message}
+        {...form.register('password')}
+      />
+      <BandField
+        id="register-confirm-password"
+        label="Confirmer le mot de passe"
+        type="password"
+        autoComplete="new-password"
+        error={form.formState.errors.confirmPassword?.message}
+        {...form.register('confirmPassword')}
+      />
+      <BandSubmit loading={form.formState.isSubmitting}>
         Créer un compte
-      </Button>
+      </BandSubmit>
     </form>
   )
 }

@@ -1,3 +1,4 @@
+export { BandLink, FormBand, TitleBand } from './bands'
 export { CODE_LENGTH, CodeInput } from './CodeInput'
 export { DemoSignIn } from './DemoSignIn'
 export { ForgotForm } from './ForgotForm'

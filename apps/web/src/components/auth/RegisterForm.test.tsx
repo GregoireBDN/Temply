@@ -58,7 +58,7 @@ describe('RegisterForm', () => {
     await user.click(screen.getByRole('button', { name: 'Créer un compte' }))
 
     expect(
-      await screen.findByText('Les mots de passe ne correspondent pas'),
+      await screen.findByText('Mots de passe différents'),
     ).toBeInTheDocument()
     expect(authControllerRegister).not.toHaveBeenCalled()
   })

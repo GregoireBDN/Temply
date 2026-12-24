@@ -2,22 +2,17 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { z } from 'zod'
 import {
+  BandLink,
   DemoSignIn,
+  FormBand,
   ForgotForm,
   LoginForm,
   OtherWays,
   RegisterForm,
   SecondStepForm,
+  TitleBand,
 } from '#/components/auth'
-import {
-  Alert,
-  AlertDescription,
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@temply/ui'
+import { Alert, AlertDescription } from '@temply/ui'
 import { getDemoAvailable } from '#/lib/demo'
 
 /** What Google or Apple sign-in comes back with; giving up says nothing. */
@@ -44,87 +39,69 @@ export const Route = createFileRoute('/auth')({
 
 type Mode = 'login' | 'register' | 'forgot' | 'second-step'
 
-const TEXTS: Record<Mode, { title: string; question: string; action: string }> =
-  {
-    login: {
-      title: 'Connexion',
-      question: 'Pas encore de compte ?',
-      action: "S'inscrire",
-    },
-    register: {
-      title: 'Créer un compte',
-      question: 'Déjà un compte ?',
-      action: 'Se connecter',
-    },
-    forgot: {
-      title: 'Mot de passe oublié',
-      question: 'Mot de passe retrouvé ?',
-      action: 'Se connecter',
-    },
-    'second-step': {
-      title: 'Votre code',
-      question: 'Pas votre compte ?',
-      action: 'Se connecter',
-    },
-  }
+/** The other screens, one title band above their form. */
+const TITLES: Record<Exclude<Mode, 'login'>, string> = {
+  register: 'Créer un compte',
+  forgot: 'Mot de passe oublié',
+  'second-step': 'Votre code',
+}
 
+/** Each way in is a band, in the colours of the logo's copies. */
 function AuthPage() {
   const [mode, setMode] = useState<Mode>('login')
   const [challenge, setChallenge] = useState('')
   const { error } = Route.useSearch()
   const { demo } = Route.useLoaderData()
-  const texts = TEXTS[mode]
 
-  return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">{texts.title}</CardTitle>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{ERRORS[error]}</AlertDescription>
-            </Alert>
-          )}
-          {mode === 'login' && demo && <DemoSignIn />}
-          {mode === 'login' && (
-            <LoginForm
-              quiet={demo}
-              onSwitchToForgot={() => setMode('forgot')}
-              onChallenge={(value) => {
-                setChallenge(value)
-                setMode('second-step')
-              }}
-            />
-          )}
+  if (mode !== 'login') {
+    return (
+      <main className="flex flex-1 flex-col">
+        <TitleBand title={TITLES[mode]}>
+          <BandLink onClick={() => setMode('login')}>Se connecter</BandLink>
+        </TitleBand>
+        {mode === 'register' && <OtherWays tone="middle" withPasskey={false} />}
+        <FormBand>
+          {mode === 'register' && <RegisterForm />}
+          {mode === 'forgot' && <ForgotForm />}
           {mode === 'second-step' && (
             <SecondStepForm
               challenge={challenge}
               onExpired={() => setMode('login')}
             />
           )}
-          {mode === 'register' && <RegisterForm />}
-          {mode === 'forgot' && <ForgotForm />}
-          {(mode === 'login' || mode === 'register') && (
-            <OtherWays withPasskey={mode === 'login'} />
-          )}
-        </CardContent>
+        </FormBand>
+      </main>
+    )
+  }
 
-        <CardFooter className="justify-center">
-          <p className="text-muted-foreground text-sm">
-            {texts.question}{' '}
-            <button
-              type="button"
-              onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
-              className="text-foreground font-medium underline-offset-4 hover:underline"
-            >
-              {texts.action}
-            </button>
-          </p>
-        </CardFooter>
-      </Card>
-    </div>
+  return (
+    <main className="flex flex-1 flex-col">
+      <h1 className="sr-only">Connexion</h1>
+      {demo && <DemoSignIn />}
+      <OtherWays tone={demo ? 'middle' : 'front'} withPasskey />
+      <FormBand
+        title="Email"
+        aside={
+          <BandLink onClick={() => setMode('register')}>
+            Créer un compte
+          </BandLink>
+        }
+      >
+        <div className="space-y-3">
+          {error && (
+            <Alert variant="destructive" className="bg-card dark:bg-card py-2">
+              <AlertDescription>{ERRORS[error]}</AlertDescription>
+            </Alert>
+          )}
+          <LoginForm
+            onSwitchToForgot={() => setMode('forgot')}
+            onChallenge={(value) => {
+              setChallenge(value)
+              setMode('second-step')
+            }}
+          />
+        </div>
+      </FormBand>
+    </main>
   )
 }

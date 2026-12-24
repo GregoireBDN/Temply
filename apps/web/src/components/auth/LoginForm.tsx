@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { X } from 'lucide-react'
 import { authControllerLogin } from '@temply/api-client'
 import {
   isRateLimited,
@@ -11,17 +10,9 @@ import {
 } from '#/lib/api-errors'
 import { useAuth } from '#/lib/auth-context'
 import { ROUTES } from '#/lib/routes'
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  Button,
-  Field,
-  FieldError,
-  FieldLabel,
-  Input,
-  PasswordInput,
-} from '@temply/ui'
+import { Alert, AlertDescription } from '@temply/ui'
+import { BandField } from './BandField'
+import { BandLink, BandSubmit } from './bands'
 import { loginSchema } from './auth.schemas'
 import type { LoginValues } from './auth.schemas'
 
@@ -29,15 +20,9 @@ interface LoginFormProps {
   onSwitchToForgot: () => void
   /** The password is right, and a code of the authenticator app is needed. */
   onChallenge: (challenge: string) => void
-  /** Another button of the screen is the main one: the demo's. */
-  quiet?: boolean
 }
 
-export function LoginForm({
-  onSwitchToForgot,
-  onChallenge,
-  quiet = false,
-}: LoginFormProps) {
+export function LoginForm({ onSwitchToForgot, onChallenge }: LoginFormProps) {
   const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
   const { refresh } = useAuth()
@@ -74,66 +59,41 @@ export function LoginForm({
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
-      className="space-y-3"
+      className="grid gap-x-3 gap-y-2 sm:grid-cols-2 sm:gap-y-3"
       noValidate
     >
-      <Field data-invalid={!!form.formState.errors.email}>
-        <FieldLabel htmlFor="login-email">Email</FieldLabel>
-        <Input
-          id="login-email"
-          type="email"
-          autoComplete="email"
-          aria-invalid={!!form.formState.errors.email}
-          {...form.register('email')}
-        />
-        {form.formState.errors.email && (
-          <FieldError>{form.formState.errors.email.message}</FieldError>
-        )}
-      </Field>
-
-      <Field data-invalid={!!form.formState.errors.password}>
-        <FieldLabel htmlFor="login-password">Mot de passe</FieldLabel>
-        <PasswordInput
-          id="login-password"
-          autoComplete="current-password"
-          aria-invalid={!!form.formState.errors.password}
-          {...form.register('password')}
-        />
-        {form.formState.errors.password && (
-          <FieldError>{form.formState.errors.password.message}</FieldError>
-        )}
-      </Field>
-
-      <div className="text-right">
-        <Button
-          type="button"
-          variant="secondary"
-          link
-          size="xs"
-          onClick={onSwitchToForgot}
-        >
-          Mot de passe oublié ?
-        </Button>
-      </div>
+      <BandField
+        id="login-email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        error={form.formState.errors.email?.message}
+        {...form.register('email')}
+      />
+      <BandField
+        id="login-password"
+        label="Mot de passe"
+        type="password"
+        autoComplete="current-password"
+        error={form.formState.errors.password?.message}
+        {...form.register('password')}
+      />
 
       {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-          <AlertAction onClick={() => setError(null)} aria-label="Fermer">
-            <X className="size-3.5" />
-          </AlertAction>
+        <Alert
+          variant="destructive"
+          className="bg-card dark:bg-card py-2 sm:col-span-2"
+        >
+          <AlertDescription className="text-[16px]">{error}</AlertDescription>
         </Alert>
       )}
 
-      <Button
-        type="submit"
-        fullWidth
-        variant={quiet ? 'secondary' : 'primary'}
-        outline={quiet}
-        loading={form.formState.isSubmitting}
-      >
+      <BandSubmit loading={form.formState.isSubmitting}>
         Se connecter
-      </Button>
+      </BandSubmit>
+      <BandLink onClick={onSwitchToForgot} className="justify-self-start">
+        Mot de passe oublié ?
+      </BandLink>
     </form>
   )
 }

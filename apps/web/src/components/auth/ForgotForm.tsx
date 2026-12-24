@@ -4,10 +4,11 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { authControllerForgotPassword } from '@temply/api-client'
 import { isRateLimited, rateLimitMessage } from '#/lib/api-errors'
+import { BandField } from './BandField'
+import { BandSubmit } from './bands'
 import { ResetCodeForm } from './ResetCodeForm'
 import { forgotSchema } from './auth.schemas'
 import type { ForgotValues } from './auth.schemas'
-import { Button, Field, FieldError, FieldLabel, Input } from '@temply/ui'
 
 export function ForgotForm() {
   const [sentTo, setSentTo] = useState<string>()
@@ -31,8 +32,8 @@ export function ForgotForm() {
 
   if (sentTo) {
     return (
-      <div className="space-y-4 py-4">
-        <p className="text-muted-foreground text-center text-sm">
+      <div className="space-y-3">
+        <p className="text-[18px] font-medium sm:text-[21px]">
           Consultez {sentTo}
         </p>
         <ResetCodeForm email={sentTo} />
@@ -43,25 +44,20 @@ export function ForgotForm() {
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
-      className="space-y-3"
+      className="grid gap-x-3 gap-y-2 sm:grid-cols-2"
       noValidate
     >
-      <Field data-invalid={!!form.formState.errors.email}>
-        <FieldLabel htmlFor="forgot-email">Email</FieldLabel>
-        <Input
-          id="forgot-email"
-          type="email"
-          autoComplete="email"
-          aria-invalid={!!form.formState.errors.email}
-          {...form.register('email')}
-        />
-        {form.formState.errors.email && (
-          <FieldError>{form.formState.errors.email.message}</FieldError>
-        )}
-      </Field>
-      <Button type="submit" fullWidth loading={form.formState.isSubmitting}>
+      <BandField
+        id="forgot-email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        error={form.formState.errors.email?.message}
+        {...form.register('email')}
+      />
+      <BandSubmit loading={form.formState.isSubmitting}>
         Recevoir un code
-      </Button>
+      </BandSubmit>
     </form>
   )
 }
