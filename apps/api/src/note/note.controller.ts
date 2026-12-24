@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common'
 import {
@@ -18,11 +19,18 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger'
 import { JwtGuard } from '#/auth'
-import { NoteDto, WriteNoteDto } from './note.dto'
+import {
+  ChangeNoteDto,
+  ListNotesDto,
+  NoteDto,
+  NotePageDto,
+  WriteNoteDto,
+} from './note.dto'
 import { NoteService } from './note.service'
 
 const NoteId = () => Param('id', ParseUUIDPipe)
@@ -38,9 +46,10 @@ export class NoteController {
   constructor(private readonly notes: NoteService) {}
 
   @Get()
-  @ApiOkResponse({ type: [NoteDto] })
-  list(): Promise<NoteDto[]> {
-    return this.notes.list()
+  @ApiQuery({ type: ListNotesDto })
+  @ApiOkResponse({ type: NotePageDto })
+  list(@Query() query: ListNotesDto): Promise<NotePageDto> {
+    return this.notes.list(query)
   }
 
   @Post()
@@ -60,10 +69,10 @@ export class NoteController {
 
   @Patch(':id')
   @ApiNoteId()
-  @ApiBody({ type: WriteNoteDto })
+  @ApiBody({ type: ChangeNoteDto })
   @ApiOkResponse({ type: NoteDto })
   @ApiNotFoundResponse()
-  update(@NoteId() id: string, @Body() dto: WriteNoteDto): Promise<NoteDto> {
+  update(@NoteId() id: string, @Body() dto: ChangeNoteDto): Promise<NoteDto> {
     return this.notes.update(id, dto)
   }
 

@@ -73,6 +73,8 @@ The web and mobile apps talk to the API through a **generated, type-safe client*
 
 Run it after changing API DTOs or controllers. Annotate every endpoint with `@nestjs/swagger` decorators; a body needs its `@ApiBody({ type })`, or the client gets no type for it.
 
+**A long list** (search, filter, order, pages) copies the notes: `ListNotesDto` on the API, `PagedList` of the client (read with `useSyncExternalStore`), the filters in the address on the web (`readNoteSearch`), `RowList` and `SwipeRow` on mobile. A `@Query()` DTO needs its `@ApiQuery({ type })`, like a body.
+
 `installSessionRefresh` renews an expired session once and replays the request: the web renews with its cookie (`apps/web/src/lib/api-client.ts`), the mobile app with the token of its keychain (`apps/mobile/src/lib/api.ts`).
 
 ## API Architecture (NestJS)
@@ -83,7 +85,7 @@ Standard NestJS module structure: each domain has a `*.module.ts`, `*.controller
 
 **Row owners**: PostgreSQL itself keeps each user to their own rows, even when a service forgets to filter.
 
-- A private table has `userId: ownerColumn()` and `ownerPolicy('<table>')` (`database/schema/owner.ts`); copy `apps/api/src/note/`, spec included, then delete it once the app has its own, with `apps/web/src/components/notes/`, which shows it on the signed-in home. `owner.spec.ts` fails on a table without an owner that is not in its `WITHOUT_OWNER` list, and on a link between private tables that leaves out `user_id`.
+- A private table has `userId: ownerColumn()` and `ownerPolicy('<table>')` (`database/schema/owner.ts`); copy `apps/api/src/note/`, spec included, then delete it once the app has its own, with `apps/web/src/components/notes/` and the `notes` screens of the other apps, which show it. `owner.spec.ts` fails on a table without an owner that is not in its `WITHOUT_OWNER` list, and on a link between private tables that leaves out `user_id`.
 - Each signed-in request runs in one transaction that belongs to its user (`OwnerScopeInterceptor`): services just use `DatabaseService.db`, without a `user_id` filter, and someone else's row is a 404. A route that fails undoes all its writes, and a query that may fail and be ignored needs its own `db.transaction(...)`.
 - `@WithoutOwnerScope()` is for the account routes under `/api/auth`, which must keep some writes when they refuse (wrong codes). Outside a request, a job calls `DatabaseService.asOwner(userId, ...)`; without it, no private row is visible.
 - The API's connections run as the role `temply_app`, created by the migration `0008`, with the same `DATABASE_URL`; migrations keep that account, which must be able to create a role. In production the API refuses to start when the protection does not hold (`database/row-security.ts`). A connection pooler that refuses the `role` startup parameter cannot be used.

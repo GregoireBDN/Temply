@@ -1,0 +1,88 @@
+import { StyleSheet, View } from 'react-native'
+import { haptics } from '../haptics'
+import { TOUCH_TARGET, space, useTheme } from '../theme'
+import { PressableScale } from './pressable-scale'
+import { Text } from './text'
+
+const RING = 24
+
+export interface CheckRowProps {
+  label: string
+  /** A few words under it: a date. */
+  note?: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}
+
+/** A row that a tap ticks off. */
+export function CheckRow({ label, note, checked, onChange }: CheckRowProps) {
+  const { colors } = useTheme()
+  return (
+    <PressableScale
+      accessibilityRole="checkbox"
+      accessibilityLabel={note ? `${label}, ${note}` : label}
+      accessibilityState={{ checked }}
+      onPress={() => {
+        haptics.select()
+        onChange(!checked)
+      }}
+      style={styles.row}
+    >
+      <View
+        style={[
+          styles.ring,
+          { borderColor: checked ? colors.primary : colors.mutedForeground },
+          checked && { backgroundColor: colors.primary },
+        ]}
+      >
+        {checked ? (
+          <View
+            style={[styles.tick, { borderColor: colors.primaryForeground }]}
+          />
+        ) : null}
+      </View>
+      <View style={styles.words}>
+        <Text
+          tone={checked ? 'muted' : 'default'}
+          style={checked && styles.done}
+        >
+          {label}
+        </Text>
+        {note ? (
+          <Text variant="caption" tone="muted">
+            {note}
+          </Text>
+        ) : null}
+      </View>
+    </PressableScale>
+  )
+}
+
+const styles = StyleSheet.create({
+  row: {
+    minHeight: TOUCH_TARGET + space.lg,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
+  ring: {
+    width: RING,
+    height: RING,
+    borderRadius: RING / 2,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tick: {
+    width: 6,
+    height: 11,
+    marginTop: -3,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    transform: [{ rotate: '45deg' }],
+  },
+  words: { flex: 1, gap: space.xs / 2 },
+  done: { textDecorationLine: 'line-through' },
+})

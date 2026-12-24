@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import type { UserDto } from '@temply/api-client'
 import { Line, LineAction, Lines } from '@temply/ui'
 import LandingPage from '#/components/LandingPage'
-import { NoteLines } from '#/components/notes'
+import { RecentNotes } from '#/components/notes'
 import { ScreenTitle } from '#/components/ScreenTitle'
 import { getMe } from '#/lib/auth'
 import { useGreeting } from '#/lib/greeting'
@@ -39,7 +39,7 @@ function LoggedInHome({ user }: { user: UserDto }) {
             À confirmer
           </Line>
         )}
-        <NoteLines />
+        <RecentNotes />
       </Lines>
     </main>
   )

@@ -1471,17 +1471,63 @@
     "/api/notes": {
       "get": {
         "operationId": "NoteController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "required": false,
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "description": "All when left out",
+            "required": false,
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "required": false,
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "default": "newest",
+              "type": "string"
+            }
+          },
+          {
+            "required": false,
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "required": false,
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/NoteDto"
-                  }
+                  "$ref": "#/components/schemas/NotePageDto"
                 }
               }
             }
@@ -1596,7 +1642,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/WriteNoteDto"
+                "$ref": "#/components/schemas/ChangeNoteDto"
               }
             }
           }
@@ -2458,6 +2504,11 @@
           "text": {
             "type": "string"
           },
+          "doneAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -2470,8 +2521,28 @@
         "required": [
           "id",
           "text",
+          "doneAt",
           "createdAt",
           "updatedAt"
+        ]
+      },
+      "NotePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "Of the whole search"
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "WriteNoteDto": {
@@ -2486,6 +2557,19 @@
         "required": [
           "text"
         ]
+      },
+      "ChangeNoteDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "done": {
+            "type": "boolean"
+          }
+        }
       },
       "KindSettingDto": {
         "type": "object",

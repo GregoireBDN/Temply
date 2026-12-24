@@ -2,7 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { expect, userEvent, within } from 'storybook/test'
 
-import { Line, LineAction, LineChoice, LineInput, Lines } from './line'
+import {
+  Line,
+  LineAction,
+  LineChoice,
+  LineInput,
+  LineSelect,
+  Lines,
+} from './line'
 import { Skeleton } from './skeleton'
 import { Switch } from './switch'
 
@@ -80,4 +87,26 @@ export const Typing: Story = {
       </Line>
     </Lines>
   ),
+}
+
+const SORTS = [
+  { value: 'newest', label: 'Récentes' },
+  { value: 'text', label: 'De A à Z' },
+] as const
+
+function Sorted() {
+  const [sort, setSort] = useState<'newest' | 'text'>('newest')
+  return (
+    <LineSelect label="Trier" value={sort} options={SORTS} onChange={setSort} />
+  )
+}
+
+/** Seule sa valeur se voit : le tri d’une liste. */
+export const Select: Story = {
+  render: () => <Sorted />,
+  play: async ({ canvasElement }) => {
+    const select = within(canvasElement).getByLabelText('Trier')
+    await userEvent.selectOptions(select, 'text')
+    await expect(select).toHaveValue('text')
+  },
 }

@@ -1,14 +1,47 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import { desc, eq } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  isNotNull,
+  isNull,
+  sql,
+  type SQLWrapper,
+} from 'drizzle-orm'
 import { DatabaseService } from '#/database/database.service'
-import type { NoteDto, WriteNoteDto } from './note.dto'
+import type {
+  ChangeNoteDto,
+  ListNotesDto,
+  NoteDto,
+  NotePageDto,
+  WriteNoteDto,
+} from './note.dto'
 import { notesTable } from './note.schema'
 
 const noteColumns = {
   id: notesTable.id,
   text: notesTable.text,
+  doneAt: notesTable.doneAt,
   createdAt: notesTable.createdAt,
   updatedAt: notesTable.updatedAt,
+}
+
+/** « Réserver » is found by « reserver », and sorted next to it. */
+const folded = (text: SQLWrapper | string) =>
+  sql`regexp_replace(normalize(lower(${text}), NFD), '[\\u0300-\\u036f]', '', 'g')`
+
+/** The id last: two equal rows never swap between two pages. */
+const ORDERS = {
+  newest: [desc(notesTable.createdAt), desc(notesTable.id)],
+  oldest: [asc(notesTable.createdAt), asc(notesTable.id)],
+  text: [asc(folded(notesTable.text)), asc(notesTable.id)],
+}
+
+const STATES = {
+  open: isNull(notesTable.doneAt),
+  done: isNotNull(notesTable.doneAt),
 }
 
 /**
@@ -19,11 +52,27 @@ const noteColumns = {
 export class NoteService {
   constructor(private readonly database: DatabaseService) {}
 
-  list(): Promise<NoteDto[]> {
-    return this.database.db
+  async list(query: ListNotesDto): Promise<NotePageDto> {
+    const search = query.search?.trim()
+    const where = and(
+      query.state && STATES[query.state],
+      // `strpos`, not `like`: a « % » typed is a « % » searched.
+      search
+        ? sql`strpos(${folded(notesTable.text)}, ${folded(sql`${search}::text`)}) > 0`
+        : undefined,
+    )
+    const items = await this.database.db
       .select(noteColumns)
       .from(notesTable)
-      .orderBy(desc(notesTable.createdAt))
+      .where(where)
+      .orderBy(...ORDERS[query.sort])
+      .limit(query.limit)
+      .offset(query.offset)
+    const [{ total }] = await this.database.db
+      .select({ total: count() })
+      .from(notesTable)
+      .where(where)
+    return { items, total }
   }
 
   async get(id: string): Promise<NoteDto> {
@@ -42,10 +91,19 @@ export class NoteService {
     return note
   }
 
-  async update(id: string, { text }: WriteNoteDto): Promise<NoteDto> {
+  async update(id: string, { text, done }: ChangeNoteDto): Promise<NoteDto> {
     const [note] = await this.database.db
       .update(notesTable)
-      .set({ text })
+      .set({
+        text,
+        // Ticked twice, it keeps the first date.
+        doneAt:
+          done === undefined
+            ? undefined
+            : done
+              ? sql`coalesce(${notesTable.doneAt}, now())`
+              : null,
+      })
       .where(eq(notesTable.id, id))
       .returning(noteColumns)
     return found(note)

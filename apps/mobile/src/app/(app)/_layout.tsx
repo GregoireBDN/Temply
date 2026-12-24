@@ -16,6 +16,10 @@ export default function TabsLayout() {
           <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="house.fill" md="home" />
         </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="notes">
+          <NativeTabs.Trigger.Label>Notes</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="checklist" md="checklist" />
+        </NativeTabs.Trigger>
         <NativeTabs.Trigger name="components">
           <NativeTabs.Trigger.Label>Composants</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon sf="square.grid.2x2.fill" md="widgets" />

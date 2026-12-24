@@ -165,6 +165,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - La barre du haut est pleine, en `primary`, avec le logo et des mots plutôt que des icônes ; le mot de la page ouverte est souligné. Sur l'écran de connexion, déjà en bandes de couleur, elle prend le fond de la page.
 - Un écran connecté commence par son nom en géant, dans la bande de la barre du haut (`ScreenTitle`). Dessous, une chose par ligne sur toute la largeur : son nom, sa valeur en grand, et le mot souligné qui agit dessus (`Lines`, `Line`). Pas d'empilement de cartes, pas d'icône devant chaque titre, pas de dégradé.
 - On modifie une valeur là où elle est écrite, à la même taille (`LineInput`). Une ligne qui charge ou qui échoue garde sa place et le dit dans sa valeur.
+- Une liste longue se cherche, se filtre et se trie au-dessus de ses lignes : la recherche s'écrit en grand, les choix sont des mots soulignés. Cocher se voit tout de suite, effacer demande une confirmation. Sur mobile, la recherche est celle du système et une ligne glisse vers la gauche pour s'effacer (`SwipeRow`).
 - La navigation du téléphone est une barre d'onglets en bas, de deux à cinq onglets, avec un mot sous chaque icône.
 - Les écarts viennent de l'échelle du haut : `lg` autour d'un écran, `md` dans un groupe, `xl` entre deux groupes.
 
@@ -172,12 +173,12 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 
 Chaque écran qui lit des données en a quatre :
 
-| État       | Mobile                                | Web                                         |
-| ---------- | ------------------------------------- | ------------------------------------------- |
-| Chargement | `SkeletonList`, `Skeleton`            | `SkeletonList`, `Skeleton`                  |
-| Vide       | `EmptyState`, avec l'action à faire   | `EmptyState`, avec l'action à faire         |
-| Erreur     | `Notice tone="error"` ou `EmptyState` | `ErrorState`, ou `Alert` dans un formulaire |
-| Rempli     | `List`, `Card`                        | `Card`, `Table`                             |
+| État       | Mobile                                  | Web                                         |
+| ---------- | --------------------------------------- | ------------------------------------------- |
+| Chargement | `SkeletonList`, `Skeleton`              | `SkeletonList`, `Skeleton`                  |
+| Vide       | `EmptyState`, avec l'action à faire     | `EmptyState`, avec l'action à faire         |
+| Erreur     | `Notice tone="error"` ou `EmptyState`   | `ErrorState`, ou `Alert` dans un formulaire |
+| Rempli     | `List`, `Card`, `RowList` si c’est long | `Lines`, `Card`, `Table`                    |
 
 Le chargement a la taille du contenu qu'il remplace, pour que rien ne bouge ensuite. Un bouton qui travaille garde sa taille.
 

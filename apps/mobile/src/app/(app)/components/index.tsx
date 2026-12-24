@@ -1,6 +1,7 @@
 import {
   Button,
   Card,
+  CheckRow,
   EmptyState,
   List,
   ListRow,
@@ -9,6 +10,7 @@ import {
   Segmented,
   Skeleton,
   SkeletonList,
+  SwipeRow,
   Switch,
   Text,
   TextField,
@@ -33,6 +35,7 @@ export default function ComponentsScreen() {
   const router = useRouter()
   const [view, setView] = useState<(typeof VIEWS)[number]['value']>('day')
   const [on, setOn] = useState(true)
+  const [ticked, setTicked] = useState(false)
   return (
     <Screen>
       <View style={{ gap: space.md }}>
@@ -68,6 +71,14 @@ export default function ComponentsScreen() {
           />
           <ListRow label="Une valeur" value="Un texte très long à droite" />
           <ListRow label="Une action" onPress={() => undefined} />
+          <SwipeRow action="Effacer" onAction={() => undefined}>
+            <CheckRow
+              label="Une ligne à cocher"
+              note="Glissez-la vers la gauche"
+              checked={ticked}
+              onChange={setTicked}
+            />
+          </SwipeRow>
         </List>
       </View>
       <View style={{ gap: space.md }}>
