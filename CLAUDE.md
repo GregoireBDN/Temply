@@ -174,7 +174,7 @@ deploy/smoke.sh
 
 Les Dockerfiles (`apps/api/Dockerfile`, `apps/web/Dockerfile`) utilisent un build multi-stage depuis la racine du monorepo. L'API passe par `pnpm deploy --prod --legacy`, qui copie les `files` de son `package.json` (`dist` et `drizzle`). Le web copie uniquement `.output/`.
 
-**Mise en ligne** ([`docs/deploy.md`](docs/deploy.md)) : aperçu par pull request, staging à chaque arrivée sur `main`, production sur un tag `vX.Y.Z` après l'accord du propriétaire. Ne jamais donner cet accord à sa place, ni affaiblir le contrôle « Production waits for an approval » de `release.yml`. `docker-compose.server.yml` s'ajoute à `docker-compose.prod.yml` sur le serveur (images de GHCR, aucun port) ; `deploy/deploy.sh` sert aux trois et `deploy/preview.sh` suit les pull requests. Après un changement dans `deploy/` ou un fichier compose : `deploy/smoke.sh && deploy/test-deploy.sh`.
+**Mise en ligne** ([`docs/deploy.md`](docs/deploy.md)) : aperçu par pull request, staging à chaque arrivée sur `main`, production sur un tag `vX.Y.Z` après l'accord du propriétaire. Ne jamais donner cet accord à sa place, ni affaiblir le contrôle « Production waits for an approval » de `release.yml`. `docker-compose.server.yml` s'ajoute à `docker-compose.prod.yml` sur le serveur (images de GHCR, aucun port) ; `deploy/deploy.sh` sert aux trois et `deploy/preview.sh` suit les pull requests, sauf sur un serveur qui a l'app Aperçus, qui lit `docker-compose.preview.yml`. Après un changement dans `deploy/` ou un fichier compose : `deploy/smoke.sh && deploy/test-deploy.sh`.
 
 **Migrations sans coupure** : l'ancienne version tourne pendant la migration et peut revenir après. Ajouter d'abord, supprimer dans une version suivante.
 
