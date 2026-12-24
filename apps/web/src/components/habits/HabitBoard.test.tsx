@@ -19,6 +19,9 @@ vi.mock('@temply/api-client', async (importOriginal) => ({
 vi.mock('sonner', () => ({ toast: { error } }))
 
 const days = Array.from({ length: 7 }, (_, i) => `2026-01-0${5 + i}`)
+const month = Array.from({ length: 31 }, (_, i) =>
+  i === 7 ? 1 : i === 6 ? 2 : 0,
+)
 const habit = (id: string, name: string, kept: number[], streak = 0) => ({
   id,
   name,
@@ -28,7 +31,7 @@ const habit = (id: string, name: string, kept: number[], streak = 0) => ({
 })
 const answer = (...habits: object[]) =>
   api.habitControllerBoard.mockResolvedValue({
-    data: { days, today: 3, habits },
+    data: { days, today: 3, month, habits },
   })
 const ok = { response: { ok: true } }
 const button = (name: string) => screen.getByRole('button', { name })
@@ -38,16 +41,18 @@ beforeEach(() => {
   answer(habit('a', 'Lire', [1, 2], 2), habit('b', 'Marcher', [2, 3], 12))
 })
 
-it('shows the streaks and the week', async () => {
+it('shows the streaks and the month', async () => {
   render(<HabitBoard />)
   expect(await screen.findByText('12 jours de suite')).toBeInTheDocument()
-  expect(screen.getByText('Record : 12 jours de suite')).toBeInTheDocument()
-  const chart = screen.getByRole('list', { name: 'Habitudes faites, par jour' })
+  expect(screen.getByText('Record : 12 jours')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'janvier' })).toBeInTheDocument()
+  const week = screen.getByRole('row', { name: /^5/ })
   expect(
-    within(chart)
-      .getAllByRole('listitem')
+    within(week)
+      .getAllByRole('cell')
       .map((day) => day.textContent),
-  ).toEqual(['Lun0', 'Mar1', 'Mer2', 'Auj.1', 'Ven', 'Sam', 'Dim'])
+  ).toEqual(['5 : 0', '6 : 0', '7 : 2', '8 : 1', '9', '10', '11'])
+  expect(screen.getByText('8')).toHaveAttribute('aria-current', 'date')
 })
 
 it('keeps today with the circle', async () => {

@@ -31,6 +31,7 @@ jest.mock('expo-router', () => ({
 }))
 
 const days = Array.from({ length: 7 }, (_, i) => `2026-01-0${5 + i}`)
+const month = Array.from({ length: 31 }, (_, i) => (i === 6 ? 1 : 0))
 const habit = (kept: number[], streak: number) => ({
   id: 'a',
   name: 'Lire',
@@ -41,7 +42,7 @@ const habit = (kept: number[], streak: number) => ({
 const answer = (...habits: object[]) =>
   jest
     .mocked(habitControllerBoard)
-    .mockResolvedValue({ data: { days, today: 3, habits } } as never)
+    .mockResolvedValue({ data: { days, today: 3, month, habits } } as never)
 const ok = { response: { ok: true } } as never
 const show = (sheet = false) =>
   render(
@@ -63,7 +64,9 @@ it('ticks today, and shows the new streak', async () => {
   const circle = await screen.findByRole('checkbox', {
     name: 'Lire, 2 jours de suite',
   })
-  expect(screen.getByText('Record : 9 jours de suite')).toBeTruthy()
+  expect(screen.getByText('Record : 9 jours')).toBeTruthy()
+  expect(screen.getByLabelText('7, 1 faite')).toBeTruthy()
+  expect(screen.getByLabelText('8, aujourd’hui, 0 faite')).toBeTruthy()
   answer(habit([1, 2, 3], 3))
   await fireEvent.press(circle)
   expect(await screen.findByText('3 jours de suite')).toBeTruthy()

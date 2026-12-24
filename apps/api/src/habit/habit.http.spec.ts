@@ -112,10 +112,16 @@ it('keeps a day once, and forgets it', async () => {
   const path = `/${id}/days/${ago(0)}`
   for (const method of ['PUT', 'PUT'] as const)
     expect((await as(alice, method, path)).statusCode).toBe(204)
-  const { habits, today, days } = await board(alice)
+  const { habits, today, days, month } = await board(alice)
   expect(days[today]).toBe(ago(0))
   expect(habits[0]).toMatchObject({ streak: 1, best: 1 })
   expect(habits[0].week).toEqual(days.map((_, i) => i === today))
+  const [year, number, date] = ago(0).split('-').map(Number)
+  expect(month).toEqual(
+    Array.from({ length: new Date(year, number, 0).getDate() }, (_, i) =>
+      i === date - 1 ? 1 : 0,
+    ),
+  )
   await as(alice, 'DELETE', path)
   expect((await board(alice)).habits[0]).toMatchObject({ streak: 0, best: 0 })
 })

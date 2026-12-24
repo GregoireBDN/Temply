@@ -13,10 +13,10 @@ import { useState } from 'react'
 import { Screen } from '#/components/Screen'
 import { HabitDialog } from './HabitDialog'
 import { HabitRow } from './HabitRow'
-import { HabitWeek } from './HabitWeek'
+import { HabitMonth } from './HabitMonth'
 import { useHabits } from './use-habits'
 
-/** The example app: habits to tick each day, their streaks, their week. */
+/** The example app: habits to tick each day, their streaks, their month. */
 export function HabitBoard() {
   const habits = useHabits()
   const [open, setOpen] = useState<string>()
@@ -126,7 +126,7 @@ function Content({
           />
         ))}
       </ul>
-      <HabitWeek board={board} />
+      <HabitMonth board={board} />
     </>
   )
 }

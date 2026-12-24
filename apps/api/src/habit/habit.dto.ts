@@ -41,6 +41,12 @@ export class HabitBoardDto {
   @ApiProperty({ type: Number, description: 'Place of today in `days`' })
   today!: number
 
+  @ApiProperty({
+    type: [Number],
+    description: 'Habits kept on each day of this month, from the 1st',
+  })
+  month!: number[]
+
   @ApiProperty({ type: [HabitDto] })
   habits!: HabitDto[]
 }

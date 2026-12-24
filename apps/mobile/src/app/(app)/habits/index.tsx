@@ -12,10 +12,11 @@ import {
 } from '@temply/ui-native'
 import { Stack, useRouter } from 'expo-router'
 import { Alert } from 'react-native'
-import { HabitWeek, WeekDots } from '@/components/habits/habit-week'
+import { HabitMonth } from '@/components/habits/habit-month'
 import { useHabits } from '@/components/habits/habits-provider'
+import { WeekDots } from '@/components/habits/week-dots'
 
-/** The example app: habits to tick each day, their streaks, their week. */
+/** The example app: habits to tick each day, their streaks, their month. */
 export default function HabitsScreen() {
   const router = useRouter()
   const add = () => router.push('/habits/write')
@@ -95,7 +96,7 @@ function Content({
           </SwipeRow>
         ))}
       </List>
-      <HabitWeek board={board} />
+      <HabitMonth board={board} />
     </>
   )
 }

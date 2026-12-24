@@ -48,6 +48,7 @@ export class HabitService {
     return {
       days,
       today,
+      month: await this.month(days[today]),
       habits: habits.map((habit) => {
         const kept = figures.get(habit.id)
         return {
@@ -58,6 +59,19 @@ export class HabitService {
         }
       }),
     }
+  }
+
+  private async month(today: string): Promise<number[]> {
+    const rows = await this.database.db.execute<{ kept: number }>(sql`
+      select count(d.id)::int as kept
+        from generate_series(
+               date_trunc('month', ${today}::timestamp),
+               date_trunc('month', ${today}::timestamp) + interval '1 month - 1 day',
+               interval '1 day') as cell
+        left join ${habitDaysTable} d on d.day = cell::date
+       group by cell
+       order by cell`)
+    return rows.map(({ kept }) => kept)
   }
 
   /** Days in a row, less their rank, all give the same date: one `run`. */

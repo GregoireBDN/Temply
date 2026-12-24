@@ -2817,6 +2817,13 @@
             "type": "number",
             "description": "Place of today in `days`"
           },
+          "month": {
+            "description": "Habits kept on each day of this month, from the 1st",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
           "habits": {
             "type": "array",
             "items": {
@@ -2827,6 +2834,7 @@
         "required": [
           "days",
           "today",
+          "month",
           "habits"
         ]
       },

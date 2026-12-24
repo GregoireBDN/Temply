@@ -1,9 +1,10 @@
 import { expect, it, vi } from 'vitest'
-import { HabitStore, habitFigures, streakName } from './habits'
+import { HabitStore, habitMonth, streakName } from './habits'
 
 const board = (...kept: number[]) => ({
   days: ['2026-01-05', '2026-01-06', '2026-01-07'],
   today: 1,
+  month: Array.from({ length: 31 }, (_, i) => (kept.includes(i - 4) ? 1 : 0)),
   habits: [
     {
       id: 'a',
@@ -64,13 +65,52 @@ it('keeps a tick that an older answer does not know', async () => {
   expect(week(store)).toEqual([false, true, false])
 })
 
-it('adds up the week, and names a streak', () => {
-  expect(habitFigures(board(0, 1))).toEqual({
-    week: [1, 1, 0],
-    total: 2,
-    best: 4,
+it('lays the month out, from Monday to Sunday', () => {
+  const { name, weeks, best } = habitMonth(board(0, 1))
+  expect([name, best, weeks.length]).toEqual(['janvier', 4, 5])
+  // The 1st of January 2026 is a Thursday.
+  expect(weeks[0]?.map((day) => day?.date)).toEqual([
+    undefined,
+    undefined,
+    undefined,
+    1,
+    2,
+    3,
+    4,
+  ])
+  expect(weeks[1]?.slice(0, 3)).toEqual([
+    { date: 5, kept: 1, level: 3, state: 'past' },
+    { date: 6, kept: 1, level: 3, state: 'today' },
+    { date: 7, kept: 0, level: 0, state: 'ahead' },
+  ])
+  expect(habitMonth({ ...board(), habits: [] }).best).toBe(0)
+})
+
+it('tells a few habits from most of them', () => {
+  const one = board(0)
+  const habits = [1, 2, 3].flatMap(() => one.habits)
+  const levels = [0, 1, 2, 3].map(
+    (kept) =>
+      habitMonth({ ...one, habits, month: [kept] }).weeks[0]?.find(Boolean)
+        ?.level,
+  )
+  expect(levels).toEqual([0, 1, 2, 3])
+})
+
+it('colours the month with the tick, and only this month', async () => {
+  const start = { ...board(), days: ['2025-12-31', '2026-01-01', '2026-01-02'] }
+  const store = new HabitStore({
+    read: vi.fn().mockResolvedValue(start),
+    save: () => new Promise(() => {}),
   })
-  expect(habitFigures({ ...board(), habits: [] }).best).toBe(0)
+  await store.reload()
+  void store.tick('a', 0, true)
+  expect(store.getState().board?.month).toEqual(start.month)
+  void store.tick('a', 1, true)
+  expect(store.getState().board?.month[0]).toBe(1)
+})
+
+it('names a streak', () => {
   expect([0, 1, 12].map(streakName)).toEqual([
     '',
     '1 jour',
