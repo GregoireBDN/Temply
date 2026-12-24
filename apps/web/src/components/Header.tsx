@@ -1,66 +1,98 @@
 import { useAuth } from '#/lib/auth-context'
 import { ROUTES } from '#/lib/routes'
-import { Link, useLocation } from '@tanstack/react-router'
-import { Button } from '@temply/ui'
-import { LogOutIcon, SettingsIcon } from 'lucide-react'
-import { LogoutButton } from './app-nav'
+import { Link, useLocation, useMatch } from '@tanstack/react-router'
+import { colors } from '@temply/tokens'
+import { cn } from '@temply/ui/lib/utils'
+import { LogoutButton, NAV_PAGES, isInside } from './app-nav'
 import { Wordmark } from './Wordmark'
 
+const LINK =
+  'inline-flex min-h-[44px] items-center rounded-sm text-[17px] font-medium decoration-2 underline-offset-8 outline-current hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[19px]'
+
+/** Known from the page itself, so that the server already draws the right one. */
+function useSignedInPage() {
+  const { pathname } = useLocation()
+  const { user } = useAuth()
+  const home = useMatch({ from: '/', shouldThrow: false })
+  if (pathname === ROUTES.home) return !!(home?.loaderData?.user ?? user)
+  return NAV_PAGES.some((entry) => isInside(entry, pathname))
+}
+
+/** The bar at the top of every page, in the app’s colour. */
 export default function Header() {
   const { pathname } = useLocation()
-  const { user, loading } = useAuth()
-
-  const isLanding = pathname === ROUTES.home && !user
+  const signedIn = useSignedInPage()
+  // The sign-in page is made of coloured bands: a second blue one would merge.
+  const plain = pathname === ROUTES.auth
+  const bar = plain ? 'background' : 'primary'
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--header-bg)] px-4 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
-      <nav className="page-wrap flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:py-4">
-        <h2 className="m-0 flex-shrink-0 text-base font-semibold tracking-tight">
-          <Link
-            to={ROUTES.home}
-            className="inline-flex items-center no-underline"
-          >
-            <Wordmark className="text-[30px]" />
-          </Link>
-        </h2>
+    <header
+      className={cn(
+        'sticky top-0 z-50 pt-[env(safe-area-inset-top)]',
+        plain
+          ? 'bg-[var(--header-bg)] backdrop-blur-lg'
+          : 'bg-primary text-primary-foreground transition-colors duration-300 motion-reduce:transition-none',
+      )}
+    >
+      {/* The phone's status bar continues the header. */}
+      <meta
+        name="theme-color"
+        content={colors.light[bar]}
+        media="(prefers-color-scheme: light)"
+      />
+      <meta
+        name="theme-color"
+        content={colors.dark[bar]}
+        media="(prefers-color-scheme: dark)"
+      />
+      <div
+        className={cn(
+          'flex h-[60px] items-center justify-between gap-4 sm:h-[68px]',
+          signedIn ? 'app-wrap' : 'page-wrap px-4 sm:px-10',
+        )}
+      >
+        <Link
+          to={ROUTES.home}
+          className="inline-flex min-h-[44px] items-center rounded-sm outline-current focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          <Wordmark on={bar} className="text-[25px] sm:text-[27px]" />
+        </Link>
 
-        <div className="ml-auto flex items-center gap-2">
-          {!loading && isLanding && (
-            <Button asChild size="sm">
-              <Link to={ROUTES.auth}>Essayer la démo</Link>
-            </Button>
-          )}
-          {user && (
-            // On a phone: the tab bar, and the end of the settings.
-            <div className="hidden items-center gap-2 md:flex">
-              <Button
-                asChild
-                variant="secondary"
-                ghost
-                size="xl"
-                pill
-                iconOnly
-                aria-label="Réglages"
-                title="Réglages"
-              >
-                <Link to={ROUTES.profile}>
-                  <SettingsIcon />
+        {pathname === ROUTES.home && !signedIn && (
+          <Link to={ROUTES.auth} className={cn(LINK, 'underline')}>
+            Essayer la démo
+          </Link>
+        )}
+        {signedIn && (
+          // On a phone: the tab bar, and the end of the settings.
+          <nav
+            aria-label="Navigation principale"
+            className="hidden items-center gap-8 md:flex"
+          >
+            {NAV_PAGES.map((entry) => {
+              const inside = isInside(entry, pathname)
+              return (
+                <Link
+                  key={entry.to}
+                  to={entry.to}
+                  aria-current={inside ? 'true' : undefined}
+                  className={cn(LINK, inside && 'underline decoration-[3px]')}
+                >
+                  {entry.label}
                 </Link>
-              </Button>
-              <LogoutButton
-                variant="secondary"
-                ghost
-                size="xl"
-                pill
-                iconOnly
-                iconStart={<LogOutIcon />}
-                aria-label="Se déconnecter"
-                title="Se déconnecter"
-              />
-            </div>
-          )}
-        </div>
-      </nav>
+              )
+            })}
+            <LogoutButton
+              variant="secondary"
+              link
+              className={cn(LINK, 'h-auto border-0 p-0 text-current')}
+            >
+              Se déconnecter
+            </LogoutButton>
+          </nav>
+        )}
+      </div>
     </header>
   )
 }
