@@ -84,8 +84,7 @@ export function NoteLines() {
           <p
             className={cn(
               'whitespace-pre-line',
-              note.text.length > LONG &&
-                'text-[17px] leading-normal font-normal tracking-normal sm:text-[19px]',
+              note.text.length > LONG && 'font-normal',
             )}
           >
             {note.text}
@@ -130,13 +129,7 @@ function NewNoteLine({ onAdded }: { onAdded: () => Promise<void> }) {
       <Line
         label="Nouvelle note"
         action={
-          <Button
-            type="submit"
-            size="xl"
-            loading={saving}
-            disabled={!ready}
-            className="bg-foreground text-background hover:bg-foreground/85"
-          >
+          <Button type="submit" size="lg" loading={saving} disabled={!ready}>
             Ajouter
           </Button>
         }

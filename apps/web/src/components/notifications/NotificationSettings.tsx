@@ -82,10 +82,14 @@ export function NotificationSettings() {
   }
 
   return (
-    <Lines>
-      <ThisDeviceLine settings={settings} onGone={load} />
-      <KindLines kinds={kinds} onChange={saveKind} />
-      <QuietHoursLine quietHours={quietHours} onChange={saveQuietHours} />
-    </Lines>
+    <>
+      <Lines>
+        <ThisDeviceLine settings={settings} onGone={load} />
+        <QuietHoursLine quietHours={quietHours} onChange={saveQuietHours} />
+      </Lines>
+      <Lines title="Ce que vous recevez">
+        <KindLines kinds={kinds} onChange={saveKind} />
+      </Lines>
+    </>
   )
 }

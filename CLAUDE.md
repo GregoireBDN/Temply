@@ -121,7 +121,7 @@ File-based routing via TanStack Router — routes live in `apps/web/src/routes/`
 
 **UI components**: live in the shared `@temply/ui` package (`packages/ui/src/components/`), Radix UI primitives styled with Tailwind CSS v4. Import them from `@temply/ui`. Use the `cn()` helper (`@temply/ui/lib/utils`, clsx + tailwind-merge) for class merging. App-specific composite components stay under `apps/web/src/components/`.
 
-**Signed-in screens** start with `ScreenTitle` and list one thing per `Line` (`@temply/ui`): no stack of cards. Settings are one component per line in `src/components/profile/`.
+**Signed-in screens** are a `Screen` (`src/components/Screen.tsx`), whose cards are `Lines`, one thing per `Line` (`@temply/ui`). Settings are one component per line in `src/components/profile/`.
 
 **States**: `defaultPendingComponent` (`PagePending`) and `defaultErrorComponent` (`RouteError`) cover every route; a card that loads or fails by itself uses `SkeletonList` and `ErrorState`.
 

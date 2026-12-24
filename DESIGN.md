@@ -150,7 +150,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - L'app dit « vous ». Phrases courtes, majuscule au premier mot seulement.
 - Un écran dit chaque chose une seule fois. Si le titre, le champ et le bouton suffisent, n'ajoutez pas de phrase d'explication.
 - Sur téléphone, l'accueil défile comme sur ordinateur. Une image coupée en bas de l'écran annonce une suite : elle doit exister.
-- L'accueil montre la chose qui marche au lieu de la décrire : pas de rangée de cartes à icône, pas de dégradé, pas de halo, pas d'étiquette au-dessus du titre. `primary` ne remplit une bande qu'ici, à la connexion et derrière le nom d'un écran connecté.
+- L'accueil montre la chose qui marche au lieu de la décrire : pas de rangée de cartes à icône, pas de dégradé, pas de halo, pas d'étiquette au-dessus du titre. Avec la connexion et la barre du haut, c'est le seul endroit où `primary` remplit une bande.
 - La connexion est faite de bandes pleine largeur, jamais d'une carte centrée : une par façon d'entrer, dans les couleurs des trois exemplaires du logo (`primary` entier, à 50 %, à 22 %). Le bouton du formulaire y est en `foreground`. Le libellé vit dans le champ et l'erreur à côté de lui, pour que rien ne bouge (`components/auth/bands.tsx`, `BandField.tsx`).
 - Un bouton dit ce qu'il fait : « Enregistrer », « Supprimer mon compte », jamais « OK ».
 - Une erreur dit ce qui s'est passé et quoi faire.
@@ -163,7 +163,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - Une cible tactile fait au moins 44 points. Sur le web, un petit bouton garde sa taille et agrandit sa zone de contact (`packages/ui/src/lib/touch.ts`) ; seuls les jours du calendrier font 38 px, pour tenir à 320 px.
 - Sur téléphone, un panneau web vient du bas (`side="bottom"`) et se ferme en le glissant ; sa poignée remplace la croix. Sur ordinateur, il vient du côté.
 - La barre du haut est pleine, en `primary`, avec le logo et des mots plutôt que des icônes ; le mot de la page ouverte est souligné. Sur l'écran de connexion, déjà en bandes de couleur, elle prend le fond de la page.
-- Un écran connecté commence par son nom en géant, dans la bande de la barre du haut (`ScreenTitle`). Dessous, une chose par ligne sur toute la largeur : son nom, sa valeur en grand, et le mot souligné qui agit dessus (`Lines`, `Line`). Pas d'empilement de cartes, pas d'icône devant chaque titre, pas de dégradé.
+- Un écran connecté commence par son nom, en 32 px sur le fond de la page (`Screen`). Dessous, des cartes à l'ombre douce : ce qui va ensemble est dans la même (`Lines`), avec un titre court et discret au-dessus. Dans une carte, une chose par ligne (`Line`) : son nom, sa valeur, et le mot en `primary` qui agit dessus. Pas d'icône devant chaque titre, pas de dégradé, pas de phrase d'explication.
 - On modifie une valeur là où elle est écrite, à la même taille (`LineInput`). Une ligne qui charge ou qui échoue garde sa place et le dit dans sa valeur.
 - La navigation du téléphone est une barre d'onglets en bas, de deux à cinq onglets, avec un mot sous chaque icône.
 - Les écarts viennent de l'échelle du haut : `lg` autour d'un écran, `md` dans un groupe, `xl` entre deux groupes.

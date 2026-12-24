@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Une chose par ligne : son nom, sa valeur en grand, et le mot qui agit dessus. Pour des réglages ou une liste, à la place des cartes.',
+          'Une chose par ligne : son nom, sa valeur, et le mot qui agit dessus. `Lines` réunit dans une carte celles qui vont ensemble.',
       },
     },
   },
@@ -42,7 +42,7 @@ const THEMES = [
 function Settings() {
   const [theme, setTheme] = useState<'light' | 'dark' | 'auto'>('light')
   return (
-    <Lines>
+    <Lines title="Profil">
       <Line label="Nom" action={<LineAction>Modifier</LineAction>}>
         Camille Démo
       </Line>
@@ -74,7 +74,7 @@ export const AllKinds: Story = {
 
 export const Typing: Story = {
   render: () => (
-    <Lines>
+    <Lines title="Profil">
       <Line label="Nom" action={<LineAction>Enregistrer</LineAction>}>
         <LineInput aria-label="Nom" defaultValue="Camille Démo" />
       </Line>

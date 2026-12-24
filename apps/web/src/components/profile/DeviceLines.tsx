@@ -64,7 +64,7 @@ export function DeviceLines() {
       ))}
       {devices.length > 2 && (
         <Line
-          label="Appareils"
+          label="En tout"
           action={
             <LineAction
               onClick={() => signOut(() => sessionsControllerEndOthers())}

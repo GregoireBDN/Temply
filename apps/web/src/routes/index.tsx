@@ -3,7 +3,7 @@ import type { UserDto } from '@temply/api-client'
 import { Line, LineAction, Lines } from '@temply/ui'
 import LandingPage from '#/components/LandingPage'
 import { NoteLines } from '#/components/notes'
-import { ScreenTitle } from '#/components/ScreenTitle'
+import { Screen } from '#/components/Screen'
 import { getMe } from '#/lib/auth'
 import { useGreeting } from '#/lib/greeting'
 import { ROUTES } from '#/lib/routes'
@@ -22,11 +22,8 @@ function HomePage() {
 function LoggedInHome({ user }: { user: UserDto }) {
   const greeting = useGreeting()
   return (
-    <main className="flex-1">
-      <ScreenTitle>
-        {greeting} {user.name.split(' ')[0]}
-      </ScreenTitle>
-      <Lines className="page-wrap px-4 py-2 sm:px-10 sm:py-4">
+    <Screen title={`${greeting} ${user.name.split(' ')[0]}`}>
+      <Lines>
         {!user.emailVerifiedAt && (
           <Line
             label="Votre email"
@@ -41,6 +38,6 @@ function LoggedInHome({ user }: { user: UserDto }) {
         )}
         <NoteLines />
       </Lines>
-    </main>
+    </Screen>
   )
 }
