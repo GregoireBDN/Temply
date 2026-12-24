@@ -30,7 +30,7 @@ export function DemoSignIn() {
         Ouvrir le compte de démo
       </Button>
       <p className="text-muted-foreground text-center text-sm">
-        Sans email ni mot de passe. Tous les visiteurs partagent ce compte.
+        Rien à saisir, compte partagé par tous.
       </p>
       <div className="flex items-center gap-3">
         <Separator className="flex-1" />

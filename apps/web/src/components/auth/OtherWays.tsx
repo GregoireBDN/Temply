@@ -18,10 +18,12 @@ const PROVIDERS: Record<Provider, { name: string; icon: IconType }> = {
 interface OtherWaysProps {
   /** A new account has no passkey yet. */
   withPasskey: boolean
+  /** The form's own button is not the main one: nothing to set apart. */
+  quiet?: boolean
 }
 
 /** Without a password: only what this browser and this server can do. */
-export function OtherWays({ withPasskey }: OtherWaysProps) {
+export function OtherWays({ withPasskey, quiet = false }: OtherWaysProps) {
   const [providers, setProviders] = useState<Provider[]>([])
   // Known in the browser only: the server renders the page without it.
   const [supported, setSupported] = useState(false)
@@ -37,11 +39,13 @@ export function OtherWays({ withPasskey }: OtherWaysProps) {
   if (providers.length === 0 && !passkey) return null
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-3">
-        <Separator className="flex-1" />
-        <span className="text-muted-foreground shrink-0 text-xs">ou</span>
-        <Separator className="flex-1" />
-      </div>
+      {!quiet && (
+        <div className="flex items-center gap-3">
+          <Separator className="flex-1" />
+          <span className="text-muted-foreground shrink-0 text-xs">ou</span>
+          <Separator className="flex-1" />
+        </div>
+      )}
       {passkey && <PasskeyButton />}
       {providers.length > 0 && (
         // Side by side: one line, however many there are.

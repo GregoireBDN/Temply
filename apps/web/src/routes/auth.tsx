@@ -77,7 +77,7 @@ function AuthPage() {
 
   return (
     // What the header leaves of the screen, never the whole screen: no scroll.
-    <main className="flex flex-1 items-center justify-center px-4 py-4">
+    <main className="flex flex-1 items-center justify-center px-4 py-2 sm:py-4">
       {/* A phone is narrow enough to do without the frame. */}
       <Card className="w-full max-w-sm gap-3 max-sm:rounded-none max-sm:bg-transparent max-sm:pt-0 max-sm:ring-0">
         <CardHeader className="text-center max-sm:px-0">
@@ -110,11 +110,14 @@ function AuthPage() {
           {mode === 'register' && <RegisterForm />}
           {mode === 'forgot' && <ForgotForm />}
           {(mode === 'login' || mode === 'register') && (
-            <OtherWays withPasskey={mode === 'login'} />
+            <OtherWays
+              withPasskey={mode === 'login'}
+              quiet={mode === 'login' && demo}
+            />
           )}
         </CardContent>
 
-        <CardFooter className="justify-center border-t-0 bg-transparent pt-0 max-sm:px-0">
+        <CardFooter className="justify-center border-t-0 bg-transparent pt-0 max-sm:px-0 max-sm:pb-0">
           <p className="text-muted-foreground text-center text-sm">
             {texts.question}{' '}
             <button
