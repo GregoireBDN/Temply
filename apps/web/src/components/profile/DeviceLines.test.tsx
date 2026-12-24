@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { DevicesCard } from './DevicesCard'
+import { DeviceLines } from './DeviceLines'
 
 const api = vi.hoisted(() => ({
   sessionsControllerList: vi.fn(),
@@ -27,7 +27,7 @@ it('signs out another device, never this one', async () => {
     })
     .mockResolvedValueOnce({ data: [device('a', 'Safari · Mac', true)] })
   api.sessionsControllerEnd.mockResolvedValue({ response: new Response() })
-  render(<DevicesCard />)
+  render(<DeviceLines />)
 
   expect(await screen.findByText('Cet appareil')).toBeInTheDocument()
   const buttons = screen.getAllByRole('button')
@@ -40,7 +40,7 @@ it('signs out another device, never this one', async () => {
 
 it('offers to try again when the list cannot be read', async () => {
   api.sessionsControllerList.mockResolvedValue({})
-  render(<DevicesCard />)
+  render(<DeviceLines />)
   expect(
     await screen.findByRole('button', { name: 'Réessayer' }),
   ).toBeInTheDocument()

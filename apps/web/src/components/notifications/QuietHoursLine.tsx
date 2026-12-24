@@ -1,15 +1,5 @@
 import type { QuietHoursDto } from '@temply/api-client'
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Field,
-  FieldLabel,
-  Input,
-  Switch,
-} from '@temply/ui'
+import { Line, LineInput, Switch } from '@temply/ui'
 
 const HOUR = 60
 
@@ -31,7 +21,7 @@ const BOUNDS = [
 ] as const
 
 /** Nothing is sent between these two times, on the clock of this device. */
-export function QuietHoursCard({
+export function QuietHoursLine({
   quietHours,
   onChange,
 }: {
@@ -46,29 +36,27 @@ export function QuietHoursCard({
     })
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle id="quiet-hours">Heures calmes</CardTitle>
-        <CardAction className="self-center">
-          <Switch
-            aria-labelledby="quiet-hours"
-            checked={quietHours.enabled}
-            onCheckedChange={(enabled) => change({ enabled })}
-          />
-        </CardAction>
-      </CardHeader>
+    <Line
+      label="Heures calmes"
+      action={
+        <Switch
+          aria-label="Heures calmes"
+          checked={quietHours.enabled}
+          onCheckedChange={(enabled) => change({ enabled })}
+        />
+      }
+    >
       {quietHours.enabled ? (
-        <CardContent className="grid grid-cols-2 gap-3">
+        <div className="flex flex-wrap gap-x-5">
           {BOUNDS.map(({ key, label }) => (
-            <Field key={key}>
-              <FieldLabel htmlFor={key}>{label}</FieldLabel>
-              <Input
+            <label key={key} className="flex min-h-[44px] items-center gap-2">
+              {label}
+              <LineInput
                 // Starts again from what is saved, after a refusal too.
                 key={quietHours[key]}
-                id={key}
                 type="time"
                 // The clock icon would hide the time on a small phone.
-                className="[&::-webkit-calendar-picker-indicator]:hidden"
+                className="w-auto underline decoration-1 underline-offset-4 [&::-webkit-calendar-picker-indicator]:hidden"
                 defaultValue={toTime(quietHours[key])}
                 // Once chosen: a picker changes at every turn of its wheel.
                 onBlur={({ target }) => {
@@ -77,10 +65,12 @@ export function QuietHoursCard({
                   else if (minute !== quietHours[key]) change({ [key]: minute })
                 }}
               />
-            </Field>
+            </label>
           ))}
-        </CardContent>
-      ) : null}
-    </Card>
+        </div>
+      ) : (
+        'Aucune'
+      )}
+    </Line>
   )
 }

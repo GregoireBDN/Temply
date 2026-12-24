@@ -8,12 +8,12 @@ import type {
   NotificationSettingsDto,
   QuietHoursDto,
 } from '@temply/api-client'
-import { Button, ErrorState, SkeletonList } from '@temply/ui'
+import { Button, ErrorState, Lines, SkeletonList } from '@temply/ui'
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { KindsCard } from './KindsCard'
-import { QuietHoursCard } from './QuietHoursCard'
-import { ThisDeviceCard } from './ThisDeviceCard'
+import { KindLines } from './KindLines'
+import { QuietHoursLine } from './QuietHoursLine'
+import { ThisDeviceLine } from './ThisDeviceLine'
 
 /** Every choice is saved at once. */
 export function NotificationSettings() {
@@ -82,10 +82,14 @@ export function NotificationSettings() {
   }
 
   return (
-    <div className="space-y-6">
-      <ThisDeviceCard settings={settings} onGone={load} />
-      <KindsCard kinds={kinds} onChange={saveKind} />
-      <QuietHoursCard quietHours={quietHours} onChange={saveQuietHours} />
-    </div>
+    <>
+      <Lines>
+        <ThisDeviceLine settings={settings} onGone={load} />
+        <QuietHoursLine quietHours={quietHours} onChange={saveQuietHours} />
+      </Lines>
+      <Lines title="Ce que vous recevez">
+        <KindLines kinds={kinds} onChange={saveKind} />
+      </Lines>
+    </>
   )
 }

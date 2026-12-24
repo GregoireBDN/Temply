@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { PasskeysCard } from './PasskeysCard'
+import { PasskeyLines } from './PasskeyLines'
 
 const mocks = vi.hoisted(() => ({
   passkeysControllerList: vi.fn(),
@@ -30,7 +30,7 @@ it('adds a passkey, and says nothing when the sheet is closed', async () => {
   mocks.createPasskey
     .mockResolvedValueOnce('cancelled')
     .mockResolvedValueOnce('done')
-  render(<PasskeysCard />)
+  render(<PasskeyLines />)
 
   const add = await screen.findByRole('button', { name: /Ajouter/ })
   await userEvent.click(add)
@@ -44,7 +44,7 @@ it('explains why the last way to sign in stays', async () => {
   mocks.passkeysControllerRemove.mockResolvedValue({
     response: new Response(null, { status: 409 }),
   })
-  render(<PasskeysCard />)
+  render(<PasskeyLines />)
 
   await userEvent.click(
     await screen.findByRole('button', { name: 'Supprimer Safari · iPhone' }),

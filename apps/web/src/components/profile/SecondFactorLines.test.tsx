@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { SecondFactorCard } from './SecondFactorCard'
+import { SecondFactorLines } from './SecondFactorLines'
 
 const mocks = vi.hoisted(() => ({
   secondFactorControllerStatus: vi.fn(),
@@ -28,7 +28,7 @@ it('turns on with a code, then shows the recovery codes', async () => {
     mocks.secondFactorControllerStatus.mockResolvedValue(on)
     return Promise.resolve({ data: { codes: ['abcde-fghjk'] } })
   })
-  render(<SecondFactorCard />)
+  render(<SecondFactorLines />)
 
   await userEvent.click(await screen.findByRole('button', { name: 'Activer' }))
   expect(await screen.findByRole('img')).toBeInTheDocument()
@@ -46,7 +46,7 @@ it('turns off after a confirmation', async () => {
     mocks.secondFactorControllerStatus.mockResolvedValue(off)
     return Promise.resolve({ response: new Response(null, { status: 204 }) })
   })
-  render(<SecondFactorCard />)
+  render(<SecondFactorLines />)
 
   await userEvent.click(
     await screen.findByRole('button', { name: 'Désactiver' }),
