@@ -1,175 +1,85 @@
-import { Link } from '@tanstack/react-router'
+import { cn } from '@temply/ui/lib/utils'
+import { useState } from 'react'
 import {
-  ArrowRightIcon,
-  DatabaseIcon,
-  PaletteIcon,
-  ShieldCheckIcon,
-  SparklesIcon,
-  ZapIcon,
-} from 'lucide-react'
-import { Button } from '@temply/ui'
-import { ROUTES } from '#/lib/routes'
+  Command,
+  FIRST_NAME,
+  LOOKS,
+  LookPicker,
+  NameField,
+  REPOSITORY,
+  Screens,
+  renamed,
+} from './landing'
 
-const features = [
-  {
-    icon: ShieldCheckIcon,
-    title: 'Auth intégrée',
-    description:
-      "JWT httpOnly, OAuth Google, inscription et connexion prêts à l'emploi. Sécurisé par défaut.",
-  },
-  {
-    icon: ZapIcon,
-    title: 'Stack moderne',
-    description:
-      'NestJS + Fastify côté API, React 19 + TanStack Start (SSR) côté web, Tailwind CSS v4.',
-  },
-  {
-    icon: PaletteIcon,
-    title: 'UI complète',
-    description:
-      'Bibliothèque de composants basée sur Radix UI — boutons, formulaires, overlays, thème clair/sombre.',
-  },
-  {
-    icon: DatabaseIcon,
-    title: 'Base de données',
-    description:
-      'Drizzle ORM + PostgreSQL avec migrations versionnées et schémas typés de bout en bout.',
-  },
-] as const
-
-const stack = [
-  'NestJS',
-  'React 19',
-  'TanStack Router',
-  'TanStack Start',
-  'Drizzle ORM',
-  'PostgreSQL',
-  'Tailwind CSS v4',
-  'Radix UI',
-  'Zod',
-  'pnpm',
-  'Turborepo',
-]
-
-/** On a phone, only the first section: the page fits on one screen. */
+/**
+ * The visitor names their app, and sees it exist. On a phone, only the first
+ * section: the page fits on one screen.
+ */
 export default function LandingPage() {
+  const [name, setName] = useState(FIRST_NAME)
+  const [look, setLook] = useState(0)
+  const app = name.trim() || FIRST_NAME
+
   return (
-    <main className="relative flex-1 overflow-hidden">
-      <div className="pointer-events-none absolute inset-x-0 -top-32 -z-10 flex justify-center">
-        <div
-          className="bg-primary/25 size-[40rem] rounded-full blur-3xl animate-pulse"
-          style={{ animationDuration: '6s' }}
-        />
-      </div>
-      <div className="pointer-events-none absolute -top-10 right-0 -z-10">
-        <div
-          className="bg-info/20 size-[28rem] rounded-full blur-3xl animate-pulse"
-          style={{ animationDuration: '8s', animationDelay: '1s' }}
-        />
-      </div>
-      <div className="pointer-events-none absolute top-1/2 left-0 -z-10">
-        <div
-          className="bg-accent/30 size-[24rem] rounded-full blur-3xl animate-pulse"
-          style={{ animationDuration: '7s', animationDelay: '2s' }}
-        />
-      </div>
-
-      <section className="px-4 pt-14 pb-10 sm:pt-32 sm:pb-28">
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="border-primary/20 bg-primary/5 text-primary mb-6 hidden items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium sm:inline-flex animate-in fade-in slide-in-from-bottom-3 duration-500">
-            <SparklesIcon className="size-4" />
-            Boilerplate full-stack moderne
-          </div>
-
-          <h1 className="text-4xl font-bold tracking-tight sm:text-6xl animate-in fade-in slide-in-from-bottom-4 duration-700 delay-75">
-            Démarrez votre projet
-            <br />
-            <span className="from-primary via-info to-primary bg-gradient-to-r bg-clip-text text-transparent bg-[length:200%_auto] animate-[shimmer_4s_linear_infinite]">
-              full-stack en minutes
-            </span>
+    <main
+      className={cn(
+        'bg-background text-foreground flex flex-1 flex-col overflow-x-clip transition-colors duration-300 motion-reduce:transition-none',
+        LOOKS[look]?.theme,
+      )}
+    >
+      <section className="flex flex-1 flex-col">
+        <div className="page-wrap px-4 pt-6 sm:px-10 sm:pt-8">
+          <h1 className="max-w-[24ch] text-[24px] leading-[1.15] font-semibold tracking-tight sm:max-w-none sm:text-[34px]">
+            Nommez votre app. Ses fondations sont déjà posées.
           </h1>
+          <div className="mt-3">
+            <NameField name={name} onChange={setName} />
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-3 pb-6 sm:pb-8">
+            <LookPicker look={look} onChange={setLook} />
+            <Command name={app} />
+          </div>
+        </div>
+        <Screens name={app} />
+      </section>
 
-          <p className="text-muted-foreground mx-auto mt-4 max-w-xl sm:mt-6 sm:text-lg animate-in fade-in slide-in-from-bottom-4 duration-700 delay-150">
-            Authentification, API, base de données et composants : tout est
-            prêt.
-          </p>
-
-          <div className="mt-6 flex flex-col sm:mt-10 items-center justify-center gap-3 sm:flex-row animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
-            <Button
-              asChild
-              size="xl"
-              pill
-              className="transition-transform hover:-translate-y-0.5"
+      <section className="page-wrap hidden px-10 pt-28 pb-24 sm:block">
+        <h2 className="max-w-[20ch] text-[52px] leading-[1.05] font-semibold tracking-[-0.03em] text-balance">
+          Une commande l’écrit partout où il faut.
+        </h2>
+        <dl className="mt-14">
+          {renamed(app).map(({ place, value }) => (
+            <div
+              key={place}
+              className="border-border grid grid-cols-[2fr_3fr] items-baseline gap-8 border-t py-5"
             >
-              <Link to={ROUTES.auth}>
-                Créer un compte
-                <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="xl"
-              variant="secondary"
-              outline
-              pill
-              className="hidden transition-transform sm:inline-flex hover:-translate-y-0.5"
-            >
-              <Link to={ROUTES.auth}>Se connecter</Link>
-            </Button>
-          </div>
-        </div>
+              <dt className="text-muted-foreground text-[19px]">{place}</dt>
+              <dd className="truncate text-[34px] font-semibold tracking-tight">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section className="border-border hidden border-t px-4 py-20 sm:block">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="mb-12 text-center text-2xl font-bold tracking-tight animate-in fade-in slide-in-from-bottom-3 duration-500">
-            Tout ce dont vous avez besoin
-          </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((feature, i) => (
-              <div
-                key={feature.title}
-                className="group bg-card ring-foreground/10 hover:ring-primary/30 relative rounded-2xl p-6 ring-1 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg animate-in fade-in slide-in-from-bottom-6 duration-700"
-                style={{ animationDelay: `${i * 80}ms` }}
-              >
-                <div className="bg-primary/10 text-primary mb-4 inline-flex size-10 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-110">
-                  <feature.icon className="size-5" />
-                </div>
-                <h3 className="mb-2 font-semibold">{feature.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
-                  {feature.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-border hidden border-t px-4 py-16 sm:block">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="text-muted-foreground mb-6 text-sm font-medium tracking-widest uppercase">
-            Stack technique
+      <section className="bg-primary text-primary-foreground hidden py-28 sm:block">
+        <div className="page-wrap space-y-10 px-10 text-[46px] leading-[1.2] font-semibold tracking-[-0.025em]">
+          <p className="max-w-[30ch]">
+            On s’y connecte avec un mot de passe, Google, Apple ou une passkey.
+            Elle envoie ses emails et ses notifications. Elle existe sur le web,
+            l’iPhone et Android. Chacun n’y voit que ses données.
           </p>
-          <div className="flex flex-wrap justify-center gap-2">
-            {stack.map((tech, i) => (
-              <span
-                key={tech}
-                className="bg-secondary text-secondary-foreground hover:bg-primary/10 hover:text-primary cursor-default rounded-full px-3 py-1 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 animate-in fade-in zoom-in-95 duration-500"
-                style={{ animationDelay: `${i * 40}ms` }}
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
+          <p className="max-w-[30ch]">
+            Il vous reste à dire ce que fait {app}.
+          </p>
+          <a
+            href={REPOSITORY}
+            className="inline-flex min-h-11 items-center text-[19px] font-medium tracking-normal underline decoration-2 underline-offset-6"
+          >
+            Voir le code sur GitHub
+          </a>
         </div>
       </section>
-
-      <style>{`
-        @keyframes shimmer {
-          0% { background-position: 0% center; }
-          100% { background-position: 200% center; }
-        }
-      `}</style>
     </main>
   )
 }

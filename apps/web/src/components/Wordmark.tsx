@@ -11,13 +11,20 @@ const COPIES = [
 ]
 
 /** The app's name in three copies, like the logo, in the current theme. */
-export function Wordmark({ className }: { className?: string }) {
+export function Wordmark({
+  name = APP_NAME,
+  className,
+}: {
+  /** Another app's name, written the same way. */
+  name?: string
+  className?: string
+}) {
   return (
     <span
       role="img"
-      aria-label={APP_NAME}
+      aria-label={name}
       className={cn(
-        'mr-[0.15em] mb-[0.15em] inline-grid font-bold leading-none tracking-normal whitespace-nowrap select-none',
+        'mr-[0.15em] mb-[0.15em] inline-grid font-bold leading-none tracking-normal whitespace-pre select-none',
         className,
       )}
     >
@@ -27,7 +34,7 @@ export function Wordmark({ className }: { className?: string }) {
           aria-hidden
           className={cn('col-start-1 row-start-1', copy)}
         >
-          {APP_NAME}
+          {name}
         </span>
       ))}
     </span>

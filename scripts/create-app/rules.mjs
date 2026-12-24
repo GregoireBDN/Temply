@@ -72,6 +72,7 @@ export function rename(text, app) {
 const TEMPLATE_ONLY = [
   /^scripts\/create-app(\.mjs$|\/)/,
   /^docs\/(create-app|roadmap)\.md$/,
+  /^apps\/web\/src\/components\/(landing\/|LandingPage\.test\.tsx$)/,
   /^\.github\/workflows\/create-app\.yml$/,
 ]
 const MOBILE_ONLY = [
