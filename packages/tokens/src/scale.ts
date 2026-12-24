@@ -13,6 +13,7 @@ export const TOUCH_TARGET = 44
 
 /** Text styles of the mobile app: they grow with the user's text size. */
 export const typeScale = {
+  figure: { fontSize: 48, lineHeight: 54, fontWeight: '700' },
   title: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
   heading: { fontSize: 20, lineHeight: 25, fontWeight: '600' },
   body: { fontSize: 17, lineHeight: 22, fontWeight: '400' },

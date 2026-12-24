@@ -12,16 +12,22 @@ import {
 import { Alert } from 'react-native'
 import NotesScreen from '@/app/(app)/notes'
 
+const mockPush = jest.fn()
 jest.mock('@temply/api-client', () => ({
   PagedList: jest.requireActual('@temply/api-client').PagedList,
+  byDay: jest.requireActual('@temply/api-client').byDay,
+  noteControllerSummary: jest.fn(async () => ({
+    data: { open: 12, done: 34 },
+  })),
   noteControllerList: jest.fn(),
   noteControllerRemove: jest.fn(),
   noteControllerUpdate: jest.fn(),
 }))
 jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
-  useRouter: () => ({ push: jest.fn() }),
-  useFocusEffect: jest.fn(),
+  useRouter: () => ({ push: mockPush }),
+  useFocusEffect: (run: () => void) =>
+    jest.requireActual('react').useEffect(run, [run]),
 }))
 
 const note = {
@@ -61,17 +67,31 @@ it('erases a note only after the system asked', async () => {
   expect(noteControllerRemove).not.toHaveBeenCalled()
   answer([])
   alert.mock.calls[0]?.[2]?.[1]?.onPress?.()
-  expect(await screen.findByText('Aucune note')).toBeTruthy()
+  expect(await screen.findByText('Rien à faire')).toBeTruthy()
 })
 
-it('filters, and says when nothing matches', async () => {
+it('opens a note to change it', async () => {
+  answer([note])
+  await render(<NotesScreen />)
+  await fireEvent.press(
+    await screen.findByRole('button', { name: 'Ouvrir Un vélo' }),
+  )
+  expect(mockPush).toHaveBeenCalledWith({
+    pathname: '/notes/write',
+    params: { id: 'a', text: 'Un vélo' },
+  })
+})
+
+it('shows the notes done, by their count', async () => {
   answer([])
   await render(<NotesScreen />)
-  await fireEvent.press(await screen.findByRole('radio', { name: 'Faites' }))
+  await fireEvent.press(
+    await screen.findByRole('radio', { name: 'Faites, 34' }),
+  )
   await waitFor(() =>
     expect(list.mock.lastCall?.[0]?.query).toMatchObject({ state: 'done' }),
   )
-  expect(await screen.findByText('Aucune note ne correspond')).toBeTruthy()
+  expect(await screen.findByText('Aucune note faite')).toBeTruthy()
 })
 
 it('offers to try again when the notes cannot be read', async () => {

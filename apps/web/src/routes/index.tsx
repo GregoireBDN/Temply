@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import type { UserDto } from '@temply/api-client'
 import { Line, LineAction, Lines } from '@temply/ui'
 import LandingPage from '#/components/LandingPage'
-import { RecentNotes } from '#/components/notes'
+import { NoteDashboard } from '#/components/notes'
 import { ScreenTitle } from '#/components/ScreenTitle'
 import { getMe } from '#/lib/auth'
 import { useGreeting } from '#/lib/greeting'
@@ -26,21 +26,23 @@ function LoggedInHome({ user }: { user: UserDto }) {
       <ScreenTitle>
         {greeting} {user.name.split(' ')[0]}
       </ScreenTitle>
-      <Lines className="page-wrap px-4 py-2 sm:px-10 sm:py-4">
+      <div className="mx-auto grid w-full max-w-[792px] gap-[14px] px-[16px] pb-[30px]">
         {!user.emailVerifiedAt && (
-          <Line
-            label="Votre email"
-            action={
-              <LineAction asChild>
-                <Link to={ROUTES.verifyEmail}>Entrer le code</Link>
-              </LineAction>
-            }
-          >
-            À confirmer
-          </Line>
+          <Lines>
+            <Line
+              label="Votre email"
+              action={
+                <LineAction asChild>
+                  <Link to={ROUTES.verifyEmail}>Entrer le code</Link>
+                </LineAction>
+              }
+            >
+              À confirmer
+            </Line>
+          </Lines>
         )}
-        <RecentNotes />
-      </Lines>
+        <NoteDashboard />
+      </div>
     </main>
   )
 }

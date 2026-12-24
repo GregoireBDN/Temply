@@ -193,6 +193,7 @@ describe('Notes', () => {
       ])
       expect((await texts('sort=oldest')).texts[0]).toBe('Réserver le train')
       expect((await texts('')).texts[0]).toBe('arroser')
+      expect((await texts('sort=ticked')).texts[0]).toBe('Zoo à 100 %')
     })
 
     it('reads page by page, with the total of the search', async () => {
@@ -210,6 +211,49 @@ describe('Notes', () => {
         expect(res.statusCode).toBe(400)
       },
     )
+  })
+
+  describe('summary', () => {
+    const DAY = 24 * 60 * 60 * 1000
+    const ago = (days: number) => new Date(Date.now() - days * DAY - 1000)
+    const read = async (timeZone: string) =>
+      (await as(bob, 'GET', `notes/summary?timeZone=${timeZone}`)).json()
+
+    beforeAll(() =>
+      database.asOwner(bob, () =>
+        database.db
+          .insert(notesTable)
+          .values([
+            { text: 'À faire' },
+            { text: 'Oubliée', createdAt: ago(8) },
+            { text: 'Faite', doneAt: new Date() },
+            { text: 'Il y a une semaine', doneAt: ago(7) },
+            { text: 'Il y a trois semaines', doneAt: ago(21) },
+          ]),
+      ),
+    )
+    afterAll(() => database.asOwner(bob, () => database.db.delete(notesTable)))
+
+    it("counts the user's own notes", async () => {
+      const { week, today, ...figures } = await read('UTC')
+      expect(figures).toEqual({ open: 2, done: 3, waiting: 1, lastWeek: 1 })
+      expect(today).toBe((new Date().getUTCDay() + 6) % 7)
+      expect(week).toEqual(
+        Array.from({ length: 7 }, (_, i) => (i === today ? 1 : 0)),
+      )
+    })
+
+    it("follows the user's clock", async () => {
+      const east = await read('Pacific/Kiritimati')
+      const west = await read('Pacific/Pago_Pago')
+      expect(east.today).not.toBe(west.today)
+      expect([east.week[east.today], west.week[west.today]]).toEqual([1, 1])
+    })
+
+    it('refuses an unknown time zone', async () => {
+      const res = await as(bob, 'GET', 'notes/summary?timeZone=Ici')
+      expect(res.statusCode).toBe(400)
+    })
   })
 
   it('refuses a note written for someone else', async () => {

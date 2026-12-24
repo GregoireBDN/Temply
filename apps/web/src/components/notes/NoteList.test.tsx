@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { NoteSearch } from './note-search'
@@ -6,6 +6,7 @@ import { NoteList } from './NoteList'
 
 const mocks = vi.hoisted(() => ({
   noteControllerList: vi.fn(),
+  noteControllerSummary: vi.fn(),
   noteControllerCreate: vi.fn(),
   noteControllerRemove: vi.fn(),
   noteControllerUpdate: vi.fn(),
@@ -29,34 +30,57 @@ const page = (items: object[], total = items.length) => ({
 })
 const show = (search: NoteSearch = {}, onSearch = vi.fn()) =>
   render(<NoteList search={search} onSearch={onSearch} />)
+const button = (name: string) => screen.getByRole('button', { name })
 
-beforeEach(() => vi.resetAllMocks())
+beforeEach(() => {
+  vi.resetAllMocks()
+  mocks.noteControllerSummary.mockResolvedValue({
+    data: { open: 12, done: 34 },
+  })
+})
 
-it('adds a note, then empties the field', async () => {
+it('adds a note, and shows it', async () => {
   mocks.noteControllerList
     .mockResolvedValueOnce(page([]))
     .mockResolvedValueOnce(page([note('a', 'Un vélo')]))
   mocks.noteControllerCreate.mockResolvedValue({ data: note('a', 'Un vélo') })
   show()
-
-  const field = screen.getByRole('textbox', { name: 'Nouvelle note' })
-  expect(screen.getByRole('button', { name: 'Ajouter' })).toBeDisabled()
-  await userEvent.type(field, ' Un vélo {Enter}')
+  await userEvent.click(button('Nouvelle note'))
+  expect(button('Ajouter')).toBeDisabled()
+  await userEvent.type(screen.getByRole('textbox'), ' Un vélo ')
+  await userEvent.click(button('Ajouter'))
   expect(await screen.findByText('Un vélo')).toBeInTheDocument()
   expect(mocks.noteControllerCreate.mock.calls[0]?.[0].body).toEqual({
     text: 'Un vélo',
   })
-  expect(field).toHaveValue('')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
 it('keeps what was typed when it could not be saved', async () => {
   mocks.noteControllerList.mockResolvedValue(page([]))
   mocks.noteControllerCreate.mockResolvedValue({})
   show()
-  const field = screen.getByRole('textbox', { name: 'Nouvelle note' })
-  await userEvent.type(field, 'Un vélo{Enter}')
+  await userEvent.click(button('Nouvelle note'))
+  await userEvent.type(screen.getByRole('textbox'), 'Un vélo')
+  await userEvent.click(button('Ajouter'))
   expect(mocks.error).toHaveBeenCalled()
-  expect(field).toHaveValue('Un vélo')
+  expect(screen.getByRole('textbox')).toHaveValue('Un vélo')
+})
+
+it('opens a note to change it', async () => {
+  mocks.noteControllerList.mockResolvedValue(page([note('a', 'Un vélo')]))
+  mocks.noteControllerUpdate.mockResolvedValue({ data: note('a', 'Deux') })
+  show()
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Ouvrir : Un vélo' }),
+  )
+  await userEvent.clear(screen.getByRole('textbox'))
+  await userEvent.type(screen.getByRole('textbox'), 'Deux vélos')
+  await userEvent.click(button('Enregistrer'))
+  expect(mocks.noteControllerUpdate.mock.calls[0]?.[0]).toMatchObject({
+    path: { id: 'a' },
+    body: { text: 'Deux vélos' },
+  })
 })
 
 it('erases a note after a confirmation', async () => {
@@ -66,19 +90,23 @@ it('erases a note after a confirmation', async () => {
   mocks.noteControllerRemove.mockResolvedValue({ response: new Response() })
   show()
   await userEvent.click(
-    await screen.findByRole('button', { name: 'Effacer « Un vélo »' }),
+    await screen.findByRole('button', { name: 'Ouvrir : Un vélo' }),
   )
+  await userEvent.click(button('Effacer'))
+  const question = await screen.findByRole('dialog', {
+    name: 'Effacer cette note ?',
+  })
   expect(mocks.noteControllerRemove).not.toHaveBeenCalled()
-  await userEvent.click(screen.getByRole('button', { name: 'Effacer' }))
+  await userEvent.click(
+    within(question).getByRole('button', { name: 'Effacer' }),
+  )
   expect(mocks.noteControllerRemove.mock.calls[0]?.[0].path).toEqual({
     id: 'a',
   })
-  await waitFor(() =>
-    expect(screen.queryByText('Un vélo')).not.toBeInTheDocument(),
-  )
+  expect(await screen.findByText('Rien à faire')).toBeInTheDocument()
 })
 
-it('ticks a note off, and unticks it when that was not saved', async () => {
+it('ticks a note off, counts again, and unticks it when not saved', async () => {
   mocks.noteControllerList.mockResolvedValue(page([note('a', 'Un vélo')]))
   let answer: (value: object) => void = () => undefined
   mocks.noteControllerUpdate.mockReturnValue(
@@ -91,6 +119,7 @@ it('ticks a note off, and unticks it when that was not saved', async () => {
   answer({})
   await waitFor(() => expect(box).not.toBeChecked())
   expect(mocks.error).toHaveBeenCalled()
+  expect(mocks.noteControllerSummary).toHaveBeenCalledTimes(2)
 })
 
 it('offers to try again when the notes cannot be read', async () => {
@@ -101,18 +130,42 @@ it('offers to try again when the notes cannot be read', async () => {
   ).toBeInTheDocument()
 })
 
-it('searches once the typing stops, and says when nothing matches', async () => {
+it('shows how many there are behind each tab', async () => {
   mocks.noteControllerList.mockResolvedValue(page([]))
   const onSearch = vi.fn()
-  show({ state: 'open' }, onSearch)
-  expect(
-    await screen.findByText('Aucune note ne correspond'),
-  ).toBeInTheDocument()
+  show({}, onSearch)
+  await userEvent.click(await screen.findByRole('radio', { name: 'Faites 34' }))
+  expect(onSearch).toHaveBeenCalledWith({ state: 'done' })
+  expect(mocks.noteControllerList.mock.calls[0]?.[0].query).toMatchObject({
+    state: 'open',
+  })
+})
+
+it('searches everywhere, once the typing stops', async () => {
+  mocks.noteControllerList.mockResolvedValue(page([]))
+  const onSearch = vi.fn()
+  const { rerender } = show({ state: 'done' }, onSearch)
+  await userEvent.click(button('Chercher'))
   await userEvent.type(screen.getByLabelText('Chercher une note'), 'train')
   await waitFor(() =>
-    expect(onSearch).toHaveBeenCalledWith({ search: 'train' }),
+    expect(onSearch).toHaveBeenCalledWith({ search: 'train', state: 'done' }),
   )
   expect(onSearch).toHaveBeenCalledOnce()
+
+  rerender(
+    <NoteList
+      search={{ search: 'train', state: 'done' }}
+      onSearch={onSearch}
+    />,
+  )
+  expect(await screen.findByText('Aucune note trouvée')).toBeInTheDocument()
+  expect(mocks.noteControllerList.mock.lastCall?.[0].query).toEqual({
+    search: 'train',
+    offset: 0,
+    limit: 30,
+  })
+  await userEvent.click(button('Fermer la recherche'))
+  expect(onSearch).toHaveBeenLastCalledWith({ state: 'done' })
 })
 
 it('reads the rest of a long list', async () => {
@@ -120,15 +173,11 @@ it('reads the rest of a long list', async () => {
   mocks.noteControllerList
     .mockResolvedValueOnce(page(many, 31))
     .mockResolvedValueOnce(page([note('30', 'La dernière')], 31))
-  show({ sort: 'text' })
+  show()
   await userEvent.click(
     await screen.findByRole('button', { name: 'Afficher la suite' }),
   )
   expect(await screen.findByText('La dernière')).toBeInTheDocument()
-  expect(mocks.noteControllerList.mock.calls[1]?.[0].query).toMatchObject({
-    sort: 'text',
-    offset: 30,
-  })
   expect(
     screen.queryByRole('button', { name: 'Afficher la suite' }),
   ).not.toBeInTheDocument()

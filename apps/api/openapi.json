@@ -1583,6 +1583,45 @@
         ]
       }
     },
+    "/api/notes/summary": {
+      "get": {
+        "operationId": "NoteController_summary",
+        "parameters": [
+          {
+            "name": "timeZone",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "example": "Europe/Paris",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteSummaryDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "tags": [
+          "Notes"
+        ]
+      }
+    },
     "/api/notes/{id}": {
       "get": {
         "operationId": "NoteController_get",
@@ -2543,6 +2582,44 @@
         "required": [
           "items",
           "total"
+        ]
+      },
+      "NoteSummaryDto": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "number"
+          },
+          "done": {
+            "type": "number"
+          },
+          "waiting": {
+            "type": "number",
+            "description": "To do for more than a week"
+          },
+          "week": {
+            "description": "Ticked off each day of this week, from Monday to Sunday",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "today": {
+            "type": "number",
+            "description": "Place of today in `week`"
+          },
+          "lastWeek": {
+            "type": "number",
+            "description": "Ticked off last week, up to the same day and hour"
+          }
+        },
+        "required": [
+          "open",
+          "done",
+          "waiting",
+          "week",
+          "today",
+          "lastWeek"
         ]
       },
       "WriteNoteDto": {

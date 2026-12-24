@@ -12,60 +12,122 @@ export interface CheckRowProps {
   note?: string
   checked: boolean
   onChange: (checked: boolean) => void
+  /** A tap on the words then opens the row, and only the circle ticks it. */
+  onOpen?: () => void
 }
 
 /** A row that a tap ticks off. */
-export function CheckRow({ label, note, checked, onChange }: CheckRowProps) {
+export function CheckRow({
+  label,
+  note,
+  checked,
+  onChange,
+  onOpen,
+}: CheckRowProps) {
+  const name = note ? `${label}, ${note}` : label
+  const tick = {
+    accessibilityRole: 'checkbox',
+    accessibilityLabel: name,
+    accessibilityState: { checked },
+    onPress: () => {
+      haptics.select()
+      onChange(!checked)
+    },
+  } as const
+  const words = <Words label={label} note={note} checked={checked} />
+  if (!onOpen)
+    return (
+      <PressableScale {...tick} style={[styles.row, styles.whole]}>
+        <Ring checked={checked} />
+        {words}
+      </PressableScale>
+    )
+  return (
+    <View style={styles.row}>
+      <PressableScale {...tick} style={styles.circle}>
+        <Ring checked={checked} />
+      </PressableScale>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={`Ouvrir ${name}`}
+        onPress={() => {
+          haptics.press()
+          onOpen()
+        }}
+        style={styles.open}
+      >
+        {words}
+      </PressableScale>
+    </View>
+  )
+}
+
+function Ring({ checked }: { checked: boolean }) {
   const { colors } = useTheme()
   return (
-    <PressableScale
-      accessibilityRole="checkbox"
-      accessibilityLabel={note ? `${label}, ${note}` : label}
-      accessibilityState={{ checked }}
-      onPress={() => {
-        haptics.select()
-        onChange(!checked)
-      }}
-      style={styles.row}
+    <View
+      style={[
+        styles.ring,
+        { borderColor: checked ? colors.primary : colors.mutedForeground },
+        checked && { backgroundColor: colors.primary },
+      ]}
     >
-      <View
-        style={[
-          styles.ring,
-          { borderColor: checked ? colors.primary : colors.mutedForeground },
-          checked && { backgroundColor: colors.primary },
-        ]}
+      {checked ? (
+        <View
+          style={[styles.tick, { borderColor: colors.primaryForeground }]}
+        />
+      ) : null}
+    </View>
+  )
+}
+
+function Words({
+  label,
+  note,
+  checked,
+}: Pick<CheckRowProps, 'label' | 'note' | 'checked'>) {
+  return (
+    <View style={styles.words}>
+      <Text
+        tone={checked ? 'muted' : 'default'}
+        style={checked && styles.done}
+        numberOfLines={3}
       >
-        {checked ? (
-          <View
-            style={[styles.tick, { borderColor: colors.primaryForeground }]}
-          />
-        ) : null}
-      </View>
-      <View style={styles.words}>
-        <Text
-          tone={checked ? 'muted' : 'default'}
-          style={checked && styles.done}
-        >
-          {label}
+        {label}
+      </Text>
+      {note ? (
+        <Text variant="caption" tone="muted">
+          {note}
         </Text>
-        {note ? (
-          <Text variant="caption" tone="muted">
-            {note}
-          </Text>
-        ) : null}
-      </View>
-    </PressableScale>
+      ) : null}
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: TOUCH_TARGET + space.lg,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
+    minHeight: TOUCH_TARGET + space.md,
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  whole: {
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
     gap: space.md,
+  },
+  circle: {
+    alignSelf: 'stretch',
+    justifyContent: 'center',
+    paddingLeft: space.lg,
+    paddingRight: space.md,
+  },
+  open: {
+    flex: 1,
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: space.md,
+    paddingRight: space.lg,
   },
   ring: {
     width: RING,

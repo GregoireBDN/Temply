@@ -16,6 +16,7 @@ import type {
   ListNotesDto,
   NoteDto,
   NotePageDto,
+  NoteSummaryDto,
   WriteNoteDto,
 } from './note.dto'
 import { notesTable } from './note.schema'
@@ -37,7 +38,10 @@ const ORDERS = {
   newest: [desc(notesTable.createdAt), desc(notesTable.id)],
   oldest: [asc(notesTable.createdAt), asc(notesTable.id)],
   text: [asc(folded(notesTable.text)), asc(notesTable.id)],
+  ticked: [sql`${notesTable.doneAt} desc nulls last`, desc(notesTable.id)],
 }
+
+const DAYS_OF_WEEK = 7
 
 const STATES = {
   open: isNull(notesTable.doneAt),
@@ -73,6 +77,38 @@ export class NoteService {
       .from(notesTable)
       .where(where)
     return { items, total }
+  }
+
+  /** Days and weeks are those of the user's clock, not of the server's. */
+  async summary(timeZone: string): Promise<NoteSummaryDto> {
+    const { doneAt, createdAt } = notesTable
+    const now = sql`(now() at time zone ${timeZone}::text)`
+    const monday = sql`date_trunc('week', ${now})`
+    const doneHere = sql`(${doneAt} at time zone 'UTC' at time zone ${timeZone}::text)`
+    const figures = await this.database.db
+      .select({
+        open: count(sql`case when ${doneAt} is null then 1 end`),
+        done: count(doneAt),
+        waiting: count(
+          sql`case when ${doneAt} is null and ${createdAt} at time zone 'UTC' < now() - interval '7 days' then 1 end`,
+        ),
+        lastWeek: count(
+          sql`case when ${doneHere} >= ${monday} - interval '7 days' and ${doneHere} < ${now} - interval '7 days' then 1 end`,
+        ),
+        today: sql<number>`extract(isodow from ${now})::int - 1`,
+      })
+      .from(notesTable)
+    const day = sql<number>`(${doneHere}::date - ${monday}::date)`
+    const days = await this.database.db
+      .select({ day: day.as('day'), total: count() })
+      .from(notesTable)
+      .where(sql`${doneHere} >= ${monday}`)
+      .groupBy(sql`1`)
+    const week = Array.from(
+      { length: DAYS_OF_WEEK },
+      (_, i) => days.find((row) => row.day === i)?.total ?? 0,
+    )
+    return { ...figures[0], week }
   }
 
   async get(id: string): Promise<NoteDto> {

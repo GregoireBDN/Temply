@@ -1,3 +1,6 @@
+export { AddButton } from './components/add-button'
+export { BarChart } from './components/bar-chart'
+export type { Bar } from './components/bar-chart'
 export { Button } from './components/button'
 export type { ButtonProps } from './components/button'
 export { Card } from './components/card'

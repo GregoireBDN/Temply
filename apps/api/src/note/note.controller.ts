@@ -29,6 +29,8 @@ import {
   ListNotesDto,
   NoteDto,
   NotePageDto,
+  NoteSummaryDto,
+  NoteSummaryQueryDto,
   WriteNoteDto,
 } from './note.dto'
 import { NoteService } from './note.service'
@@ -50,6 +52,14 @@ export class NoteController {
   @ApiOkResponse({ type: NotePageDto })
   list(@Query() query: ListNotesDto): Promise<NotePageDto> {
     return this.notes.list(query)
+  }
+
+  /** Above `:id`, which would take « summary » for one. */
+  @Get('summary')
+  @ApiQuery({ type: NoteSummaryQueryDto })
+  @ApiOkResponse({ type: NoteSummaryDto })
+  summary(@Query() { timeZone }: NoteSummaryQueryDto): Promise<NoteSummaryDto> {
+    return this.notes.summary(timeZone)
   }
 
   @Post()

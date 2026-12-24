@@ -1,4 +1,5 @@
 import {
+  BarChart,
   Button,
   Card,
   CheckRow,
@@ -86,6 +87,16 @@ export default function ComponentsScreen() {
         <Card>
           <Text variant="label">Une carte</Text>
           <Text tone="muted">Elle regroupe ce qui va ensemble.</Text>
+        </Card>
+        <Card>
+          <Text variant="label">Un graphique</Text>
+          <BarChart
+            bars={[
+              { label: 'Hier', value: 4 },
+              { label: 'Auj.', value: 7, state: 'current' },
+              { label: 'Demain', value: 0, state: 'ahead' },
+            ]}
+          />
         </Card>
         <Button
           variant="secondary"

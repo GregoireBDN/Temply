@@ -2,9 +2,10 @@ import {
   PagedList,
   noteControllerList,
   noteControllerRemove,
+  noteControllerSummary,
   noteControllerUpdate,
 } from '@temply/api-client'
-import type { NoteDto } from '@temply/api-client'
+import type { NoteDto, NoteSummaryDto } from '@temply/api-client'
 import { haptics } from '@temply/ui-native'
 import { useFocusEffect } from 'expo-router'
 import {
@@ -15,32 +16,29 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-export const STATES = [
-  { value: 'all', label: 'Toutes' },
-  { value: 'open', label: 'À faire' },
-  { value: 'done', label: 'Faites' },
-] as const
-
-/** Three at most: Android shows no more buttons in an alert. */
-export const SORTS = [
-  { value: 'newest', label: 'Récentes' },
-  { value: 'oldest', label: 'Anciennes' },
-  { value: 'text', label: 'De A à Z' },
-] as const
-
-export type NoteState = (typeof STATES)[number]['value']
-export type NoteSort = (typeof SORTS)[number]['value']
+export type NoteState = 'open' | 'done'
 
 const TYPING_MS = 250
 
-/** The notes of a search, and what can be done with each. */
-export function useNotes(asked: {
-  search: string
-  state: NoteState
-  sort: NoteSort
-}) {
-  const { state, sort } = asked
+/** The figures about the notes, read again each time the screen is back. */
+export function useNoteSummary() {
+  const [summary, setSummary] = useState<NoteSummaryDto>()
+  const [failed, setFailed] = useState(false)
+  const reload = useCallback(async () => {
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
+    const { data } = await noteControllerSummary({ query: { timeZone } })
+    if (data) setSummary(data)
+    setFailed(!data)
+  }, [])
+  useFocusEffect(useCallback(() => void reload(), [reload]))
+  return { summary, failed, reload }
+}
+
+/** The notes of a search, their figures, and what can be done with each. */
+export function useNotes(asked: { search: string; state: NoteState }) {
+  const { state } = asked
   const search = asked.search.trim()
+  const { summary, reload: count } = useNoteSummary()
   const [list] = useState(() => new PagedList<NoteDto>())
   const notes = useSyncExternalStore(list.subscribe, list.getState)
   const searched = useRef(search)
@@ -51,9 +49,12 @@ export function useNotes(asked: {
       void list.show(async (range) => {
         const { data } = await noteControllerList({
           query: {
-            search: search || undefined,
-            state: state === 'all' ? undefined : state,
-            sort,
+            // A search looks everywhere, whatever the tab it starts from.
+            ...(search
+              ? { search }
+              : state === 'done'
+                ? { state, sort: 'ticked' }
+                : { state }),
             ...range,
           },
         })
@@ -64,10 +65,12 @@ export function useNotes(asked: {
     if (searched.current === search) return read()
     const timer = setTimeout(read, TYPING_MS)
     return () => clearTimeout(timer)
-  }, [list, search, state, sort])
+  }, [list, search, state])
 
-  // Back from « Nouvelle note », or from another tab.
+  // Back from the sheet of a note, or from another tab.
   useFocusEffect(useCallback(() => void list.reload(), [list]))
+
+  const reload = () => Promise.all([list.reload(), count()])
 
   async function tick({ id }: NoteDto, done: boolean) {
     list.change(id, { doneAt: done ? new Date().toISOString() : null })
@@ -76,15 +79,15 @@ export function useNotes(asked: {
       body: { done },
     })
     if (!data) haptics.error()
-    await list.reload()
+    await reload()
   }
 
   async function remove({ id }: NoteDto) {
     const { response } = await noteControllerRemove({ path: { id } })
     if (response?.ok) haptics.success()
     else haptics.error()
-    await list.reload()
+    await reload()
   }
 
-  return { ...notes, reload: list.reload, more: list.more, tick, remove }
+  return { ...notes, summary, reload, more: list.more, tick, remove }
 }

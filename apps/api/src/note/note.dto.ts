@@ -6,6 +6,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsTimeZone,
   Max,
   MaxLength,
   Min,
@@ -47,7 +48,7 @@ export class ChangeNoteDto extends PartialType(WriteNoteDto) {
 }
 
 export const NOTE_STATES = ['open', 'done'] as const
-export const NOTE_SORTS = ['newest', 'oldest', 'text'] as const
+export const NOTE_SORTS = ['newest', 'oldest', 'text', 'ticked'] as const
 export const NOTES_PAGE = 30
 const NOTES_PAGE_MAX = 100
 const SEARCH_MAX_LENGTH = 100
@@ -100,4 +101,37 @@ export class NotePageDto {
 
   @ApiProperty({ type: Number, description: 'Of the whole search' })
   total!: number
+}
+
+export class NoteSummaryQueryDto {
+  @ApiProperty({ type: String, example: 'Europe/Paris' })
+  @IsTimeZone()
+  timeZone!: string
+}
+
+/** The figures of the dashboard. */
+export class NoteSummaryDto {
+  @ApiProperty({ type: Number })
+  open!: number
+
+  @ApiProperty({ type: Number })
+  done!: number
+
+  @ApiProperty({ type: Number, description: 'To do for more than a week' })
+  waiting!: number
+
+  @ApiProperty({
+    type: [Number],
+    description: 'Ticked off each day of this week, from Monday to Sunday',
+  })
+  week!: number[]
+
+  @ApiProperty({ type: Number, description: 'Place of today in `week`' })
+  today!: number
+
+  @ApiProperty({
+    type: Number,
+    description: 'Ticked off last week, up to the same day and hour',
+  })
+  lastWeek!: number
 }

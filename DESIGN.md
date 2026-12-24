@@ -99,6 +99,10 @@ typography:
   web:
     text: Instrument Sans
     title: Instrument Sans
+  figure:
+    fontSize: 48
+    lineHeight: 54
+    fontWeight: 700
   title:
     fontSize: 28
     lineHeight: 34
@@ -146,7 +150,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 ## Les textes
 
 - Web : Instrument Sans, avec les tailles de Tailwind.
-- Mobile : la police du système, avec les cinq styles du haut. Ils suivent la taille de texte choisie par l'utilisateur, donc aucune hauteur fixe autour d'un texte.
+- Mobile : la police du système, avec les six styles du haut. Ils suivent la taille de texte choisie par l'utilisateur, donc aucune hauteur fixe autour d'un texte.
 - L'app dit « vous ». Phrases courtes, majuscule au premier mot seulement.
 - Un écran dit chaque chose une seule fois. Si le titre, le champ et le bouton suffisent, n'ajoutez pas de phrase d'explication.
 - Sur téléphone, l'accueil défile comme sur ordinateur. Une image coupée en bas de l'écran annonce une suite : elle doit exister.

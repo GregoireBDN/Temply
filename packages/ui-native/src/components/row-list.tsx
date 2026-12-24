@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import type { ReactElement } from 'react'
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native'
+import { RefreshControl, SectionList, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { corner, space, useTheme } from '../theme'
+import { Text } from './text'
 
 export interface RowListProps<T extends { id: string }> {
-  rows: readonly T[]
+  /** One card each, under its title. Rows without a title: one section. */
+  sections: readonly { title?: string; rows: readonly T[] }[]
   renderRow: (row: T) => ReactElement
   /** Above the rows, and scrolls with them. */
   header?: ReactElement
@@ -22,7 +24,7 @@ export interface RowListProps<T extends { id: string }> {
  * drawn. For a few settings, use `List`.
  */
 export function RowList<T extends { id: string }>({
-  rows,
+  sections,
   renderRow,
   header,
   empty,
@@ -40,26 +42,33 @@ export function RowList<T extends { id: string }>({
   }
 
   return (
-    <FlatList
-      data={rows}
+    <SectionList
+      sections={sections.map(({ title, rows }) => ({ title, data: rows }))}
       keyExtractor={({ id }) => id}
-      renderItem={({ item, index }) => (
+      renderSectionHeader={({ section: { title } }) =>
+        title ? (
+          <Text
+            variant="label"
+            tone="muted"
+            accessibilityRole="header"
+            style={styles.title}
+          >
+            {title}
+          </Text>
+        ) : null
+      }
+      renderSectionFooter={() => <View style={styles.between} />}
+      stickySectionHeadersEnabled={false}
+      renderItem={({ item, index, section }) => (
         <View
           style={[
             styles.row,
             { backgroundColor: colors.card },
             index === 0 && styles.first,
-            index === rows.length - 1 && styles.last,
+            index === section.data.length - 1 && styles.last,
           ]}
         >
           {renderRow(item)}
-        </View>
-      )}
-      ItemSeparatorComponent={() => (
-        <View style={{ backgroundColor: colors.card }}>
-          <View
-            style={[styles.separator, { backgroundColor: colors.border }]}
-          />
         </View>
       )}
       ListHeaderComponent={header}
@@ -99,5 +108,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: corner.card,
     borderCurve: 'continuous',
   },
-  separator: { height: StyleSheet.hairlineWidth, marginLeft: space.lg },
+  title: { marginBottom: space.sm, marginLeft: space.xs },
+  between: { height: space.xl },
 })
