@@ -1,17 +1,22 @@
 import type { NoteDto } from '@temply/api-client'
-import { Button, ConfirmDialog, Segmented } from '@temply/ui'
+import { Button, ConfirmDialog } from '@temply/ui'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Screen } from '#/components/Screen'
 import { NoteDays } from './NoteDays'
 import { NoteDialog } from './NoteDialog'
-import { NoteSearchField } from './NoteSearchField'
+import { NoteTools } from './NoteTools'
 import type { NoteSearch } from './note-search'
 import { useNoteSummary } from './use-note-summary'
 import { useNotes } from './use-notes'
 
 const counted = (total: number) =>
   total > 1 ? `${total} notes` : total === 1 ? '1 note' : 'Aucune note'
+
+function nothing({ search, state }: NoteSearch) {
+  if (search) return 'Aucune note trouvée'
+  return state ? 'Aucune note faite' : 'Rien à faire'
+}
 
 const round = 'size-[44px] rounded-full'
 
@@ -64,40 +69,17 @@ export function NoteList({
           <p role="status" className="sr-only">
             {items && !busy && !failed ? counted(total) : ''}
           </p>
-          {searching || words ? (
-            <NoteSearchField
-              value={words ?? ''}
-              onChange={(next) =>
-                onSearch({ search: next || undefined, state })
-              }
-              onClose={() => {
-                setSearching(false)
-                onSearch({ state })
-              }}
-            />
-          ) : (
-            <Segmented
-              label="Notes à montrer"
-              value={state ?? 'open'}
-              options={[
-                { value: 'open', label: 'À faire', count: summary?.open },
-                { value: 'done', label: 'Faites', count: summary?.done },
-              ]}
-              onChange={(next) =>
-                onSearch({ state: next === 'done' ? next : undefined })
-              }
-            />
-          )}
+          <NoteTools
+            search={search}
+            summary={summary}
+            searching={searching}
+            onSearch={onSearch}
+            onClose={() => setSearching(false)}
+          />
           <NoteDays
             notes={notes}
             date={state === 'done' && !words ? 'doneAt' : 'createdAt'}
-            empty={
-              words
-                ? 'Aucune note trouvée'
-                : state
-                  ? 'Aucune note faite'
-                  : 'Rien à faire'
-            }
+            empty={nothing(search)}
             onOpen={setOpen}
           />
           {items && items.length < total && !failed && (
