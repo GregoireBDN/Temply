@@ -83,6 +83,12 @@ for (const platforms of ['web', 'web+mobile'])
       assert.equal(JSON.parse(read(ORIGIN_FILE)).commit, 'abc123')
     })
 
+    it('signs in from its header, without the demo of the template', () => {
+      const header = read('apps/web/src/components/Header.tsx')
+      assert.match(header, /<Link to=\{ROUTES\.auth\}>Se connecter<\/Link>/)
+      assert.doesNotMatch(header, /démo/)
+    })
+
     it('has the mobile app only when asked', () => {
       const mobile = [...files.keys()].some((path) =>
         /^(apps\/mobile|packages\/ui-native)\//.test(path),

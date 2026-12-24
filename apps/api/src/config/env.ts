@@ -86,6 +86,15 @@ const envSchema = z.object({
   /** Bundle identifiers of the iOS apps, separated by commas. */
   APPLE_NATIVE_CLIENT_IDS: idList,
 
+  /**
+   * Offers one account shared by every visitor, without a password. For the
+   * previews and the staging; `deploy/deploy.sh` turns it off in production.
+   */
+  DEMO_ACCOUNT: z
+    .string()
+    .optional()
+    .transform((value) => value === 'true'),
+
   // SMTP — dev defaults target the Mailpit container.
   SMTP_HOST: z.string().min(1).default('localhost'),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),

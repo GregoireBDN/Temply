@@ -14,6 +14,8 @@ export const THROTTLE_LIMITS = {
   login: 5,
   /** Two requests for each sign-in, and nothing to guess. */
   passkey: 20,
+  /** Nothing to guess either, and several visitors behind one address. */
+  demo: 20,
   register: 5,
   forgotPassword: 3,
   resendVerification: 3,

@@ -38,6 +38,11 @@ export default function LandingPage() {
           <div className="mt-1 flex flex-wrap items-center gap-x-6 gap-y-3 pb-6 sm:pb-8">
             <LookPicker look={look} onChange={setLook} />
             <Command name={app} />
+            <p className="text-muted-foreground max-w-[60ch] text-[16px] leading-snug">
+              La démo, c’est l’app que vous recevez avant d’y mettre votre idée.
+              Connectez-vous pour voir ses réglages, ses appareils et ses
+              notifications.
+            </p>
           </div>
         </div>
         <Screens name={app} />
