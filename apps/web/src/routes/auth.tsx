@@ -91,6 +91,7 @@ function AuthPage() {
           {mode === 'login' && demo && <DemoSignIn />}
           {mode === 'login' && (
             <LoginForm
+              quiet={demo}
               onSwitchToForgot={() => setMode('forgot')}
               onChallenge={(value) => {
                 setChallenge(value)
