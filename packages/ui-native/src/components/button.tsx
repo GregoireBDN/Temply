@@ -1,8 +1,9 @@
-import { useState } from 'react'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { haptics } from '../haptics'
 import { TOUCH_TARGET, corner, space, useTheme } from '../theme'
 import type { Theme } from '../theme'
+import { usePress } from '../use-press'
+import type { PressAction } from '../use-press'
 import { PressableScale } from './pressable-scale'
 import { Text } from './text'
 
@@ -10,12 +11,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'destructive'
 
 export interface ButtonProps {
   children: string
-  /**
-   * May return a promise: the button shows it is working and ignores other
-   * presses, then vibrates for success (`true`) or failure (`false` or an
-   * error). Return nothing for a plain press.
-   */
-  onPress: () => void | Promise<boolean | void>
+  onPress: PressAction
   variant?: Variant
   disabled?: boolean
 }
@@ -39,27 +35,10 @@ export function Button({
   disabled = false,
 }: ButtonProps) {
   const { surface, label } = palette(useTheme(), variant)
-  const [busy, setBusy] = useState(false)
-
-  async function press() {
-    if (busy) return
-    if (variant === 'destructive') haptics.warning()
-    else haptics.press()
-
-    const result = onPress()
-    if (!(result instanceof Promise)) return
-    setBusy(true)
-    try {
-      const done = await result
-      if (done === true) haptics.success()
-      if (done === false) haptics.error()
-    } catch (error) {
-      haptics.error()
-      throw error
-    } finally {
-      setBusy(false)
-    }
-  }
+  const { busy, press } = usePress(
+    onPress,
+    variant === 'destructive' ? haptics.warning : haptics.press,
+  )
 
   return (
     <PressableScale
@@ -67,7 +46,7 @@ export function Button({
       accessibilityLabel={children}
       accessibilityState={{ disabled, busy }}
       disabled={disabled}
-      onPress={() => void press()}
+      onPress={press}
       style={[
         styles.button,
         { backgroundColor: surface },

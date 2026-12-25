@@ -4,6 +4,8 @@ import {
   Card,
   CheckRow,
   EmptyState,
+  Line,
+  LineAction,
   List,
   ListRow,
   Notice,
@@ -84,6 +86,17 @@ export default function ComponentsScreen() {
       </View>
       <View style={{ gap: space.md }}>
         <Text variant="heading">Surfaces</Text>
+        <List title="Des lignes">
+          <Line
+            label="Nom"
+            action={
+              <LineAction onPress={() => work(true)}>Modifier</LineAction>
+            }
+          >
+            Camille
+          </Line>
+          <Line label="Email vérifié">camille@example.com</Line>
+        </List>
         <Card>
           <Text variant="label">Une carte</Text>
           <Text tone="muted">Elle regroupe ce qui va ensemble.</Text>

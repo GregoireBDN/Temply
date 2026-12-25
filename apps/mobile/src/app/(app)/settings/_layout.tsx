@@ -5,9 +5,10 @@ export default function SettingsLayout() {
     <TabStack
       title="Réglages"
       screens={{
-        name: 'Votre nom',
-        devices: 'Appareils',
+        'confirm-email': 'Confirmer votre email',
         notifications: 'Notifications',
+        'second-factor': 'Double vérification',
+        'recovery-codes': 'Codes de secours',
       }}
     />
   )
