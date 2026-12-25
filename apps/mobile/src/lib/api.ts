@@ -1,6 +1,7 @@
 import {
   authControllerMe,
   client,
+  installConfirmation,
   installSessionRefresh,
   nativeAuthControllerHandoff,
   nativeAuthControllerLogin,
@@ -23,6 +24,7 @@ import type {
 } from '@temply/api-client'
 import Constants from 'expo-constants'
 import { Platform } from 'react-native'
+import { checkIdentity } from './identity-check'
 import * as tokens from './session-tokens'
 
 const API_PORT = 4000
@@ -84,6 +86,7 @@ client.setConfig({
 })
 client.interceptors.request.use(authorize)
 installSessionRefresh(client, { renew, prepareReplay: authorize })
+installConfirmation(client, checkIdentity, { prepareReplay: authorize })
 
 export type BrowserWay = OAuthProvidersDto['web'][number] | 'passkey'
 

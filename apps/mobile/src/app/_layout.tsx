@@ -15,6 +15,7 @@ import type { ReactNode } from 'react'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
+import { useSheetOptions } from '@/components/sheet-options'
 import { SessionProvider, useSession } from '@/lib/session'
 import { restoreVibrations } from '@/lib/vibrations'
 
@@ -45,17 +46,25 @@ function App() {
         {status === 'offline' ? (
           <Offline onRetry={reload} />
         ) : (
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Protected guard={status === 'signed-in'}>
-              <Stack.Screen name="(app)" />
-            </Stack.Protected>
-            <Stack.Protected guard={status === 'signed-out'}>
-              <Stack.Screen name="(auth)" />
-            </Stack.Protected>
-          </Stack>
+          <Screens signedIn={status === 'signed-in'} />
         )}
       </NavigationColors>
     </ThemeProvider>
+  )
+}
+
+function Screens({ signedIn }: { signedIn: boolean }) {
+  const sheet = useSheetOptions()
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(app)" />
+        <Stack.Screen name="identity" options={sheet} />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
   )
 }
 
