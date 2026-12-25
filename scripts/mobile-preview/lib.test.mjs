@@ -1,0 +1,89 @@
+// node --test scripts/mobile-preview/lib.test.mjs
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  MARKER,
+  STAGING_CHANNEL,
+  apiOrigin,
+  appAddress,
+  channelOf,
+  commentBody,
+  publishedConfig,
+  pullOf,
+  stagingSummary,
+  testSteps,
+} from './lib.mjs'
+
+const published = {
+  name: 'Temply',
+  projectId: '00000000-0000-4000-8000-000000000001',
+  runtimeVersion: 'exposdk:58.0.0',
+  channel: 'pr-12',
+}
+
+test('only a channel named by this tool belongs to a pull request', () => {
+  assert.equal(pullOf(channelOf(12)), 12)
+  for (const name of [STAGING_CHANNEL, 'main', 'pr-', 'pr-0', 'pr-12-old'])
+    assert.equal(pullOf(name), null)
+})
+
+test('the app talks to its own preview only when the API changes', () => {
+  const servers = { preview: 'https://preview', staging: 'https://staging' }
+  for (const file of ['apps/api/src/main.ts', 'packages/shared/src/a.ts'])
+    assert.equal(apiOrigin([file], servers), 'https://preview')
+  assert.equal(
+    apiOrigin(['apps/mobile/a.tsx', 'packages/ui/a.tsx'], servers),
+    'https://staging',
+  )
+})
+
+test('the published config is made for Expo Go and holds no local path', () => {
+  const { expo } = publishedConfig({
+    name: 'Temply',
+    slug: 'temply',
+    sdkVersion: '58.0.0',
+    plugins: ['expo-router'],
+    _internal: { projectRoot: '/home' },
+  })
+  assert.deepEqual(expo, {
+    name: 'Temply',
+    slug: 'temply',
+    sdkVersion: '58.0.0',
+    runtimeVersion: 'exposdk:58.0.0',
+  })
+})
+
+test('the address asks for the latest version of the channel', () => {
+  assert.equal(
+    appAddress(published),
+    'exp://u.expo.dev/00000000-0000-4000-8000-000000000001?runtime-version=exposdk%3A58.0.0&channel-name=pr-12',
+  )
+})
+
+test('the steps are the « À tester » section, without its comments', () => {
+  const body =
+    '## Aperçu\r\nTitre\r\n\r\n## À tester\r\n<!-- aide -->\r\n1. Accueil → le mois\r\n2. « + » → le clavier\r\n\r\n## How tested\r\nx'
+  assert.equal(testSteps(body), '1. Accueil → le mois\n2. « + » → le clavier')
+  assert.equal(testSteps('## Summary\nx'), '')
+  assert.equal(testSteps(null), '')
+})
+
+test('the comment carries the code, the server and the steps', () => {
+  const shared = { published, commit: 'abcdef1234', server: 'https://s' }
+  const body = commentBody({ ...shared, steps: '1. Accueil' })
+  assert.ok(body.startsWith(MARKER))
+  assert.ok(body.includes('channel=pr-12"'))
+  assert.ok(body.includes('`abcdef1`'))
+  assert.ok(body.endsWith('**À tester**\n\n1. Accueil'))
+  assert.ok(!commentBody({ ...shared, steps: '' }).includes('À tester'))
+})
+
+test("the summary of main's app gives the address of the staging channel", () => {
+  const body = stagingSummary({
+    published: { ...published, channel: STAGING_CHANNEL },
+    commit: '0123456789abcdef',
+    server: 'https://staging',
+  })
+  assert.match(body, /channel-name=staging`/)
+  assert.match(body, /Commit `0123456`, serveur https:\/\/staging /)
+})

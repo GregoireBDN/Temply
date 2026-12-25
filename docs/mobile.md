@@ -20,6 +20,28 @@ L'app trouve l'API toute seule : elle appelle l'ordinateur qui la sert, sur le p
 - **Le QR code n'ouvre rien** : accepte l'accès au réseau local demandé par Expo Go (Réglages › Expo Go › Réseau local).
 - **« SDK incompatible »** : Expo Go ne suit que la dernière version d'Expo. Mets l'app à jour, ou passe par une version de développement.
 
+## L'essayer sans ordinateur
+
+`mobile-preview.yml` publie l'app sur Expo, d'où Expo Go l'ouvre. Il faut Tailscale sur l'iPhone, pour joindre le serveur.
+
+| App              | Publiée                                           | Où trouver son code QR                                           | Serveur                                            |
+| ---------------- | ------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------- |
+| **Staging**      | à chaque arrivée sur `main` qui la change         | résumé du dernier run de **Actions › Mobile preview** sur `main` | le staging                                         |
+| **Pull request** | à chaque commit, si l'app ou `ui-native` y change | commentaire de la PR                                             | le staging, ou l'aperçu de la PR si l'API y change |
+
+Le code QR ne change pas d'une version à l'autre : fermez l'app et rouvrez-la. Celui du staging change seulement avec la version du SDK d'Expo. L'app d'une PR s'efface à sa fermeture. Quand elle utilise l'aperçu de la PR, celui-ci doit être lancé.
+
+Expo reçoit le code de l'app, jamais un compte ni un mot de passe : ils vont du téléphone à votre serveur.
+
+À faire une fois, en plus de la [mise en ligne](deploy.md) et de sa variable `PREVIEW_DOMAIN` :
+
+1. Sur [expo.dev › Access tokens](https://expo.dev/settings/access-tokens), créez un jeton limité à votre compte, rôle **Developer**.
+2. Dans GitHub, **Settings › Secrets and variables › Actions › Secrets**, ajoutez-le sous le nom `EXPO_TOKEN`.
+3. Sur l'iPhone, connectez Expo Go au même compte.
+4. Lancez **Actions › Mobile preview › Run workflow**. Le premier run crée le projet Expo, au nom du `slug` d'`app.json`.
+
+Pour l'éteindre, supprimez le secret et révoquez le jeton. `eas-cli` a son propre lockfile, dans `scripts/mobile-preview/`, pour ne pas mêler ses paquets à ceux de l'app.
+
 ## Sans Expo Go
 
 `pnpm --filter @temply/mobile ios` compile l'app avec Xcode sur un Mac et l'installe sur le simulateur, ou sur l'iPhone avec `--device`. Un compte Apple gratuit suffit, mais l'app expire au bout de 7 jours. Il faudra cette voie dès qu'une librairie avec son propre code natif sera ajoutée.

@@ -85,6 +85,8 @@ const MOBILE_ONLY = [
   /^packages\/ui-native\//,
   /^packages\/config-typescript\/react-native\.json$/,
   /^docs\/mobile\.md$/,
+  /^scripts\/mobile-preview\//,
+  /^\.github\/workflows\/mobile-preview\.yml$/,
 ]
 
 /** Written over the template's: the template's own talk about the template. */
