@@ -33,7 +33,7 @@ Le bouton apparaît sur iPhone et iPad, et marche dans Expo Go sans réglage tan
 
 ## Se connecter avec Google ou une passkey
 
-L'app ouvre la page du site dans le navigateur du téléphone, puis revient seule : aucun identifiant de plus à créer chez Google, aucun domaine à associer, et cela marche dans Expo Go sur iPhone. Il faut que l'app et le site aient la même adresse, en HTTPS (`EXPO_PUBLIC_API_URL` et `APP_URL`), et que `scheme` dans `app.json` soit égal à `APP_SCHEME` côté API. Les passkeys s'ajoutent sur le site, dans le profil.
+L'app ouvre la page du site dans le navigateur du téléphone, puis revient seule : aucun identifiant de plus à créer chez Google, aucun domaine à associer, et cela marche dans Expo Go sur iPhone. Il faut que l'app et le site aient la même adresse, en HTTPS (`EXPO_PUBLIC_API_URL` et `APP_URL`), et que `scheme` dans `app.json` soit égal à `APP_SCHEME` côté API. Les passkeys s'ajoutent sur le site : Réglages › Passkeys › « Ajouter » l'ouvre, et l'app sait les supprimer.
 
 L'App Store impose la connexion Apple à une app qui propose celle de Google.
 
@@ -71,6 +71,10 @@ Un panneau qui monte du bas est celui du système, avec son glissement pour ferm
 3. Ouvrez-le avec `router.push`, fermez-le avec `router.back`.
 
 Il prend la hauteur de son contenu : pas de `flex: 1` dedans. L'exemple est `src/app/(app)/components/sheet.tsx`.
+
+## Demander « Est-ce bien vous ? »
+
+Une route de l'API protégée par `ConfirmedGuard` ouvre ce panneau toute seule (`src/app/identity.tsx`), puis la demande repart : l'écran n'a rien à faire. Si la personne le ferme, l'écran reçoit un 403, que `succeeded` (`src/lib/refusals.ts`) laisse sans message.
 
 ## Changer le style
 
