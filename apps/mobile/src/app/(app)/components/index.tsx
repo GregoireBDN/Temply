@@ -17,6 +17,7 @@ import {
   Switch,
   Text,
   TextField,
+  TimeRow,
   space,
 } from '@temply/ui-native'
 import { useRouter } from 'expo-router'
@@ -38,6 +39,7 @@ export default function ComponentsScreen() {
   const router = useRouter()
   const [view, setView] = useState<(typeof VIEWS)[number]['value']>('day')
   const [on, setOn] = useState(true)
+  const [minute, setMinute] = useState(480)
   const [ticked, setTicked] = useState(false)
   return (
     <Screen>
@@ -52,6 +54,9 @@ export default function ComponentsScreen() {
         </Button>
         <Button variant="destructive" onPress={() => undefined}>
           Destructif
+        </Button>
+        <Button variant="ink" onPress={() => undefined}>
+          Sur une bande de couleur
         </Button>
         <Button disabled onPress={() => undefined}>
           Désactivé
@@ -72,6 +77,7 @@ export default function ComponentsScreen() {
               <Switch label="Interrupteur" value={on} onValueChange={setOn} />
             }
           />
+          <TimeRow label="Une heure" minute={minute} onChange={setMinute} />
           <ListRow label="Une valeur" value="Un texte très long à droite" />
           <ListRow label="Une action" onPress={() => undefined} />
           <SwipeRow action="Effacer" onAction={() => undefined}>

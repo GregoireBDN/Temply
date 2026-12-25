@@ -32,6 +32,8 @@ describe('Demo account', () => {
   let db: DatabaseService['db']
 
   const signIn = () => app.inject({ method: 'POST', url: '/api/auth/demo' })
+  const signInOnPhone = (headers = {}) =>
+    app.inject({ method: 'POST', url: '/api/auth/native/demo', headers })
   const demoUsers = () =>
     db.select().from(usersTable).where(eq(usersTable.email, DEMO_USER.email))
   const forget = () =>
@@ -65,6 +67,7 @@ describe('Demo account', () => {
     const res = await signIn()
     expect(res.statusCode).toBe(404)
     expect(res.cookies).toEqual([])
+    expect((await signInOnPhone()).statusCode).toBe(404)
     expect(await demoUsers()).toEqual([])
   })
 
@@ -84,6 +87,22 @@ describe('Demo account', () => {
     })
     expect(me.json()).toMatchObject(DEMO_USER)
     expect(me.json()).toHaveProperty('emailVerifiedAt', expect.any(String))
+  })
+
+  it('gives the mobile app its tokens, and a browser nothing', async () => {
+    env.DEMO_ACCOUNT = true
+    const res = await signInOnPhone({ 'x-app-platform': 'ios' })
+    expect(res.statusCode).toBe(200)
+    expect(res.cookies).toEqual([])
+    const me = await app.inject({
+      url: '/api/auth/me',
+      headers: { authorization: `Bearer ${res.json().accessToken}` },
+    })
+    expect(me.json()).toMatchObject(DEMO_USER)
+
+    const browser = await signInOnPhone({ origin: env.APP_URL })
+    expect(browser.statusCode).toBe(403)
+    expect(browser.json()).not.toHaveProperty('accessToken')
   })
 
   it('comes back after a visitor deleted or renamed it', async () => {

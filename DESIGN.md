@@ -155,7 +155,7 @@ Calme et lisible : un fond légèrement teinté, des cartes un peu plus claires,
 - Un écran dit chaque chose une seule fois. Si le titre, le champ et le bouton suffisent, n'ajoutez pas de phrase d'explication.
 - Sur téléphone, l'accueil défile comme sur ordinateur. Une image coupée en bas de l'écran annonce une suite : elle doit exister.
 - L'accueil montre la chose qui marche au lieu de la décrire : pas de rangée de cartes à icône, pas de dégradé, pas de halo, pas d'étiquette au-dessus du titre. Avec la connexion et la barre du haut, c'est le seul endroit où `primary` remplit une bande.
-- La connexion est faite de bandes pleine largeur, jamais d'une carte centrée : une par façon d'entrer, dans les couleurs des trois exemplaires du logo (`primary` entier, à 50 %, à 22 %). Le bouton du formulaire y est en `foreground`. Le libellé vit dans le champ et l'erreur à côté de lui, pour que rien ne bouge (`components/auth/bands.tsx`, `BandField.tsx`).
+- La connexion est faite de bandes pleine largeur, jamais d'une carte centrée : une par façon d'entrer, dans les couleurs des trois exemplaires du logo (`primary` entier, à 50 %, à 22 %). Le bouton du formulaire y est en `foreground`. Le libellé vit dans le champ et l'erreur à côté de lui, pour que rien ne bouge (`components/auth/bands.tsx`, `BandField.tsx`). Sur mobile aussi (mêmes noms) : le message d'un échec vient en dernier, sous le bouton, et la barre du système prend la couleur du titre.
 - Un bouton dit ce qu'il fait : « Enregistrer », « Supprimer mon compte », jamais « OK ».
 - Une erreur dit ce qui s'est passé et quoi faire.
 
@@ -206,4 +206,5 @@ Une vibration confirme un geste, jamais un défilement ni un affichage. Elles vi
 | Composants propres à l'app | `apps/web/src/components`                        | `apps/mobile/src/components`                        |
 | Barre d'onglets            | `TabBar`                                         | Les onglets natifs, dans `(app)/_layout`            |
 | Panneau                    | `Sheet`, avec `SheetBody` pour ce qui défile     | Une route dans `sheets` de `TabStack`, avec `Sheet` |
+| Choisir une heure          | `LineInput type="time"`                          | `TimeRow`, avec le sélecteur du système             |
 | Confirmation               | `ConfirmDialog`, un panneau du bas sur téléphone | `Alert` du système                                  |

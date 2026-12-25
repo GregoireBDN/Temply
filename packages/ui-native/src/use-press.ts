@@ -1,20 +1,23 @@
 import { useState } from 'react'
 import { haptics } from './haptics'
 
-/**
- * What a press may answer: nothing for a plain press, or a promise. It then
- * shows it is working and ignores other presses, and vibrates for success
- * (`true`) or failure (`false` or an error).
- */
 export type PressAction = () => void | Promise<boolean | void>
 
-export function usePress(onPress: PressAction, start = haptics.press) {
+/**
+ * What every pressable of the app does: it vibrates, shows it is working while
+ * a promise runs, ignores other presses meanwhile, then vibrates for the result.
+ */
+export function usePress(
+  action: PressAction,
+  feedback: 'press' | 'warning' = 'press',
+) {
   const [busy, setBusy] = useState(false)
 
-  async function press() {
+  async function run() {
     if (busy) return
-    start()
-    const result = onPress()
+    haptics[feedback]()
+
+    const result = action()
     if (!(result instanceof Promise)) return
     setBusy(true)
     try {
@@ -29,5 +32,5 @@ export function usePress(onPress: PressAction, start = haptics.press) {
     }
   }
 
-  return { busy, press: () => void press() }
+  return { busy, press: () => void run() }
 }

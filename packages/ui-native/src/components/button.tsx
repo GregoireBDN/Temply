@@ -1,5 +1,4 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
-import { haptics } from '../haptics'
 import { TOUCH_TARGET, corner, space, useTheme } from '../theme'
 import type { Theme } from '../theme'
 import { usePress } from '../use-press'
@@ -7,10 +6,16 @@ import type { PressAction } from '../use-press'
 import { PressableScale } from './pressable-scale'
 import { Text } from './text'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'destructive'
+/** `ink`: on a coloured band, where `primary` would not stand out. */
+type Variant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 'ink'
 
 export interface ButtonProps {
   children: string
+  /**
+   * May return a promise: the button shows it is working and ignores other
+   * presses, then vibrates for success (`true`) or failure (`false` or an
+   * error). Return nothing for a plain press.
+   */
   onPress: PressAction
   variant?: Variant
   disabled?: boolean
@@ -25,6 +30,7 @@ function palette({ colors }: Theme, variant: Variant) {
       surface: colors.destructive,
       label: colors.destructiveForeground,
     },
+    ink: { surface: colors.foreground, label: colors.background },
   }[variant]
 }
 
@@ -37,7 +43,7 @@ export function Button({
   const { surface, label } = palette(useTheme(), variant)
   const { busy, press } = usePress(
     onPress,
-    variant === 'destructive' ? haptics.warning : haptics.press,
+    variant === 'destructive' ? 'warning' : 'press',
   )
 
   return (

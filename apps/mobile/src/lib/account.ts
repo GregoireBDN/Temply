@@ -7,11 +7,27 @@ import {
   confirmControllerWithCode,
   confirmControllerWithPassword,
 } from '@temply/api-client'
+import { CODE_LENGTH } from '@temply/ui-native'
 import { failure } from './api'
 import type { SignInResult } from './api'
 
 /** The API's own minimum (`PasswordField`). */
 export const PASSWORD_MIN = 8
+
+const EMAIL = /^\S+@\S+\.\S+$/
+
+/** What to write in a field that is not right yet. */
+export const checks = {
+  filled: (value: string) => (value.trim() ? undefined : 'Obligatoire'),
+  email: (value: string) =>
+    EMAIL.test(value.trim()) ? undefined : 'Email invalide',
+  newPassword: (value: string) =>
+    value.length < PASSWORD_MIN
+      ? `${PASSWORD_MIN} caractères minimum`
+      : undefined,
+  code: (value: string) =>
+    value.length < CODE_LENGTH ? `${CODE_LENGTH} chiffres` : undefined,
+}
 
 const WRONG_CODE = {
   400: 'Code incorrect ou expiré.',
