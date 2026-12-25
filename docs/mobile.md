@@ -24,6 +24,10 @@ L'app trouve l'API toute seule : elle appelle l'ordinateur qui la sert, sur le p
 
 `pnpm --filter @temply/mobile ios` compile l'app avec Xcode sur un Mac et l'installe sur le simulateur, ou sur l'iPhone avec `--device`. Un compte Apple gratuit suffit, mais l'app expire au bout de 7 jours. Il faudra cette voie dès qu'une librairie avec son propre code natif sera ajoutée.
 
+## Ouvrir la démo
+
+Avec `DEMO_ACCOUNT=true` côté API, l'écran de connexion propose « Démo » : un compte rempli de données inventées, sans rien saisir. La bande ne s'affiche pas sur un serveur qui ne le propose pas.
+
 ## Se connecter avec Apple
 
 Le bouton apparaît sur iPhone et iPad, et marche dans Expo Go sans réglage tant que l'API tourne en développement. Pour une app compilée :

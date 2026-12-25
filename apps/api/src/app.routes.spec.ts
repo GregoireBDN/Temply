@@ -41,6 +41,7 @@ const PUBLIC_ROUTES = [
   'POST /api/auth/second-step',
   'POST /api/auth/refresh',
   'POST /api/auth/logout',
+  'POST /api/auth/native/demo',
   'POST /api/auth/native/register',
   'POST /api/auth/native/login',
   'POST /api/auth/native/second-step',

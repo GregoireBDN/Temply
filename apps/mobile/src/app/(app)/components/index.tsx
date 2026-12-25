@@ -53,6 +53,9 @@ export default function ComponentsScreen() {
         <Button variant="destructive" onPress={() => undefined}>
           Destructif
         </Button>
+        <Button variant="ink" onPress={() => undefined}>
+          Sur une bande de couleur
+        </Button>
         <Button disabled onPress={() => undefined}>
           Désactivé
         </Button>
