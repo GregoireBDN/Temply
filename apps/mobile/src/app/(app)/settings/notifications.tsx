@@ -7,6 +7,7 @@ import {
 import type {
   KindSettingDto,
   NotificationSettingsDto,
+  QuietHoursDto,
 } from '@temply/api-client'
 import {
   Button,
@@ -16,18 +17,17 @@ import {
   Screen,
   SkeletonList,
   Switch,
+  TimeRow,
   haptics,
 } from '@temply/ui-native'
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, Linking } from 'react-native'
 import { pushAvailable, turnPushOff, turnPushOn } from '@/lib/push'
 
-const HOUR = 60
-
-const toTime = (minute: number) =>
-  [Math.floor(minute / HOUR), minute % HOUR]
-    .map((part) => String(part).padStart(2, '0'))
-    .join(':')
+const BOUNDS = [
+  { key: 'startMinute', label: 'De' },
+  { key: 'endMinute', label: 'À' },
+] as const
 
 function askInSettings() {
   Alert.alert('Notifications refusées', undefined, [
@@ -81,7 +81,8 @@ export default function NotificationsScreen() {
     setSettings((now) => now && { ...now, ...next })
     if (await request()) return
     haptics.error()
-    show(await notificationControllerSettings())
+    // Without network, what was there before the choice.
+    if (!show(await notificationControllerSettings())) setSettings(settings)
     setError('Le réglage n’a pas été enregistré.')
   }
 
@@ -99,10 +100,10 @@ export default function NotificationsScreen() {
     )
   }
 
-  const saveQuietHours = (enabled: boolean) => {
+  const saveQuietHours = (next: Partial<QuietHoursDto>) => {
     const changed = {
       ...quietHours,
-      enabled,
+      ...next,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }
     return save({ quietHours: changed }, async () => {
@@ -158,19 +159,24 @@ export default function NotificationsScreen() {
       <List>
         <ListRow
           label="Heures calmes"
-          value={
-            quietHours.enabled
-              ? `${toTime(quietHours.startMinute)} – ${toTime(quietHours.endMinute)}`
-              : undefined
-          }
           trailing={
             <Switch
               label="Heures calmes"
               value={quietHours.enabled}
-              onValueChange={(enabled) => void saveQuietHours(enabled)}
+              onValueChange={(enabled) => void saveQuietHours({ enabled })}
             />
           }
         />
+        {quietHours.enabled
+          ? BOUNDS.map(({ key, label }) => (
+              <TimeRow
+                key={key}
+                label={label}
+                minute={quietHours[key]}
+                onChange={(minute) => void saveQuietHours({ [key]: minute })}
+              />
+            ))
+          : null}
       </List>
     </Screen>
   )

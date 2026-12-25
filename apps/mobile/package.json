@@ -14,6 +14,7 @@
     "doctor": "expo install --check"
   },
   "dependencies": {
+    "@react-native-community/datetimepicker": "9.2.1",
     "@temply/api-client": "workspace:*",
     "@temply/ui-native": "workspace:*",
     "expo": "~58.1.0",
