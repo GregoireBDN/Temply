@@ -1,5 +1,5 @@
-import { useTheme } from '@temply/ui-native'
 import { Stack } from 'expo-router'
+import { useSheetOptions } from './sheet-options'
 
 /** The screens of one tab, with the system's large title. */
 export function TabStack({
@@ -13,7 +13,7 @@ export function TabStack({
   /** Routes that rise from the bottom; their content is a `Sheet`. */
   sheets?: string[]
 }) {
-  const { colors } = useTheme()
+  const sheet = useSheetOptions()
   return (
     <Stack>
       <Stack.Screen name="index" options={{ title, headerLargeTitle: true }} />
@@ -21,17 +21,7 @@ export function TabStack({
         <Stack.Screen key={name} name={name} options={{ title: screenTitle }} />
       ))}
       {sheets.map((name) => (
-        <Stack.Screen
-          key={name}
-          name={name}
-          options={{
-            presentation: 'formSheet',
-            sheetAllowedDetents: 'fitToContents',
-            sheetGrabberVisible: true,
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.popover },
-          }}
-        />
+        <Stack.Screen key={name} name={name} options={sheet} />
       ))}
     </Stack>
   )

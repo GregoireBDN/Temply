@@ -21,6 +21,8 @@ import { Alert, View } from 'react-native'
 import { useSession } from '@/lib/session'
 import { useVibrations } from '@/lib/vibrations'
 
+const HTTP_FORBIDDEN = 403
+
 const THEMES: { value: ThemeMode; label: string }[] = [
   { value: 'light', label: 'Clair' },
   { value: 'dark', label: 'Sombre' },
@@ -44,6 +46,8 @@ export default function SettingsScreen() {
   async function deleteAccount() {
     const { response } = await profileControllerRemove()
     if (response?.ok) return signOut()
+    // The person closed « Est-ce bien vous ? ».
+    if (response?.status === HTTP_FORBIDDEN) return
     haptics.error()
     setError('Le compte n’a pas pu être supprimé. Réessayez.')
   }
