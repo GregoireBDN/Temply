@@ -206,4 +206,5 @@ Une vibration confirme un geste, jamais un défilement ni un affichage. Elles vi
 | Composants propres à l'app | `apps/web/src/components`                        | `apps/mobile/src/components`                        |
 | Barre d'onglets            | `TabBar`                                         | Les onglets natifs, dans `(app)/_layout`            |
 | Panneau                    | `Sheet`, avec `SheetBody` pour ce qui défile     | Une route dans `sheets` de `TabStack`, avec `Sheet` |
+| Choisir une heure          | `LineInput type="time"`                          | `TimeRow`, avec le sélecteur du système             |
 | Confirmation               | `ConfirmDialog`, un panneau du bas sur téléphone | `Alert` du système                                  |
