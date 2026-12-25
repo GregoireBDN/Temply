@@ -15,7 +15,6 @@ export function List({
   children: ReactNode
 }) {
   const { colors } = useTheme()
-  const rows = Children.toArray(children)
   return (
     <View style={styles.section}>
       {title ? (
@@ -29,19 +28,26 @@ export function List({
         </Text>
       ) : null}
       <View style={[styles.card, { backgroundColor: colors.card }]}>
-        {rows.map((row, index) => (
-          <Fragment key={index}>
-            {index > 0 ? (
-              <View
-                style={[styles.separator, { backgroundColor: colors.border }]}
-              />
-            ) : null}
-            {row}
-          </Fragment>
-        ))}
+        <Rows>{children}</Rows>
       </View>
     </View>
   )
+}
+
+/**
+ * A hairline between two rows. A component that gives several rows to a `List`
+ * puts them in a `Rows`, since the list only sees one child.
+ */
+export function Rows({ children }: { children: ReactNode }) {
+  const { colors } = useTheme()
+  return Children.toArray(children).map((row, index) => (
+    <Fragment key={index}>
+      {index > 0 ? (
+        <View style={[styles.separator, { backgroundColor: colors.border }]} />
+      ) : null}
+      {row}
+    </Fragment>
+  ))
 }
 
 export interface ListRowProps {

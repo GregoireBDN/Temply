@@ -166,6 +166,9 @@ export function browserPage(way: BrowserWay, challenge: string): string {
   return `${baseUrl}${page}?app=${challenge}`
 }
 
+/** The settings of the site, for what only a web page can do. */
+export const SITE_SETTINGS = `${baseUrl}/profile`
+
 /** With the code the browser brought back. */
 export async function finishInBrowser(body: HandoffDto): Promise<SignInResult> {
   return open(await nativeAuthControllerHandoff({ body }), {
