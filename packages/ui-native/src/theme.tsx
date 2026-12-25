@@ -1,5 +1,5 @@
-import { colors } from '@temply/tokens'
-import type { NativeColors } from '@temply/tokens'
+import { bands, colors } from '@temply/tokens'
+import type { NativeBands, NativeColors } from '@temply/tokens'
 import { createContext, useContext, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Appearance, useColorScheme } from 'react-native'
@@ -11,11 +11,13 @@ export type ThemeMode = 'light' | 'dark' | 'auto'
 export interface Theme {
   scheme: 'light' | 'dark'
   colors: NativeColors
+  /** Fills of the full-width bands of the sign-in screens. */
+  bands: NativeBands
 }
 
 const themes = {
-  light: { scheme: 'light', colors: colors.light },
-  dark: { scheme: 'dark', colors: colors.dark },
+  light: { scheme: 'light', colors: colors.light, bands: bands.light },
+  dark: { scheme: 'dark', colors: colors.dark, bands: bands.dark },
 } satisfies Record<string, Theme>
 
 const ThemeContext = createContext<Theme>(themes.light)

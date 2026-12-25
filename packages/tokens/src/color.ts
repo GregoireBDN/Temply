@@ -22,6 +22,23 @@ export function shift(color: Oklch, by: { l?: number; c?: number }): Oklch {
   }
 }
 
+/** `share` (0 to 1) of `color` over `base`, like CSS `color-mix(in oklab, …)`. */
+export function mix(color: Oklch, base: Oklch, share: number): Oklch {
+  const [x, y] = [color, base].map(({ c, h }) => {
+    const hue = (h * Math.PI) / 180
+    return { a: c * Math.cos(hue), b: c * Math.sin(hue) }
+  })
+  const between = (top: number, under: number) =>
+    top * share + under * (1 - share)
+  const a = between(x.a, y.a)
+  const b = between(x.b, y.b)
+  return {
+    l: round(between(color.l, base.l)),
+    c: round(Math.hypot(a, b)),
+    h: round((Math.atan2(b, a) * 180) / Math.PI),
+  }
+}
+
 export function toCss({ l, c, h, alpha }: Oklch): string {
   const opacity = alpha === undefined ? '' : ` / ${round(alpha * 100)}%`
   return `oklch(${round(l)} ${round(c)} ${h}${opacity})`

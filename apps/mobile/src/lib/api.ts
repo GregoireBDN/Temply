@@ -2,6 +2,7 @@ import {
   authControllerMe,
   client,
   installConfirmation,
+  demoControllerStatus,
   installSessionRefresh,
   nativeAuthControllerHandoff,
   nativeAuthControllerLogin,
@@ -9,6 +10,7 @@ import {
   nativeAuthControllerRefresh,
   nativeAuthControllerRegister,
   nativeAuthControllerSecondStep,
+  nativeDemoControllerSignIn,
   nativeOAuthControllerSignIn,
   oAuthControllerProviders,
 } from '@temply/api-client'
@@ -124,7 +126,11 @@ export async function signIn(
 ): Promise<SignInResult | { ok: false; challenge: string }> {
   const { data, response } = await nativeAuthControllerLogin({ body })
   if (data?.challenge) return { ok: false, challenge: data.challenge }
-  return open({ data: data?.session, response })
+  return open(
+    { data: data?.session, response },
+    // A password too short to be anybody's is refused before it is compared.
+    { [HTTP_BAD_REQUEST]: 'Email ou mot de passe incorrect.' },
+  )
 }
 
 export async function finishSignIn(body: SecondStepDto): Promise<SignInResult> {
@@ -136,6 +142,16 @@ export async function finishSignIn(body: SecondStepDto): Promise<SignInResult> {
 
 export async function signUp(body: RegisterDto): Promise<SignInResult> {
   return open(await nativeAuthControllerRegister({ body }))
+}
+
+/** Whether this server offers the account every visitor shares. */
+export async function demoAvailable(): Promise<boolean> {
+  const { data } = await demoControllerStatus()
+  return data?.available ?? false
+}
+
+export async function signInDemo(): Promise<SignInResult> {
+  return open(await nativeDemoControllerSignIn())
 }
 
 /** The ways to sign in without a password that this server accepts. */
