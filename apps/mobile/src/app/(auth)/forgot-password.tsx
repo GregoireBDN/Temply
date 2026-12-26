@@ -1,38 +1,28 @@
-import { Button, Notice, Screen, TextField } from '@temply/ui-native'
 import { useRouter } from 'expo-router'
-import { useState } from 'react'
-import { sendPasswordCode } from '@/lib/account'
+import { EmailField } from '@/components/auth/band-field'
+import { BandScreen, FormBand, TitleBand } from '@/components/auth/bands'
+import { checks, sendPasswordCode } from '@/lib/account'
+import { useAuthForm } from '@/lib/use-auth-form'
 
 export default function ForgotPasswordScreen() {
   const router = useRouter()
-  const [email, setEmail] = useState('')
-  const [error, setError] = useState<string>()
-
-  async function submit() {
-    const address = email.trim()
-    const result = await sendPasswordCode(address)
-    setError(result.ok ? undefined : result.message)
-    if (result.ok)
-      router.push({ pathname: '/new-password', params: { email: address } })
-    return result.ok
-  }
+  const form = useAuthForm({ email: checks.email }, async (values) => {
+    const email = values.email.trim()
+    const result = await sendPasswordCode(email)
+    if (result.ok) router.push({ pathname: '/new-password', params: { email } })
+    return result
+  })
 
   return (
-    <Screen>
-      {error ? <Notice tone="error">{error}</Notice> : null}
-      <TextField
-        label="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="email"
-        textContentType="username"
-      />
-      <Button disabled={!email.trim()} onPress={submit}>
-        Recevoir un code
-      </Button>
-    </Screen>
+    <BandScreen>
+      <TitleBand title="Mot de passe oublié" />
+      <FormBand
+        submit="Recevoir un code"
+        onSubmit={form.submit}
+        message={form.message}
+      >
+        <EmailField {...form.field('email')} />
+      </FormBand>
+    </BandScreen>
   )
 }

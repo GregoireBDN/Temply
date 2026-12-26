@@ -928,6 +928,30 @@
         ]
       }
     },
+    "/api/auth/native/demo": {
+      "post": {
+        "operationId": "NativeDemoController_signIn",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokensDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Native auth"
+        ]
+      }
+    },
     "/api/auth/native/identity": {
       "post": {
         "operationId": "NativeOAuthController_signIn",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { contrast, toHex } from './color.ts'
+import { contrast, mix, toHex } from './color.ts'
 import { withDesignTokens } from './design-md.ts'
-import { colors } from './index.ts'
+import { bandColors, colors } from './index.ts'
 import { withLogoColors } from './logo.ts'
 import { emailTokens, withSplashColor } from './outside.ts'
 import { palettes } from './palette.ts'
@@ -16,6 +16,21 @@ describe('toHex', () => {
     [{ l: 1, c: 0, h: 0, alpha: 0.5 }, '#ffffff80'],
   ])('converts %o', (color, hex) => {
     expect(toHex(color)).toBe(hex)
+  })
+})
+
+describe('mix', () => {
+  const [blue, paper] = [palettes.light.primary, palettes.light.background]
+
+  it('goes from one colour to the other', () => {
+    expect(toHex(mix(blue, paper, 1))).toBe(toHex(blue))
+    expect(toHex(mix(blue, paper, 0))).toBe(toHex(paper))
+  })
+
+  it('takes the short way between two hues', () => {
+    const red = { l: 0.5, c: 0.1, h: 340 }
+    const orange = { l: 0.7, c: 0.1, h: 40 }
+    expect(mix(red, orange, 0.5)).toMatchObject({ l: 0.6, h: 10 })
   })
 })
 
@@ -49,6 +64,15 @@ describe.each(['light', 'dark'] as const)('contrast in %s', (scheme) => {
     expect(contrast(palette[text], palette[surface])).toBeGreaterThanOrEqual(
       minimum,
     )
+  })
+})
+
+describe.each(['light', 'dark'] as const)('sign-in bands in %s', (scheme) => {
+  it.each(['middle', 'back'] as const)('reads well on %s', (band) => {
+    const palette = palettes[scheme]
+    expect(
+      contrast(palette.foreground, bandColors(palette)[band]),
+    ).toBeGreaterThanOrEqual(4.5)
   })
 })
 

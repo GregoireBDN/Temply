@@ -21,6 +21,8 @@ type Session = State & {
   /** With the code asked after the password. */
   finishSignIn: typeof api.finishSignIn
   signUp: (...args: Parameters<typeof api.signUp>) => Promise<api.SignInResult>
+  /** The account every visitor shares, with nothing to type. */
+  signInDemo: typeof api.signInDemo
   /** With the phone's own Apple or Google sheet. */
   signInWithIdentity: (
     ...args: Parameters<typeof api.signInWithIdentity>
@@ -76,6 +78,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signIn: (body) => enter(api.signIn(body)),
       finishSignIn: (body) => enter(api.finishSignIn(body)),
       signUp: (body) => enter(api.signUp(body)),
+      signInDemo: () => enter(api.signInDemo()),
       signInWithIdentity: (body) => enter(api.signInWithIdentity(body)),
       finishInBrowser: (body) => enter(api.finishInBrowser(body)),
       signOut: async () => {

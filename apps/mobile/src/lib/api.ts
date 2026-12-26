@@ -1,6 +1,8 @@
 import {
   authControllerMe,
   client,
+  installConfirmation,
+  demoControllerStatus,
   installSessionRefresh,
   nativeAuthControllerHandoff,
   nativeAuthControllerLogin,
@@ -8,6 +10,7 @@ import {
   nativeAuthControllerRefresh,
   nativeAuthControllerRegister,
   nativeAuthControllerSecondStep,
+  nativeDemoControllerSignIn,
   nativeOAuthControllerSignIn,
   oAuthControllerProviders,
 } from '@temply/api-client'
@@ -23,6 +26,7 @@ import type {
 } from '@temply/api-client'
 import Constants from 'expo-constants'
 import { Platform } from 'react-native'
+import { checkIdentity } from './identity-check'
 import * as tokens from './session-tokens'
 
 const API_PORT = 4000
@@ -84,6 +88,7 @@ client.setConfig({
 })
 client.interceptors.request.use(authorize)
 installSessionRefresh(client, { renew, prepareReplay: authorize })
+installConfirmation(client, checkIdentity, { prepareReplay: authorize })
 
 export type BrowserWay = OAuthProvidersDto['web'][number] | 'passkey'
 
@@ -121,7 +126,11 @@ export async function signIn(
 ): Promise<SignInResult | { ok: false; challenge: string }> {
   const { data, response } = await nativeAuthControllerLogin({ body })
   if (data?.challenge) return { ok: false, challenge: data.challenge }
-  return open({ data: data?.session, response })
+  return open(
+    { data: data?.session, response },
+    // A password too short to be anybody's is refused before it is compared.
+    { [HTTP_BAD_REQUEST]: 'Email ou mot de passe incorrect.' },
+  )
 }
 
 export async function finishSignIn(body: SecondStepDto): Promise<SignInResult> {
@@ -135,6 +144,16 @@ export async function signUp(body: RegisterDto): Promise<SignInResult> {
   return open(await nativeAuthControllerRegister({ body }))
 }
 
+/** Whether this server offers the account every visitor shares. */
+export async function demoAvailable(): Promise<boolean> {
+  const { data } = await demoControllerStatus()
+  return data?.available ?? false
+}
+
+export async function signInDemo(): Promise<SignInResult> {
+  return open(await nativeDemoControllerSignIn())
+}
+
 /** The ways to sign in without a password that this server accepts. */
 export async function otherWays(): Promise<OAuthProvidersDto> {
   const { data } = await oAuthControllerProviders()
@@ -146,6 +165,9 @@ export function browserPage(way: BrowserWay, challenge: string): string {
   const page = way === 'passkey' ? '/app-passkey' : `/api/auth/${way}`
   return `${baseUrl}${page}?app=${challenge}`
 }
+
+/** The settings of the site, for what only a web page can do. */
+export const SITE_SETTINGS = `${baseUrl}/profile`
 
 /** With the code the browser brought back. */
 export async function finishInBrowser(body: HandoffDto): Promise<SignInResult> {

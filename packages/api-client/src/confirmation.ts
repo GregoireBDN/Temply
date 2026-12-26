@@ -12,6 +12,11 @@ async function asksConfirmation(response: Response): Promise<boolean> {
   return body?.message?.includes(CONFIRMATION_REQUIRED) ?? false
 }
 
+export interface ConfirmationOptions {
+  /** Adapts the replayed request, e.g. to carry a token renewed meanwhile. */
+  prepareReplay?: (request: Request) => Request | Promise<Request>
+}
+
 /**
  * Sensitive actions are refused when the sign-in is not recent. `ask` proves
  * who is there, then the request is sent again: the screens that call these
@@ -21,6 +26,7 @@ export function installConfirmation(
   client: Pick<typeof defaultClient, 'interceptors'>,
   /** False when the person gives up: the refusal goes back to the caller. */
   ask: () => Promise<boolean>,
+  { prepareReplay }: ConfirmationOptions = {},
 ): void {
   /** Clones taken before the body is consumed. */
   const replayable = new WeakMap<Request, Request>()
@@ -34,7 +40,8 @@ export function installConfirmation(
     const replay = replayable.get(request)
     replayable.delete(request)
     if (!replay || !(await asksConfirmation(response))) return response
+    if (!(await ask())) return response
     // Raw fetch: going through the interceptors again could loop.
-    return (await ask()) ? fetch(replay) : response
+    return fetch(prepareReplay ? await prepareReplay(replay) : replay)
   })
 }
