@@ -8,7 +8,7 @@
     "build": "turbo build",
     "lint": "node scripts/check-specifiers.mjs && node scripts/check-licenses.mjs && turbo lint && pnpm arch:check",
     "format": "turbo format",
-    "test": "node --test 'scripts/create-app/*.test.mjs' && turbo test",
+    "test": "node --test 'scripts/{create-app,mobile-preview}/*.test.mjs' && turbo test",
     "check-types": "turbo check-types",
     "generate": "turbo run generate",
     "db:generate": "pnpm --filter @temply/api db:generate",
