@@ -19,6 +19,8 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    // Typing in a form is slow in jsdom, more so on a busy CI.
+    testTimeout: 20_000,
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
   },
