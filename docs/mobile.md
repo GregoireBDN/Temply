@@ -40,6 +40,8 @@ Expo reçoit le code de l'app, jamais un compte ni un mot de passe : ils vont du
 3. Sur l'iPhone, connectez Expo Go au même compte.
 4. Lancez **Actions › Mobile preview › Run workflow**. Le premier run crée le projet Expo, au nom du `slug` d'`app.json`.
 
+Ce jeton peut publier sur **tous** les projets du compte Expo. Les jobs qui l'ont ne lancent donc que les scripts de `main`, et traitent ce qu'une PR a construit comme des données : elle ne publie que sur son canal `pr-<numéro>`, et un changement de `scripts/mobile-preview/` ne sert qu'une fois fusionné. Gardez la double vérification du compte Expo.
+
 Pour l'éteindre, supprimez le secret et révoquez le jeton. `eas-cli` a son propre lockfile, dans `scripts/mobile-preview/`, pour ne pas mêler ses paquets à ceux de l'app.
 
 ## Sans Expo Go

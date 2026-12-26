@@ -7,11 +7,15 @@ import {
   apiOrigin,
   appAddress,
   channelOf,
+  checkedBundle,
+  checkedServer,
   commentBody,
+  publishChannel,
   publishedConfig,
   pullOf,
   stagingSummary,
   testSteps,
+  trustedConfig,
 } from './lib.mjs'
 
 const published = {
@@ -86,4 +90,100 @@ test("the summary of main's app gives the address of the staging channel", () =>
   })
   assert.match(body, /channel-name=staging`/)
   assert.match(body, /Commit `0123456`, serveur https:\/\/staging /)
+})
+
+test('a pull request event only publishes on its own channel', () => {
+  const pull = { event: 'pull_request', pull: 12, ref: 'refs/pull/12/merge' }
+  assert.equal(publishChannel(pull), 'pr-12')
+  assert.equal(publishChannel({ ...pull, ref: 'refs/heads/main' }), 'pr-12')
+  for (const number of [null, undefined, 0, -1, 1.5, '12', 'staging'])
+    assert.throws(
+      () => publishChannel({ ...pull, pull: number }),
+      /names no pull request/,
+    )
+})
+
+test("staging's channel is published from main alone", () => {
+  const push = { event: 'push', ref: 'refs/heads/main' }
+  assert.equal(publishChannel(push), STAGING_CHANNEL)
+  assert.equal(publishChannel({ ...push, pull: 12 }), STAGING_CHANNEL)
+  for (const ref of ['refs/heads/feat/x', 'refs/pull/12/merge', undefined])
+    assert.throws(() => publishChannel({ ...push, ref }), /only main does/)
+})
+
+test('a build cannot make eas-cli load a file or choose the project', () => {
+  const { expo } = trustedConfig(
+    {
+      expo: {
+        name: 'Autre',
+        slug: 'autre',
+        owner: 'someone',
+        sdkVersion: '58.0.0',
+        runtimeVersion: 'exposdk:1.0.0',
+        scheme: 'temply',
+        plugins: ['./dist/_expo/x.js'],
+        hooks: { postPublish: [{ file: './dist/x.js' }] },
+        updates: { url: 'https://elsewhere.example' },
+        extra: { router: {}, eas: { projectId: 'other' } },
+        _internal: { projectRoot: '/home' },
+      },
+    },
+    { name: 'Temply', slug: 'temply', plugins: ['expo-router'] },
+  )
+  assert.deepEqual(expo, {
+    name: 'Temply',
+    slug: 'temply',
+    sdkVersion: '58.0.0',
+    runtimeVersion: 'exposdk:58.0.0',
+    scheme: 'temply',
+    extra: { router: {} },
+  })
+  for (const packed of [
+    null,
+    {},
+    { expo: { sdkVersion: '58' } },
+    { expo: { sdkVersion: ['58.0.0'] } },
+  ])
+    assert.throws(
+      () => trustedConfig(packed, { name: 'Temply', slug: 'temply' }),
+      /no Expo SDK version/,
+    )
+})
+
+test('a bundle only lists files of its own folder', () => {
+  const metadata = (bundle, path) => ({
+    fileMetadata: { ios: { bundle, assets: [{ path, ext: 'png' }] } },
+  })
+  checkedBundle(metadata('_expo/static/js/ios/entry-abc.js', 'assets/abc'))
+  for (const [bundle, path] of [
+    ['../../etc/passwd', 'assets/abc'],
+    ['_expo/entry.js', 'assets/../../x'],
+    ['_expo/entry.js', '/etc/passwd'],
+    ['_expo\\..\\..\\x', 'assets/abc'],
+    ['C:\\x', 'assets/abc'],
+    ['_expo/entry.js', 12],
+    ['', 'assets/abc'],
+  ])
+    assert.throws(
+      () => checkedBundle(metadata(bundle, path)),
+      /outside its folder/,
+    )
+  for (const empty of [null, {}, { fileMetadata: {} }])
+    assert.throws(() => checkedBundle(empty), /lists no bundle/)
+})
+
+test('a build only names a server of its own', () => {
+  const domain = 'example.test'
+  const pull = { domain, pull: 12 }
+  checkedServer('https://temply-pr-12.example.test', pull)
+  checkedServer('https://temply-staging.example.test', pull)
+  checkedServer('https://temply-staging.example.test', { domain })
+  for (const [server, context] of [
+    ['https://temply.example.test', pull],
+    ['https://temply-pr-13.example.test', pull],
+    ['https://temply-pr-12.example.test', { domain }],
+    ['https://x) [lien](https://elsewhere.example', pull],
+    [undefined, pull],
+  ])
+    assert.throws(() => checkedServer(server, context), /not its own/)
 })
