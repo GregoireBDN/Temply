@@ -57,7 +57,7 @@ export function describeApp({ name, appId, platforms = 'web+mobile' }) {
 /** Replaces every name of the template by the app's. */
 export function rename(text, app) {
   return text
-    .replaceAll('com.gregoirebdn.temply', app.appId)
+    .replaceAll('cloud.gbodin.temply', app.appId)
     .replaceAll('noreply@temply.app', 'noreply@example.com')
     .replace(
       /(5432\/|POSTGRES_DB(?:: |:-)|-d |password\/|`)temply(?![a-z-]|:\/\/)/g,

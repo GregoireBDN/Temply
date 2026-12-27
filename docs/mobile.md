@@ -63,7 +63,7 @@ Puis, à chaque version :
 pnpm --filter @temply/mobile testflight
 ```
 
-La première fois, la commande demande de se connecter à Expo et à Apple, puis crée l'identifiant, le certificat, la clé des notifications et la fiche App Store Connect. L'app est compilée chez Expo, puis envoyée à Apple. Ajoutez-vous ensuite aux testeurs internes, dans App Store Connect › TestFlight, et ouvrez l'app TestFlight sur l'iPhone. Les testeurs internes n'attendent pas de validation d'Apple.
+La première fois, la commande demande de se connecter à Expo et à Apple, puis crée l'identifiant, le certificat, la clé des notifications et la fiche App Store Connect. L'app est compilée chez Expo, puis envoyée à Apple. Votre compte est ajouté aux testeurs internes, qui n'attendent pas de validation d'Apple : ouvrez l'app TestFlight sur l'iPhone.
 
 ## Ouvrir la démo
 

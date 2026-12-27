@@ -12,14 +12,14 @@
         "light": "./assets/images/icon.png",
         "dark": "./assets/images/icon-dark.png"
       },
-      "bundleIdentifier": "com.gregoirebdn.temply",
+      "bundleIdentifier": "cloud.gbodin.temply",
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "infoPlist": { "CFBundleDevelopmentRegion": "fr" },
       "config": { "usesNonExemptEncryption": false }
     },
     "android": {
-      "package": "com.gregoirebdn.temply",
+      "package": "cloud.gbodin.temply",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
