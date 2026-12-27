@@ -154,6 +154,15 @@ it('takes the example app out of the migrations that follow it', () => {
   )
 })
 
+it('leaves the Expo project and the identifier to the template', () => {
+  const app = describeApp({ name: 'Mon App', appId: 'com.moi.monapp' })
+  const files = buildApp(template, app, 'abc123')
+  const { expo } = JSON.parse(files.get('apps/mobile/app.json').toString())
+  assert.equal(expo.extra, undefined)
+  assert.equal(expo.ios.bundleIdentifier, 'com.moi.monapp')
+  assert.equal(expo.android.package, 'com.moi.monapp')
+})
+
 it('gives each app its own secret', () => {
   assert.equal(
     developmentEnv('A=1\nJWT_SECRET=\nB=2\n', 'xyz'),

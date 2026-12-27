@@ -1,0 +1,13 @@
+{
+  "cli": { "version": ">=28.5.0", "appVersionSource": "remote" },
+  "build": {
+    "testflight": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "environment": "preview",
+      "node": "22.24.0",
+      "pnpm": "10.34.9"
+    }
+  },
+  "submit": { "testflight": {} }
+}
