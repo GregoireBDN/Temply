@@ -11,7 +11,9 @@
     "check-types": "tsc --noEmit",
     "test": "jest",
     "bundle": "expo export --platform ios --platform android --output-dir dist",
-    "doctor": "expo install --check"
+    "doctor": "expo install --check",
+    "testflight": "pnpm --dir ../../scripts/mobile-preview install --frozen-lockfile && ../../scripts/mobile-preview/node_modules/.bin/eas build --platform ios --profile testflight --auto-submit",
+    "eas-build-post-install": "pnpm --filter @temply/api-client generate"
   },
   "dependencies": {
     "@react-native-community/datetimepicker": "9.2.1",

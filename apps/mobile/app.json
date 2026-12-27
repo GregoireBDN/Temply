@@ -12,14 +12,14 @@
         "light": "./assets/images/icon.png",
         "dark": "./assets/images/icon-dark.png"
       },
-      "bundleIdentifier": "com.example.temply",
+      "bundleIdentifier": "com.gregoirebdn.temply",
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "infoPlist": { "CFBundleDevelopmentRegion": "fr" },
       "config": { "usesNonExemptEncryption": false }
     },
     "android": {
-      "package": "com.example.temply",
+      "package": "com.gregoirebdn.temply",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
@@ -33,7 +33,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/android-icon-monochrome.png",
-          "enableRemoteNotifications": false
+          "enableRemoteNotifications": true
         }
       ],
       "expo-system-ui",
@@ -46,6 +46,9 @@
         }
       ]
     ],
-    "experiments": { "typedRoutes": true, "reactCompiler": true }
+    "experiments": { "typedRoutes": true, "reactCompiler": true },
+    "extra": {
+      "eas": { "projectId": "045ccb2a-6f4a-441c-820f-3d8a81449e72" }
+    }
   }
 }

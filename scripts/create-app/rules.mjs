@@ -57,7 +57,7 @@ export function describeApp({ name, appId, platforms = 'web+mobile' }) {
 /** Replaces every name of the template by the app's. */
 export function rename(text, app) {
   return text
-    .replaceAll('com.example.temply', app.appId)
+    .replaceAll('com.gregoirebdn.temply', app.appId)
     .replaceAll('noreply@temply.app', 'noreply@example.com')
     .replace(
       /(5432\/|POSTGRES_DB(?:: |:-)|-d |password\/|`)temply(?![a-z-]|:\/\/)/g,
@@ -228,6 +228,10 @@ const EDITS = {
     withoutBlocks(/^ {4}'\/habits': \{$/, /^ {4}\}$/),
     withoutLines(/habits/i),
   ),
+  // The app gets its own Expo project (docs/mobile.md).
+  'apps/mobile/app.json': json(({ expo }) => {
+    delete expo.extra
+  }),
   'apps/mobile/src/app/(app)/_layout.tsx': withoutBlocks(
     /<NativeTabs\.Trigger name="habits">/,
     /<\/NativeTabs\.Trigger>/,

@@ -48,6 +48,23 @@ Pour l'éteindre, supprimez le secret et révoquez le jeton. `eas-cli` a son pro
 
 `pnpm --filter @temply/mobile ios` compile l'app avec Xcode sur un Mac et l'installe sur le simulateur, ou sur l'iPhone avec `--device`. Un compte Apple gratuit suffit, mais l'app expire au bout de 7 jours. Il faudra cette voie dès qu'une librairie avec son propre code natif sera ajoutée.
 
+## L'envoyer sur TestFlight
+
+C'est la vraie app, installée sur l'iPhone sans Xcode : notifications, connexion Apple, Face ID. Il faut un compte Apple Developer payant et un compte Expo, dont l'offre gratuite compile 15 versions iPhone par mois.
+
+À faire une fois :
+
+1. Pour une app créée depuis le template, `npx eas-cli init` dans `apps/mobile` crée son projet Expo.
+2. Sur [expo.dev](https://expo.dev), dans les variables d'environnement du projet, ajoutez `EXPO_PUBLIC_API_URL`, l'adresse HTTPS du serveur, pour l'environnement **preview**.
+
+Puis, à chaque version :
+
+```bash
+pnpm --filter @temply/mobile testflight
+```
+
+La première fois, la commande demande de se connecter à Expo et à Apple, puis crée l'identifiant, le certificat, la clé des notifications et la fiche App Store Connect. L'app est compilée chez Expo, puis envoyée à Apple. Ajoutez-vous ensuite aux testeurs internes, dans App Store Connect › TestFlight, et ouvrez l'app TestFlight sur l'iPhone. Les testeurs internes n'attendent pas de validation d'Apple.
+
 ## Ouvrir la démo
 
 Avec `DEMO_ACCOUNT=true` côté API, l'écran de connexion propose « Démo » : un compte rempli de données inventées, sans rien saisir. La bande ne s'affiche pas sur un serveur qui ne le propose pas.
@@ -56,7 +73,7 @@ Avec `DEMO_ACCOUNT=true` côté API, l'écran de connexion propose « Démo » :
 
 Le bouton apparaît sur iPhone et iPad, et marche dans Expo Go sans réglage tant que l'API tourne en développement. Pour une app compilée :
 
-1. Il faut un compte Apple Developer payant : `usesAppleSignIn` dans `app.json` demande une autorisation que le compte gratuit n'a pas. Avec un compte gratuit, retirez cette ligne.
+1. Il faut un compte Apple Developer payant : `usesAppleSignIn` et `enableRemoteNotifications` dans `app.json` demandent des autorisations que le compte gratuit n'a pas. Avec un compte gratuit, retirez ces deux lignes.
 2. Mettez l'identifiant de l'app dans `APPLE_NATIVE_CLIENT_IDS`, côté API.
 
 ## Se connecter avec Google ou une passkey
@@ -71,7 +88,7 @@ Réglages › Notifications marche tout de suite pour les emails et les heures c
 
 1. Dans `apps/mobile`, `npx eas-cli init` crée le projet et écrit son `projectId` dans `app.json`.
 2. **Android** : ajoutez la clé Firebase au projet Expo ([guide d'Expo](https://docs.expo.dev/push-notifications/push-notifications-setup/)), puis compilez l'app. Expo Go ne reçoit pas de notifications sur Android.
-3. **iPhone** : il faut un compte Apple Developer payant. Passez `enableRemoteNotifications` à `true` dans `app.json`, puis compilez l'app avec `eas build`, qui crée la clé d'Apple.
+3. **iPhone** : l'app passe par TestFlight ([ci-dessous](#lenvoyer-sur-testflight)). La première compilation propose de créer la clé d'Apple pour les notifications : acceptez.
 
 L'app ne demande l'autorisation que lorsqu'on active cette ligne. La déconnexion arrête les notifications du téléphone ; une nouvelle connexion les reprend, sans rien redemander.
 
