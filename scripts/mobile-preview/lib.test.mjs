@@ -2,18 +2,22 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  CUT_MARKER,
   MARKER,
   STAGING_CHANNEL,
   apiOrigin,
   appAddress,
+  askedOf,
   channelOf,
   checkedBundle,
   checkedServer,
   commentBody,
+  cutBody,
   publishChannel,
   publishedConfig,
   pullOf,
   stagingSummary,
+  targetOf,
   testSteps,
   trustedConfig,
 } from './lib.mjs'
@@ -186,4 +190,52 @@ test('a build only names a server of its own', () => {
     [undefined, pull],
   ])
     assert.throws(() => checkedServer(server, context), /not its own/)
+})
+
+test('the panel asks to publish or to cut one pull request, nothing else', () => {
+  assert.deepEqual(askedOf({ number: 12, do: 'cut', id: 'a1' }), {
+    number: 12,
+    action: 'cut',
+  })
+  for (const number of [null, 0, -1, 1.5, '12', 'staging', 1234567])
+    assert.throws(
+      () => askedOf({ number, do: 'publish' }),
+      /names no pull request/,
+    )
+  for (const action of [undefined, 'delete', 'production'])
+    assert.throws(() => askedOf({ number: 12, do: action }), /neither/)
+  assert.throws(() => askedOf(undefined), /names no pull request/)
+})
+
+test('an app asked from the panel only goes on its own channel', () => {
+  const asked = { event: 'repository_dispatch', ref: 'refs/heads/main' }
+  assert.equal(publishChannel({ ...asked, pull: 12 }), 'pr-12')
+  // Without a number, never staging's.
+  assert.throws(() => publishChannel(asked), /names no pull request/)
+})
+
+test('a push does not publish again what was cut, the panel does', () => {
+  const repository = 'me/app'
+  const pull = {
+    number: 12,
+    state: 'open',
+    head: { sha: 'abc', repo: { full_name: repository } },
+  }
+  const go = (more) => targetOf({ pull, repository, ...more }).go
+  assert.deepEqual(targetOf({ pull, repository }), { go: true, sha: 'abc' })
+  assert.equal(go({ said: `${MARKER} published` }), true)
+  assert.equal(go({ said: cutBody() }), false)
+  assert.equal(go({ said: cutBody(), asked: { action: 'publish' } }), true)
+  assert.equal(go({ asked: { action: 'cut' } }), false)
+  assert.throws(() => go({ pull: { ...pull, state: 'closed' } }), /not open/)
+  for (const repo of [null, { full_name: 'other/app' }])
+    assert.throws(
+      () => go({ pull: { ...pull, head: { sha: 'abc', repo } } }),
+      /fork/,
+    )
+})
+
+test('the comment of a cut app is found again and gives no address', () => {
+  assert.ok(cutBody().startsWith(`${MARKER}\n${CUT_MARKER}`))
+  assert.ok(!cutBody().includes('exp://'))
 })
