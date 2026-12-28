@@ -31,6 +31,8 @@ L'app trouve l'API toute seule : elle appelle l'ordinateur qui la sert, sur le p
 
 Le code QR ne change pas d'une version à l'autre : fermez l'app et rouvrez-la. Celui du staging change seulement avec la version du SDK d'Expo. L'app d'une PR s'efface à sa fermeture. Quand elle utilise l'aperçu de la PR, celui-ci doit être lancé.
 
+Avec l'app [Aperçus](https://github.com/GregoireBDN/apercus), chaque PR a sur sa carte « Ouvrir dans Expo », « Régénérer » et « Couper ». « Générer » publie aussi l'app d'une PR qui n'y change rien. Une app coupée le reste, même après un nouveau commit, jusqu'à « Générer ».
+
 Expo reçoit le code de l'app, jamais un compte ni un mot de passe : ils vont du téléphone à votre serveur.
 
 À faire une fois, en plus de la [mise en ligne](deploy.md) et de sa variable `PREVIEW_DOMAIN` :
